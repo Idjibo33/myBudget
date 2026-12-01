@@ -8,8 +8,8 @@ import 'package:suivi_budget/providers/modifier_transaction_view_provider.dart';
 import 'package:suivi_budget/views/accueil/accueil_screen.dart';
 import 'package:suivi_budget/views/budgets/budgets_screen.dart';
 import 'package:suivi_budget/views/budgets/widgets/budget_card.dart';
-import 'package:suivi_budget/views/budgets/widgets/empty_state_editor.dart';
 import 'package:suivi_budget/views/widgets/liste_transactions_sheet.dart';
+import 'package:suivi_budget/views/widgets/transaction_card.dart';
 
 import 'fixtures/fakes.dart';
 
@@ -217,7 +217,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.visibility_off));
     await tester.pump();
 
-    expect(find.text('******'), findsOneWidget);
+    expect(find.text('******'), findsNWidgets(3));
     expect(find.byIcon(Icons.visibility), findsOneWidget);
   });
 
@@ -244,14 +244,10 @@ void main() {
     expect(find.text('Mes budgets'), findsOneWidget);
     expect(find.text('Transactions récentes'), findsOneWidget);
     expect(find.text('Voir tout'), findsOneWidget);
-    expect(
-      find.widgetWithText(FilledButton, 'Ajouter une dépense'),
-      findsOneWidget,
-    );
-    expect(
-      find.widgetWithText(OutlinedButton, 'Ajouter un revenu'),
-      findsOneWidget,
-    );
+    expect(find.text('Dépense'), findsOneWidget);
+    expect(find.text('Revenu'), findsOneWidget);
+    expect(find.text('Budget'), findsOneWidget);
+    expect(find.text('Historique'), findsOneWidget);
 
     expect(
       tester.getRect(find.text('Solde actuel')).top,
@@ -283,7 +279,7 @@ void main() {
     expect(find.byType(BudgetsScreen), findsOneWidget);
   });
 
-  testWidgets('sans enveloppe active, la carte vide crée un budget', (
+  testWidgets('sans enveloppe active, le bouton direct crée un budget', (
     tester,
   ) async {
     final FakeTransactionDao dao = FakeTransactionDao();
@@ -298,32 +294,38 @@ void main() {
     await tester.pump();
 
     expect(find.byType(BudgetCard), findsNothing);
-    expect(find.textContaining('Un budget fixe une limite'), findsNothing);
-    final description = tester.widget<Text>(
-      find.textContaining('Choisissez un modèle'),
-    );
-    expect(description.style?.fontWeight, FontWeight.w400);
-    expect(find.text('Transport'), findsOneWidget);
+    expect(find.text('Transport'), findsNothing);
+    expect(find.text('Créer un modèle personnel'), findsNothing);
 
-    // La création libre et le modèle ouvrent le même formulaire.
-    final creer = find.widgetWithText(
-      FilledButton,
-      'Créer un budget personnalisé',
-    );
+    final creer = find.widgetWithText(OutlinedButton, 'Créer un budget');
     await tester.ensureVisible(creer);
     await tester.tap(creer);
     await tester.pump();
-    expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Annuler'));
-    await tester.pump();
-
-    await tester.ensureVisible(find.text('Transport'));
-    await tester.tap(find.text('Transport'));
-    await tester.pump();
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
   });
 
-  testWidgets('la personnalisation du message reste accessible dans Budgets', (
+  testWidgets(
+    'l’accueil borne l’aperçu à 5 transactions sans ListView imbriqué',
+    (tester) async {
+      final FakeTransactionDao dao = FakeTransactionDao();
+      addTearDown(dao.close);
+
+      await pumpAccueil(
+        tester,
+        dao: dao,
+        auth: FakeLocalAuth(estDisponible: false),
+      );
+      await dao.emit([
+        for (int i = 1; i <= 8; i++) buildTransaction(id: i, montant: i * 1000),
+      ]);
+      await tester.pump();
+
+      expect(find.byType(ListView), findsNothing);
+      expect(find.byType(TransactionCard), findsNWidgets(5));
+    },
+  );
+
+  testWidgets('l’accueil plafonne l’aperçu des enveloppes à 4 cartes', (
     tester,
   ) async {
     final FakeTransactionDao dao = FakeTransactionDao();
@@ -334,16 +336,14 @@ void main() {
       dao: dao,
       auth: FakeLocalAuth(estDisponible: false),
     );
-    await dao.emitBudgets([]);
+    await dao.emitBudgets([
+      for (int i = 1; i <= 6; i++)
+        Budget(id: i, nom: 'Budget $i', alloue: 10000),
+    ]);
     await tester.pump();
 
-    expect(find.text('Personnaliser le modèle'), findsNothing);
-    await tester.tap(find.text('Gérer'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Personnaliser'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-
-    expect(find.byType(EmptyStateEditor), findsOneWidget);
+    expect(find.byType(BudgetCard), findsNWidgets(4));
+    expect(find.text('6 budgets actifs'), findsOneWidget);
+    expect(find.text('Voir les 6 budgets'), findsOneWidget);
   });
 }

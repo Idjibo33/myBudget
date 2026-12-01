@@ -11,13 +11,11 @@ import 'package:suivi_budget/models/etats/modele_etat_vide.dart';
 class CarteBudgetVide extends StatelessWidget {
   final ModeleEtatVide modele;
   final VoidCallback onAction;
-  final VoidCallback? onPersonnaliser;
 
   const CarteBudgetVide({
     super.key,
     required this.modele,
     required this.onAction,
-    this.onPersonnaliser,
   });
 
   @override
@@ -56,18 +54,6 @@ class CarteBudgetVide extends StatelessWidget {
                         maxLines: 2,
                       ),
                     ),
-                    if (onPersonnaliser != null)
-                      IconButton(
-                        tooltip: 'Modifier le modèle',
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        color: Styles.texteSecondaire(context),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(
-                          width: 28,
-                          height: 28,
-                        ),
-                        onPressed: onPersonnaliser,
-                      ),
                   ],
                 ),
                 const Gap(6),

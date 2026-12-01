@@ -164,12 +164,12 @@ void main() {
         'Enveloppes',
         'Répartition',
         'Transactions',
-        'Personnalisation',
+        'Catégories',
       ]);
       expect(OngletAnalyse.depuisIndex(0), OngletAnalyse.enveloppes);
-      expect(OngletAnalyse.depuisIndex(3), OngletAnalyse.personnalisation);
+      expect(OngletAnalyse.depuisIndex(3), OngletAnalyse.categories);
       expect(OngletAnalyse.depuisIndex(-1), OngletAnalyse.enveloppes);
-      expect(OngletAnalyse.depuisIndex(42), OngletAnalyse.personnalisation);
+      expect(OngletAnalyse.depuisIndex(42), OngletAnalyse.categories);
     });
 
     test('« Autre » reste toujours disponible', () {

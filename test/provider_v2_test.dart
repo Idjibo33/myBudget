@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/categorie.dart';
-import 'package:suivi_budget/models/etats/modele_etat_vide.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 
 import 'fixtures/fakes.dart';
@@ -113,28 +112,6 @@ void main() {
       expect(totaux.disponible, 95000);
     },
   );
-
-  testWidgets('le modèle d’état vide est persisté localement', (tester) async {
-    provider.listenDonneesV2();
-    await pumpProvider(tester);
-    await provider.chargerModeleEtatVide();
-
-    final modele = provider.modeleEtatVide.appliquerPreset(
-      PresetEtatVide.encourageant,
-    );
-    expect(
-      await provider.enregistrerModeleEtatVide(contexte, modele: modele),
-      isTrue,
-    );
-
-    expect(provider.modeleEtatVide.titre, modele.titre);
-    expect(dao.parametres, containsPair(cleModeleEtatVide, isNotNull));
-
-    final deuxiemeProvider = DatabaseProvider(database: dao);
-    await deuxiemeProvider.chargerModeleEtatVide();
-    expect(deuxiemeProvider.modeleEtatVide.titre, modele.titre);
-    expect(deuxiemeProvider.modeleEtatVide.preset, PresetEtatVide.encourageant);
-  });
 
   testWidgets('une catégorie et un budget peuvent être créés', (tester) async {
     await pumpProvider(tester);

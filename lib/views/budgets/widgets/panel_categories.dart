@@ -6,6 +6,7 @@ import 'package:suivi_budget/models/categorie.dart';
 import 'package:suivi_budget/models/categories_par_defaut.dart';
 import 'package:suivi_budget/models/etats/type_categorie.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
+import 'package:suivi_budget/models/helpers/feuille_modale.dart';
 import 'package:suivi_budget/models/helpers/icone_type_transaction.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 
@@ -68,40 +69,55 @@ class _PanelCategoriesState extends State<PanelCategories> {
     final TextEditingController champ = TextEditingController(
       text: categorie.nom,
     );
-    await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Renommer la catégorie'),
-        content: TextField(controller: champ, autofocus: true),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              final String nouveau = champ.text.trim();
-              if (nouveau.isEmpty) {
-                showErrorSnackbar(
-                  dialogContext,
-                  'Le nom de la catégorie ne peut pas être vide',
-                );
-                return;
-              }
-              if (nouveau == categorie.nom) {
-                if (dialogContext.mounted) Navigator.pop(dialogContext, false);
-                return;
-              }
-              final bool reussi = await database.renommerCategorie(
-                dialogContext,
-                categorie: categorie,
-                nouveauNom: nouveau,
-              );
-              if (reussi && dialogContext.mounted) {
-                Navigator.pop(dialogContext, true);
-              }
-            },
-            child: const Text('Enregistrer'),
+    await afficherFeuilleModale<bool>(
+      context,
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Renommer la catégorie', style: Styles.texteEnTete),
+          const Gap(16),
+          TextField(controller: champ, autofocus: true),
+          const Gap(20),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(sheetContext, false),
+                  child: const Text('Annuler'),
+                ),
+              ),
+              const Gap(10),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () async {
+                    final String nouveau = champ.text.trim();
+                    if (nouveau.isEmpty) {
+                      showErrorSnackbar(
+                        sheetContext,
+                        'Le nom de la catégorie ne peut pas être vide',
+                      );
+                      return;
+                    }
+                    if (nouveau == categorie.nom) {
+                      if (sheetContext.mounted) {
+                        Navigator.pop(sheetContext, false);
+                      }
+                      return;
+                    }
+                    final bool reussi = await database.renommerCategorie(
+                      sheetContext,
+                      categorie: categorie,
+                      nouveauNom: nouveau,
+                    );
+                    if (reussi && sheetContext.mounted) {
+                      Navigator.pop(sheetContext, true);
+                    }
+                  },
+                  child: const Text('Enregistrer'),
+                ),
+              ),
+            ],
           ),
         ],
       ),

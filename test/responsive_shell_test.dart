@@ -84,6 +84,14 @@ void main() {
       expect(find.text('Accueil'), findsOneWidget);
       expect(find.text('Ajouter'), findsOneWidget);
       expect(find.text('Profil'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is IconButton &&
+              (w.tooltip == 'Budgets' || w.tooltip == 'Profil'),
+        ),
+        findsNothing,
+      );
     },
   );
 }

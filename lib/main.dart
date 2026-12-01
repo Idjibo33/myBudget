@@ -32,9 +32,7 @@ Future<void> main() async {
           create: (context) => DatabaseProvider(database: database)
             ..listenTransactions()
             ..listenDonneesV2()
-            ..chargerModeleEtatVide()
-            ..chargerPlafonds()
-            ..chargerModelesBudget(),
+            ..chargerPlafonds(),
         ),
       ],
       child: const MainApp(),

@@ -57,7 +57,9 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
   /// Le FAB et le drawer appartiennent au `Scaffold` de l'accueil ; la barre
   /// appartient au `Scaffold` parent, qui réduit la hauteur disponible.
   Widget _coqueMobile(Widget accueil) {
+    final Color fondPilule = Styles.surfaceSecondaire(context);
     return Scaffold(
+      extendBody: true,
       body: IndexedStack(
         index: _destination.indexMobile,
         children: [
@@ -66,18 +68,34 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
           ProfilScreen(onFermer: revenirAccueil),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _destination.indexMobile,
-        onDestinationSelected: selectionnerMobile,
-        destinations: [
-          for (final EtatNavigation destination
-              in EtatNavigation.destinationsMobile)
-            NavigationDestination(
-              icon: Icon(destination.icone),
-              selectedIcon: Icon(destination.icone),
-              label: destination.libelle,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+        child: Container(
+          decoration: BoxDecoration(
+            color: fondPilule,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Styles.bordure(context), width: 1),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(27),
+            child: NavigationBar(
+              height: 64,
+              backgroundColor: fondPilule,
+              selectedIndex: _destination.indexMobile,
+              onDestinationSelected: selectionnerMobile,
+              destinations: [
+                for (final EtatNavigation destination
+                    in EtatNavigation.destinationsMobile)
+                  NavigationDestination(
+                    icon: Icon(destination.icone),
+                    selectedIcon: Icon(destination.iconeActive),
+                    label: destination.libelle,
+                  ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -111,7 +129,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
                 for (final EtatNavigation destination in EtatNavigation.values)
                   NavigationRailDestination(
                     icon: Icon(destination.icone),
-                    selectedIcon: Icon(destination.icone),
+                    selectedIcon: Icon(destination.iconeActive),
                     label: Text(destination.libelle),
                   ),
               ],

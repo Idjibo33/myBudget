@@ -167,9 +167,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('En cours'));
     await tester.pump();
-    await tester.tap(find.text('Données'));
-    await tester.pump();
-    expect(find.text('Aperçu vide'), findsWidgets);
+    expect(find.text('Budgets en cours'), findsOneWidget);
   });
 
   testWidgets('crée un budget mensuel depuis le dialogue', (tester) async {
@@ -183,12 +181,10 @@ void main() {
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Créer un budget personnalisé'));
-    await tester.pumpAndSettle();
 
     expect(
       find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(BottomSheet),
         matching: find.text('Nouveau budget'),
       ),
       findsOneWidget,
@@ -319,34 +315,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('le CTA du preset encourageant ouvre l’ajout de transaction', (
-    tester,
-  ) async {
-    final dao = FakeTransactionDao();
-    final provider = DatabaseProvider(database: dao)
-      ..listenTransactions()
-      ..listenDonneesV2();
-    addTearDown(dao.close);
-
-    await pomperBudgets(tester, dao: dao, provider: provider);
-    final modele = provider.modeleEtatVide.appliquerPreset(
-      PresetEtatVide.encourageant,
-    );
-    await provider.enregistrerModeleEtatVide(
-      tester.element(find.byType(BudgetsScreen)),
-      modele: modele,
-    );
-    await tester.tap(find.text('Données'));
-    await tester.pump();
-
-    expect(find.text('Ajouter une transaction'), findsWidgets);
-    await tester.tap(find.text('Ajouter une transaction').first);
-    await tester.pump();
-
-    expect(find.text('Ajouter une transaction'), findsWidgets);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('mobile : les onglets affichent un seul contenu à la fois', (
     tester,
   ) async {
@@ -387,10 +355,10 @@ void main() {
     expect(find.text('Dernières transactions'), findsOneWidget);
     expect(find.text('Répartition · Maison'), findsNothing);
 
-    await tester.tap(find.text('Personnalisation'));
+    await tester.tap(find.text('Catégories'));
     await tester.pump();
-    expect(find.text('État vide'), findsOneWidget);
-    expect(find.text('Catégories'), findsOneWidget);
+    expect(find.text('État vide'), findsNothing);
+    expect(find.text('Catégories'), findsWidgets);
 
     await tester.tap(find.text('Enveloppes'));
     await tester.pump();
@@ -418,58 +386,6 @@ void main() {
     expect(find.text('Répartition · Maison'), findsOneWidget);
   });
 
-  testWidgets('le bouton explicite ouvre l’éditeur dans un bottom sheet', (
-    tester,
-  ) async {
-    final dao = FakeTransactionDao();
-    final provider = DatabaseProvider(database: dao)
-      ..listenTransactions()
-      ..listenDonneesV2();
-    addTearDown(dao.close);
-
-    await pomperBudgets(tester, dao: dao, provider: provider);
-
-    final Finder bouton = find.byTooltip('Personnaliser l’état vide');
-    expect(bouton, findsOneWidget);
-    expect(
-      find.descendant(of: bouton, matching: find.text('Personnaliser')),
-      findsOneWidget,
-    );
-
-    await tester.tap(bouton);
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('Personnaliser l’état vide'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('mobile : le bouton ouvre l’éditeur en bottom sheet', (
-    tester,
-  ) async {
-    final dao = FakeTransactionDao();
-    final provider = DatabaseProvider(database: dao)
-      ..listenTransactions()
-      ..listenDonneesV2();
-    addTearDown(dao.close);
-
-    await pomperBudgets(
-      tester,
-      dao: dao,
-      provider: provider,
-      taille: const Size(390, 844),
-    );
-
-    await tester.tap(find.byTooltip('Personnaliser l’état vide'));
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('Personnaliser l’état vide'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('sans budget actif, la carte enveloppe ouvre la création', (
     tester,
   ) async {
@@ -486,33 +402,26 @@ void main() {
     expect(
       find.descendant(
         of: carte,
-        matching: find.text(provider.modeleEtatVide.titre),
+        matching: find.text(ModeleEtatVide.parDefaut.titre),
       ),
       findsOneWidget,
     );
     await tester.tap(
       find.descendant(
         of: carte,
-        matching: find.text(provider.modeleEtatVide.titre),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('Transport'),
+        matching: find.text(ModeleEtatVide.parDefaut.titre),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
     expect(
-      tester
-          .widget<TextField>(find.widgetWithText(TextField, 'Nom du budget'))
-          .controller!
-          .text,
-      'Transport',
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Nouveau budget'),
+      ),
+      findsOneWidget,
     );
     expect(dao.addedBudgets, isEmpty);
   });
@@ -533,27 +442,20 @@ void main() {
         of: find.byType(CarteBudgetVide),
         matching: find.widgetWithText(
           FilledButton,
-          provider.modeleEtatVide.cta,
+          ModeleEtatVide.parDefaut.cta,
         ),
       ),
     );
     await tester.pumpAndSettle();
+
     expect(find.byType(BottomSheet), findsOneWidget);
-    await tester.tap(
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(
       find.descendant(
         of: find.byType(BottomSheet),
-        matching: find.text('Transport'),
+        matching: find.text('Nouveau budget'),
       ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(
-      tester
-          .widget<TextField>(find.widgetWithText(TextField, 'Nom du budget'))
-          .controller!
-          .text,
-      'Transport',
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });

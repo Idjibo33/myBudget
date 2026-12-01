@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/categorie.dart';
+import 'package:suivi_budget/models/etats/selection_budget_formulaire.dart';
 import 'package:suivi_budget/models/etats/validation_transaction.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
 import 'package:suivi_budget/models/transaction.dart';
@@ -38,13 +39,28 @@ class _FormulaireTransactionWidgetState
   final TextEditingController montantText = TextEditingController();
   final TextEditingController descriptionText = TextEditingController();
   Categorie? _categorie;
-  Budget? _budget;
+  SelectionBudgetFormulaire _selectionBudget =
+      const SelectionBudgetAutomatique();
   DateTime date = DateTime.now();
+  String? _erreurMontant;
 
   bool get estRevenu => widget.type == 'Revenu';
 
   @override
+  void initState() {
+    super.initState();
+    montantText.addListener(_effacerErreurMontant);
+  }
+
+  void _effacerErreurMontant() {
+    if (_erreurMontant != null) {
+      setState(() => _erreurMontant = null);
+    }
+  }
+
+  @override
   void dispose() {
+    montantText.removeListener(_effacerErreurMontant);
     montantText.dispose();
     descriptionText.dispose();
     super.dispose();
@@ -57,7 +73,8 @@ class _FormulaireTransactionWidgetState
   }) async {
     final resultat = validerMontant(montantText.text);
     if (resultat is! MontantValide) {
-      showErrorSnackbar(context, (resultat as MontantInvalide).message);
+      final String message = (resultat as MontantInvalide).message;
+      setState(() => _erreurMontant = message);
       return;
     }
 
@@ -116,22 +133,26 @@ class _FormulaireTransactionWidgetState
                         categories.any((item) => item.id == _categorie!.id)
                     ? _categorie
                     : categories.firstOrNull;
-                final Budget? budget =
-                    _budget != null &&
-                        database.budgets.any((item) => item.id == _budget!.id)
-                    ? _budget
-                    : database.budgets.firstOrNull;
+                final Budget? budget = _selectionBudget.resoudre(
+                  database.budgets,
+                );
 
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   children: [
                     libelle('MONTANT'),
                     const Gap(8),
-                    CustomMontantTextfield(montantController: montantText),
+                    CustomMontantTextfield(
+                      montantController: montantText,
+                      erreur: _erreurMontant,
+                      grandFormat: true,
+                    ),
                     const Gap(12),
                     libelle('MONTANTS FRÉQUENTS'),
                     const Gap(8),
-                    MontantsSuggeresWidget(controleur: montantText),
+                    Center(
+                      child: MontantsSuggeresWidget(controleur: montantText),
+                    ),
                     const Gap(24),
                     libelle('CATÉGORIE'),
                     const Gap(8),
@@ -147,15 +168,19 @@ class _FormulaireTransactionWidgetState
                       BudgetSection(
                         budgets: database.budgets,
                         budgetChoisiId: budget?.id,
-                        choixVal: (choix) => setState(() => _budget = choix),
+                        autoriserSansBudget: true,
+                        onSansBudget: () => setState(
+                          () =>
+                              _selectionBudget = const SelectionBudgetAucun(),
+                        ),
+                        choixVal: (choix) => setState(
+                          () => _selectionBudget = SelectionBudgetChoisi(choix),
+                        ),
                       ),
                       const Gap(24),
                       if (database.budgets.isEmpty)
                         TextButton(
-                          onPressed: () => showDialog<void>(
-                            context: context,
-                            builder: (_) => const CreerBudgetDialog(),
-                          ),
+                          onPressed: () => CreerBudgetDialog.afficher(context),
                           child: const Text('Créer un budget'),
                         ),
                     ],
@@ -176,26 +201,24 @@ class _FormulaireTransactionWidgetState
                           setState(() => date = dateChoisie),
                     ),
                     const Gap(28),
-                    if (estRevenu || budget != null)
-                      CustomFilledButtonWidget(
-                        texte: "Enregistrer transaction",
-                        action: () async {
-                          if (categorie == null ||
-                              (!estRevenu && budget == null)) {
-                            showErrorSnackbar(
-                              context,
-                              'Une catégorie et un budget sont nécessaires',
-                            );
-                            return;
-                          }
-                          await enregistrer(
-                            database,
-                            categorie: categorie,
-                            budget: estRevenu ? null : budget,
+                    CustomFilledButtonWidget(
+                      texte: "Enregistrer transaction",
+                      action: () async {
+                        if (categorie == null) {
+                          showErrorSnackbar(
+                            context,
+                            'Une catégorie est nécessaire',
                           );
-                        },
-                        chargement: database.chargement,
-                      ),
+                          return;
+                        }
+                        await enregistrer(
+                          database,
+                          categorie: categorie,
+                          budget: estRevenu ? null : budget,
+                        );
+                      },
+                      chargement: database.chargement,
+                    ),
                   ],
                 );
               },

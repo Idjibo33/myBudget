@@ -1,4 +1,4 @@
-import 'package:suivi_budget/models/modele_budget.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
@@ -9,15 +9,12 @@ import 'package:suivi_budget/models/categorie.dart';
 import 'package:suivi_budget/models/categories_par_defaut.dart';
 import 'package:suivi_budget/models/etats/etat_liste_transactions.dart';
 import 'package:suivi_budget/models/etats/etat_operation.dart';
-import 'package:suivi_budget/models/etats/modele_etat_vide.dart';
 import 'package:suivi_budget/models/etats/periode_budget.dart';
 import 'package:suivi_budget/models/etats/type_categorie.dart';
 import 'package:suivi_budget/models/helpers/calcul_budget.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
 import 'package:suivi_budget/models/helpers/success_snackbar.dart';
 import 'package:suivi_budget/models/transaction.dart';
-
-const String cleModeleEtatVide = 'modele_etat_vide';
 
 class DatabaseProvider extends ChangeNotifier {
   final TransactionDao database;
@@ -27,7 +24,6 @@ class DatabaseProvider extends ChangeNotifier {
   EtatOperation _etatOperation = const EtatOperationInerte();
   List<Categorie> _categories = const <Categorie>[];
   List<Budget> _tousLesBudgets = const <Budget>[];
-  ModeleEtatVide _modeleEtatVide = ModeleEtatVide.parDefaut;
 
   EtatListeTransactions get etatListe => _etatListe;
   EtatOperation get etatOperation => _etatOperation;
@@ -43,8 +39,6 @@ class DatabaseProvider extends ChangeNotifier {
   /// Les enveloppes actives, seules proposées lors d'une saisie.
   List<Budget> get budgets =>
       _tousLesBudgets.where((budget) => !budget.archive).toList();
-
-  ModeleEtatVide get modeleEtatVide => _modeleEtatVide;
 
   Iterable<Categorie> categoriesDuType(TypeCategorie type) =>
       _categories.where((categorie) => categorie.typeCategorie == type);
@@ -100,42 +94,6 @@ class DatabaseProvider extends ChangeNotifier {
       (budgets) => _changerV2(budgets: budgets),
       onError: (Object error) => log('Error in getToutBudgets: $error'),
     );
-  }
-
-  Future<void> chargerModeleEtatVide() async {
-    try {
-      final String? json = await database.lireParametre(cleModeleEtatVide);
-      if (json == null) {
-        return;
-      }
-      _modeleEtatVide = ModeleEtatVide.depuisJson(
-        jsonDecode(json) as Map<String, dynamic>,
-      );
-      notifyListeners();
-    } catch (error) {
-      log('Error in chargerModeleEtatVide: $error');
-    }
-  }
-
-  Future<bool> enregistrerModeleEtatVide(
-    BuildContext context, {
-    required ModeleEtatVide modele,
-  }) async {
-    final bool reussi = await _executer(
-      context: context,
-      etiquette: 'enregistrerModeleEtatVide',
-      messageSucces: 'Modèle d’état vide enregistré',
-      action: () => database.ecrireParametre(
-        cleModeleEtatVide,
-        jsonEncode(modele.toJson()),
-      ),
-    );
-    if (!reussi) {
-      return false;
-    }
-    _modeleEtatVide = modele;
-    notifyListeners();
-    return true;
   }
 
   Future<bool> ajouterCategorie(
@@ -235,35 +193,6 @@ class DatabaseProvider extends ChangeNotifier {
       action: () => database.editBudget(desarchive),
     );
   }
-
-  List<ModeleBudget> _modelesBudget = const [];
-  List<ModeleBudget> get modelesBudget => List.unmodifiable(_modelesBudget);
-
-  Future<void> chargerModelesBudget() async {
-    try {
-      final valeur = await database.lireParametre('modeles_budget');
-      if (valeur == null) return;
-      _modelesBudget = (jsonDecode(valeur) as List)
-          .map((item) => ModeleBudget.depuisJson(item as Map<String, dynamic>))
-          .toList();
-      notifyListeners();
-    } catch (error) {
-      log('Impossible de charger les modèles : $error');
-    }
-  }
-
-  Future<bool> enregistrerModelesBudget(
-    BuildContext context,
-    List<ModeleBudget> modeles,
-  ) => _executer(
-    context: context,
-    etiquette: 'enregistrerModelesBudget',
-    messageSucces: 'Modèles mis à jour',
-    action: () async {
-      await database.ecrireParametre('modeles_budget', jsonEncode(modeles));
-      _modelesBudget = modeles;
-    },
-  );
 
   Map<String, int> _plafonds = {};
 
@@ -365,8 +294,14 @@ class DatabaseProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  StreamSubscription<List<Transaction>>? _abonnementTransactions;
+
   void listenTransactions() {
-    database.getTransactions().listen(
+    _abonnementTransactions?.cancel();
+    if (_etatListe is EtatListeErreur) {
+      _changerListe(const EtatListeChargement());
+    }
+    _abonnementTransactions = database.getTransactions().listen(
       (transactions) => _changerListe(etatListeApresFlux(transactions)),
       onError: (Object error) {
         log('Error in listenTransactions: $error');
@@ -375,6 +310,12 @@ class DatabaseProvider extends ChangeNotifier {
         );
       },
     );
+  }
+
+  @override
+  void dispose() {
+    _abonnementTransactions?.cancel();
+    super.dispose();
   }
 
   void _changerListe(EtatListeTransactions etat) {

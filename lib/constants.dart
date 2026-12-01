@@ -167,6 +167,17 @@ abstract final class AppTheme {
           textStyle: Styles.texteTitre,
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.primary,
+          minimumSize: const Size(64, 52),
+          side: BorderSide(color: scheme.outlineVariant),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: Styles.texteTitre,
+        ),
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
@@ -188,6 +199,31 @@ abstract final class AppTheme {
         indicatorColor: scheme.primary,
         labelStyle: Styles.texteTitre,
         unselectedLabelStyle: Styles.texteCorps,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 68,
+        indicatorColor: scheme.primaryContainer,
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final bool actif = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 23,
+            color: actif ? scheme.primary : scheme.onSurfaceVariant,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final bool actif = states.contains(WidgetState.selected);
+          return Styles.texteCorps.copyWith(
+            fontSize: 12,
+            fontWeight: actif ? FontWeight.w600 : FontWeight.w400,
+            color: actif ? scheme.primary : scheme.onSurfaceVariant,
+          );
+        }),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,

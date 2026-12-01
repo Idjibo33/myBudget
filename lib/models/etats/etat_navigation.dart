@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 
 /// Destination disponible dans la navigation responsive.
 enum EtatNavigation {
-  accueil('Accueil', Icons.home_outlined),
-  budgets('Budgets', Icons.pie_chart_outline),
-  ajouter('Ajouter', Icons.add_circle_outline),
-  profil('Profil', Icons.person_outline);
+  accueil('Accueil', Icons.home_outlined, Icons.home_rounded),
+  budgets('Budgets', Icons.pie_chart_outline, Icons.pie_chart_rounded),
+  ajouter('Ajouter', Icons.add_circle_outline, Icons.add_circle_rounded),
+  profil('Profil', Icons.person_outline, Icons.person_rounded);
 
-  const EtatNavigation(this.libelle, this.icone);
+  const EtatNavigation(this.libelle, this.icone, this.iconeActive);
 
   final String libelle;
   final IconData icone;
+  final IconData iconeActive;
 
-  /// Onglets de la barre mobile : « Ajouter » reste porté par le FAB.
+  /// Onglets de la barre mobile : « Ajouter » reste porté par les actions d'accueil.
   static const List<EtatNavigation> destinationsMobile = [
     accueil,
     budgets,
