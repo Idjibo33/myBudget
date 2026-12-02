@@ -48,6 +48,10 @@ class TransactionCard extends StatelessWidget {
     final Color couleurMontant = estRevenu
         ? Styles.couleurRevenu(context)
         : Styles.couleurDepense(context);
+    final String description = transaction.description.trim();
+    final bool aDescription =
+        description.isNotEmpty &&
+        description.toLowerCase() != transaction.category.trim().toLowerCase();
 
     return InkWell(
       onTap: () => ouvrirDetails(context),
@@ -68,7 +72,9 @@ class TransactionCard extends StatelessWidget {
                 color: Styles.surfaceSecondaire(context),
               ),
               child: Icon(
-                estRevenu ? Icons.arrow_upward : Icons.arrow_downward,
+                estRevenu
+                    ? Icons.arrow_upward_rounded
+                    : Icons.arrow_downward_rounded,
                 size: 19,
                 color: couleurMontant,
               ),
@@ -84,34 +90,55 @@ class TransactionCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const Gap(2),
-                  Text(
-                    formaterDate(transaction.date),
-                    style: Styles.texteCorps.copyWith(
-                      fontSize: 12,
-                      color: Styles.texteSecondaire(context),
+                  if (aDescription) ...[
+                    const Gap(2),
+                    Text(
+                      description,
+                      style: Styles.texteCorps.copyWith(
+                        fontSize: 12,
+                        color: Styles.texteSecondaire(context),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  ],
                 ],
               ),
             ),
             const Gap(8),
             Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Text(
-                  FormatMontant.afficherAvecSigne(
-                    transaction.montant,
-                    estRevenu: estRevenu,
-                    devise: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      FormatMontant.afficherAvecSigne(
+                        transaction.montant,
+                        estRevenu: estRevenu,
+                        devise: false,
+                      ),
+                      style: Styles.texteMontantCompact.copyWith(
+                        color: couleurMontant,
+                      ),
+                    ),
                   ),
-                  style: Styles.texteMontantCompact.copyWith(
-                    color: couleurMontant,
+                  const Gap(2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      formaterDate(transaction.date),
+                      style: Styles.texteCorps.copyWith(
+                        fontSize: 11,
+                        color: Styles.texteSecondaire(context),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ],

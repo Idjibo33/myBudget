@@ -24,9 +24,13 @@ class DatabaseProvider extends ChangeNotifier {
   EtatOperation _etatOperation = const EtatOperationInerte();
   List<Categorie> _categories = const <Categorie>[];
   List<Budget> _tousLesBudgets = const <Budget>[];
+  int _revenusMoisCourant = 0;
+  int _depensesMoisCourant = 0;
 
   EtatListeTransactions get etatListe => _etatListe;
   EtatOperation get etatOperation => _etatOperation;
+  int get revenusDuMois => _revenusMoisCourant;
+  int get depensesDuMois => _depensesMoisCourant;
 
   // alias conservés pour les widgets et tests existants
   bool get listChargement => _etatListe.enChargement;
@@ -320,7 +324,24 @@ class DatabaseProvider extends ChangeNotifier {
 
   void _changerListe(EtatListeTransactions etat) {
     _etatListe = etat;
+    _recalculerTotauxMoisCourant();
     notifyListeners();
+  }
+
+  void _recalculerTotauxMoisCourant() {
+    final DateTime maintenant = DateTime.now();
+    int revenus = 0;
+    int depenses = 0;
+    for (final Transaction transaction in _etatListe.liste) {
+      final DateTime? date = DateTime.tryParse(transaction.date)?.toLocal();
+      if (date?.year != maintenant.year || date?.month != maintenant.month) {
+        continue;
+      }
+      if (transaction.estRevenu) revenus += transaction.montant;
+      if (transaction.estDepense) depenses += transaction.montant;
+    }
+    _revenusMoisCourant = revenus;
+    _depensesMoisCourant = depenses;
   }
 
   void _changerV2({List<Categorie>? categories, List<Budget>? budgets}) {

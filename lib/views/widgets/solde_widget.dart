@@ -37,16 +37,8 @@ class _SoldeWidgetState extends State<SoldeWidget> {
     final database = context.watch<DatabaseProvider>();
     final couleurs = Theme.of(context).colorScheme;
     final maintenant = DateTime.now();
-    var revenus = 0;
-    var depenses = 0;
-    for (final transaction in database.transactionsListe) {
-      final date = DateTime.tryParse(transaction.date)?.toLocal();
-      if (date?.year != maintenant.year || date?.month != maintenant.month) {
-        continue;
-      }
-      if (transaction.estRevenu) revenus += transaction.montant;
-      if (transaction.estDepense) depenses += transaction.montant;
-    }
+    final int revenus = database.revenusDuMois;
+    final int depenses = database.depensesDuMois;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -93,13 +85,13 @@ class _SoldeWidgetState extends State<SoldeWidget> {
               style: IconButton.styleFrom(
                 backgroundColor: Styles.surfaceSecondaire(context),
                 foregroundColor: couleurs.onSurface,
-                minimumSize: const Size(32, 32),
+                minimumSize: const Size(44, 44),
                 padding: EdgeInsets.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                tapTargetSize: MaterialTapTargetSize.padded,
               ),
               icon: Icon(
                 _etat.estMasque ? Icons.visibility : Icons.visibility_off,
-                size: 16,
+                size: 18,
               ),
             ),
           ],

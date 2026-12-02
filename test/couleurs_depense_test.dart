@@ -76,7 +76,7 @@ void main() {
         final Text texte = tester.widget<Text>(find.text(montant));
         expect(texte.style?.color, _theme(brightness).colorScheme.onSurface);
         final Icon icone = tester.widget<Icon>(
-          find.byIcon(Icons.arrow_downward),
+          find.byIcon(Icons.arrow_downward_rounded),
         );
         expect(icone.color, _theme(brightness).colorScheme.onSurface);
         expect(

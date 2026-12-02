@@ -14,6 +14,7 @@ class BudgetCard extends StatelessWidget {
   final Budget budget;
   final TotauxBudget totaux;
   final bool selectionnee;
+  final bool pleineLargeur;
   final VoidCallback onTap;
   final VoidCallback? onArchive;
   final VoidCallback? onDesarchiver;
@@ -24,6 +25,7 @@ class BudgetCard extends StatelessWidget {
     required this.totaux,
     required this.selectionnee,
     required this.onTap,
+    this.pleineLargeur = false,
     this.onArchive,
     this.onDesarchiver,
   });
@@ -31,18 +33,43 @@ class BudgetCard extends StatelessWidget {
   String libellePeriode(PeriodeBudget? periode) => switch (periode) {
     null => 'Période à préciser',
     PeriodeMensuelle() => 'Mensuel',
-    PeriodeLibre(:final debut, :final fin) =>
-      '${DateFormat('dd/MM', 'fr_FR').format(debut)} – '
-          '${DateFormat('dd/MM', 'fr_FR').format(fin)}',
+    PeriodeLibre(:final debut, :final fin) => _libellePeriodeLibre(debut, fin),
   };
+
+  String _libellePeriodeLibre(DateTime debut, DateTime fin) {
+    final String plage =
+        '${DateFormat('dd/MM', 'fr_FR').format(debut)} – '
+        '${DateFormat('dd/MM', 'fr_FR').format(fin)}';
+    final DateTime aujourdHui = DateTime.now();
+    final DateTime finJour = DateTime(fin.year, fin.month, fin.day);
+    final DateTime jourCourant = DateTime(
+      aujourdHui.year,
+      aujourdHui.month,
+      aujourdHui.day,
+    );
+    final int joursRestants = finJour.difference(jourCourant).inDays;
+    if (joursRestants > 1) {
+      return '$plage · $joursRestants j restants';
+    }
+    if (joursRestants == 1) {
+      return '$plage · 1 j restant';
+    }
+    if (joursRestants == 0) {
+      return '$plage · Dernier jour';
+    }
+    return plage;
+  }
 
   @override
   Widget build(BuildContext context) {
     final EtatJaugeBudget etat = EtatJaugeBudget.depuisTotaux(totaux);
     final ColorScheme couleurs = Theme.of(context).colorScheme;
+    final int pourcentage = totaux.alloue <= 0
+        ? 0
+        : ((totaux.depense / totaux.alloue) * 100).round();
 
     return SizedBox(
-      width: 200,
+      width: pleineLargeur ? double.infinity : 240,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
@@ -61,18 +88,40 @@ class BudgetCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.account_balance_wallet_outlined,
-                    size: 18,
-                    color: couleurs.primary,
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: couleurs.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.account_balance_wallet_outlined,
+                      size: 18,
+                      color: couleurs.primary,
+                    ),
                   ),
-                  const Gap(6),
+                  const Gap(10),
                   Expanded(
-                    child: Text(
-                      budget.nom,
-                      style: Styles.texteTitre.copyWith(fontSize: 13),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          budget.nom,
+                          style: Styles.texteTitre.copyWith(fontSize: 14),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          libellePeriode(budget.periodeValide),
+                          style: Styles.texteCorps.copyWith(
+                            fontSize: 11,
+                            color: Styles.texteSecondaire(context),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                   ),
                   if (onArchive != null)
@@ -80,56 +129,81 @@ class BudgetCard extends StatelessWidget {
                       tooltip: 'Archiver',
                       icon: const Icon(Icons.archive_outlined, size: 18),
                       color: Styles.texteSecondaire(context),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 28,
-                        height: 28,
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        padding: EdgeInsets.zero,
                       ),
                       onPressed: onArchive,
-                    ),
-                  if (onDesarchiver != null)
+                    )
+                  else if (onDesarchiver != null)
                     IconButton(
                       tooltip: 'Désarchiver',
                       icon: const Icon(Icons.unarchive_outlined, size: 18),
                       color: Styles.texteSecondaire(context),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 28,
-                        height: 28,
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        padding: EdgeInsets.zero,
                       ),
                       onPressed: onDesarchiver,
+                    )
+                  else if (pleineLargeur)
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: Styles.texteSecondaire(context),
                     ),
                 ],
               ),
-              const Gap(2),
-              Text(
-                libellePeriode(budget.periodeValide),
-                style: Styles.texteCorps.copyWith(
-                  fontSize: 11,
-                  color: Styles.texteSecondaire(context),
-                ),
-              ),
               const Gap(12),
-              Text(
-                '${FormatMontant.afficherAvecDevise(totaux.depense)} dépensés '
-                'sur ${FormatMontant.afficherAvecDevise(totaux.alloue)}',
-                style: Theme.of(context).textTheme.bodySmall,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${FormatMontant.afficher(totaux.depense)} / '
+                      '${FormatMontant.afficherAvecDevise(totaux.alloue)}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Styles.texteSecondaire(context),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const Gap(8),
+                  Text(
+                    '$pourcentage %',
+                    style: Styles.texteCorps.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: etat == EtatJaugeBudget.depasse
+                          ? couleurs.onSurface
+                          : couleurs.primary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
               const Gap(8),
               JaugeBudget(totaux: totaux),
-              const Gap(8),
-              Text(
-                FormatMontant.afficherAvecDevise(totaux.disponible.abs()),
-                style: Styles.texteMontantCompact,
-              ),
-              Text(
-                etat == EtatJaugeBudget.depasse
-                    ? 'Au-delà du plafond'
-                    : 'Reste à dépenser',
-                style: Styles.texteCorps.copyWith(
-                  fontSize: 10,
-                  color: Styles.texteSecondaire(context),
-                ),
+              const Gap(10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    FormatMontant.afficherAvecDevise(totaux.disponible.abs()),
+                    style: Styles.texteMontantCompact.copyWith(fontSize: 16),
+                  ),
+                  Text(
+                    etat == EtatJaugeBudget.depasse
+                        ? 'Au-delà du plafond'
+                        : 'Reste à dépenser',
+                    style: Styles.texteCorps.copyWith(
+                      fontSize: 11,
+                      color: Styles.texteSecondaire(context),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
