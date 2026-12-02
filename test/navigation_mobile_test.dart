@@ -90,8 +90,8 @@ void main() {
   });
 
   for (final (libelle, onglet) in [
-    ('Ajouter une dépense', EtatOngletTransaction.depense),
-    ('Ajouter un revenu', EtatOngletTransaction.revenu),
+    ('Dépense', EtatOngletTransaction.depense),
+    ('Revenu', EtatOngletTransaction.revenu),
   ]) {
     testWidgets('$libelle est visible et ouvre le bon formulaire', (tester) async {
       final dao = FakeTransactionDao();

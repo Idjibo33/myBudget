@@ -1,29 +1,29 @@
-import 'package:suivi_budget/models/modele_budget.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/etats/choix_periode_budget.dart';
 import 'package:suivi_budget/models/etats/periode_budget.dart';
-import 'package:suivi_budget/models/helpers/error_snackbar.dart';
-import 'package:suivi_budget/models/helpers/format_montant.dart';
-import 'package:suivi_budget/models/helpers/responsive.dart';
 import 'package:suivi_budget/models/etats/validation_transaction.dart';
+import 'package:suivi_budget/models/helpers/error_snackbar.dart';
+import 'package:suivi_budget/models/helpers/feuille_modale.dart';
+import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 
 /// Création d'une enveloppe : l'utilisateur choisit explicitement sa période.
 class CreerBudgetDialog extends StatefulWidget {
-  const CreerBudgetDialog({
-    super.key,
-    this.nomInitial,
-    this.modele,
-    this.enregistrerModele,
-  });
+  const CreerBudgetDialog({super.key, this.nomInitial});
 
   final String? nomInitial;
-  final ModeleBudget? modele;
-  final Future<bool> Function(BuildContext, ModeleBudget)? enregistrerModele;
+
+  /// Ouvre le formulaire de création dans une feuille modale (BottomSheet).
+  static Future<bool?> afficher(BuildContext context, {String? nomInitial}) =>
+      afficherFeuilleModale<bool>(
+        context,
+        builder: (_) => CreerBudgetDialog(nomInitial: nomInitial),
+      );
 
   @override
   State<CreerBudgetDialog> createState() => _CreerBudgetDialogState();
@@ -31,13 +31,10 @@ class CreerBudgetDialog extends StatefulWidget {
 
 class _CreerBudgetDialogState extends State<CreerBudgetDialog> {
   late final TextEditingController _nom = TextEditingController(
-    text: widget.modele?.nom ?? widget.nomInitial,
+    text: widget.nomInitial,
   );
-  late bool _depassementAutorise = widget.modele?.depassementAutorise ?? false;
-  late bool _datesAChoisir = widget.modele?.periodeLibre ?? false;
-  late final TextEditingController _alloue = TextEditingController(
-    text: widget.modele?.plafond?.toString(),
-  );
+  bool _depassementAutorise = false;
+  final TextEditingController _alloue = TextEditingController();
   final PeriodeBudget _periodeInitiale = const PeriodeMensuelle();
   late PeriodeBudget _periode = _periodeInitiale;
 
@@ -63,7 +60,6 @@ class _CreerBudgetDialogState extends State<CreerBudgetDialog> {
       return;
     }
     setState(() {
-      _datesAChoisir = false;
       _periode = _periodeInitiale.changerPeriode(
         choix: ChoixPeriodeBudget.libre,
         debut: range.start.toIso8601String(),
@@ -77,24 +73,6 @@ class _CreerBudgetDialogState extends State<CreerBudgetDialog> {
     if (resultat is! MontantValide || _nom.text.trim().isEmpty) {
       showErrorSnackbar(context, 'Nom et montant sont nécessaires');
       return;
-    }
-    final enregistrerModele = widget.enregistrerModele;
-    if (enregistrerModele != null) {
-      final reussi = await enregistrerModele(
-        context,
-        ModeleBudget(
-          nom: _nom.text.trim(),
-          plafond: resultat.montant,
-          periodeLibre: _datesAChoisir || _periode is PeriodeLibre,
-          depassementAutorise: _depassementAutorise,
-        ),
-      );
-      if (reussi && mounted) Navigator.pop(context);
-      return;
-    }
-    if (_datesAChoisir) {
-      await choisirPeriodeLibre();
-      if (!mounted || _datesAChoisir) return;
     }
     final PeriodeBudget periode = _periode;
     final bool reussi = await context.read<DatabaseProvider>().ajouterBudget(
@@ -122,100 +100,94 @@ class _CreerBudgetDialogState extends State<CreerBudgetDialog> {
             '${DateFormat('dd/MM/yyyy', 'fr_FR').format(fin)}',
     };
 
-    return AlertDialog(
-      title: Text(
-        widget.enregistrerModele == null
-            ? 'Nouveau budget'
-            : 'Modèle personnel',
-      ),
-      content: SizedBox(
-        width: Responsive.estGrandEcran(context) ? 420.0 : double.infinity,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: _nom,
-                decoration: const InputDecoration(labelText: 'Nom du budget'),
-              ),
-              const Gap(12),
-              TextField(
-                controller: _alloue,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Plafond de dépenses',
-                  suffixText: 'F CFA',
-                ),
-              ),
-              const Gap(8),
-              const Text('Le plafond ne change pas votre solde global.'),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Autoriser le dépassement du plafond'),
-                value: _depassementAutorise,
-                onChanged: (autorise) =>
-                    setState(() => _depassementAutorise = autorise),
-              ),
-              const Gap(16),
-              SegmentedButton<ChoixPeriodeBudget>(
-                segments: [
-                  for (final choix in ChoixPeriodeBudget.values)
-                    ButtonSegment(value: choix, label: Text(choix.libelle)),
-                ],
-                selected: {
-                  if (_datesAChoisir)
-                    ChoixPeriodeBudget.libre
-                  else
-                    switch (_periode) {
-                      PeriodeMensuelle() => ChoixPeriodeBudget.mensuel,
-                      PeriodeLibre() => ChoixPeriodeBudget.libre,
-                    },
-                },
-                onSelectionChanged: (selection) async {
-                  switch (selection.first) {
-                    case ChoixPeriodeBudget.libre:
-                      if (widget.enregistrerModele != null) {
-                        setState(() => _datesAChoisir = true);
-                      } else {
-                        await choisirPeriodeLibre();
-                      }
-                    case ChoixPeriodeBudget.mensuel:
-                      setState(() {
-                        _datesAChoisir = false;
-                        _periode = const PeriodeMensuelle();
-                      });
-                  }
-                },
-              ),
-              const Gap(8),
-              Text(
-                _datesAChoisir
-                    ? 'Dates à choisir à la création du budget'
-                    : periodeLibelle,
-              ),
-              const Gap(8),
-              Text(
-                'Exemple de montant : ${FormatMontant.afficher(10000)}',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Nouveau budget', style: Styles.texteEnTete),
+        const Gap(16),
+        TextField(
+          controller: _nom,
+          decoration: const InputDecoration(labelText: 'Nom du budget'),
+        ),
+        const Gap(12),
+        TextField(
+          controller: _alloue,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'Plafond de dépenses',
+            suffixText: 'F CFA',
           ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Annuler'),
-        ),
-        FilledButton(
-          onPressed: context.watch<DatabaseProvider>().chargement
-              ? null
-              : enregistrer,
-          child: Text(
-            widget.enregistrerModele == null
-                ? 'Créer'
-                : 'Enregistrer le modèle',
+        const Gap(8),
+        Text(
+          'Le plafond ne change pas votre solde global.',
+          style: Styles.texteCorps.copyWith(
+            fontSize: 12,
+            color: Styles.texteSecondaire(context),
           ),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Autoriser le dépassement du plafond'),
+          value: _depassementAutorise,
+          onChanged: (autorise) =>
+              setState(() => _depassementAutorise = autorise),
+        ),
+        const Gap(12),
+        SegmentedButton<ChoixPeriodeBudget>(
+          segments: [
+            for (final choix in ChoixPeriodeBudget.values)
+              ButtonSegment(value: choix, label: Text(choix.libelle)),
+          ],
+          selected: {
+            switch (_periode) {
+              PeriodeMensuelle() => ChoixPeriodeBudget.mensuel,
+              PeriodeLibre() => ChoixPeriodeBudget.libre,
+            },
+          },
+          onSelectionChanged: (selection) async {
+            switch (selection.first) {
+              case ChoixPeriodeBudget.libre:
+                await choisirPeriodeLibre();
+              case ChoixPeriodeBudget.mensuel:
+                setState(() => _periode = const PeriodeMensuelle());
+            }
+          },
+        ),
+        const Gap(8),
+        Text(
+          periodeLibelle,
+          textAlign: TextAlign.center,
+          style: Styles.texteCorps,
+        ),
+        const Gap(4),
+        Text(
+          'Exemple de montant : ${FormatMontant.afficher(10000)}',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Styles.texteSecondaire(context),
+          ),
+        ),
+        const Gap(20),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Annuler'),
+              ),
+            ),
+            const Gap(10),
+            Expanded(
+              child: FilledButton(
+                onPressed: context.watch<DatabaseProvider>().chargement
+                    ? null
+                    : enregistrer,
+                child: const Text('Créer'),
+              ),
+            ),
+          ],
         ),
       ],
     );

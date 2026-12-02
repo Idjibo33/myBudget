@@ -54,6 +54,18 @@ void main() {
 
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
+
+    final TextField champ = tester.widget<TextField>(
+      find.byType(TextField).first,
+    );
+    expect(champ.decoration?.errorText, isNotNull);
+
+    await tester.enterText(find.byType(TextField).first, '1500');
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).decoration?.errorText,
+      isNull,
+    );
     await tester.pump(const Duration(seconds: 4));
 
     expect(dao.added, isEmpty);
@@ -70,6 +82,18 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '0');
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
+
+    final TextField champ = tester.widget<TextField>(
+      find.byType(TextField).first,
+    );
+    expect(champ.decoration?.errorText, isNotNull);
+
+    await tester.enterText(find.byType(TextField).first, '1500');
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).decoration?.errorText,
+      isNull,
+    );
     await tester.pump(const Duration(seconds: 4));
 
     expect(dao.added, isEmpty);
@@ -215,6 +239,54 @@ void main() {
 
     expect(dao.added, hasLength(1));
     expect(dao.added.single.category, 'Courses');
+
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('sans budget actif, une dépense reste enregistrable', (
+    tester,
+  ) async {
+    final FakeTransactionDao dao = FakeTransactionDao();
+    addTearDown(dao.close);
+
+    await pumpDepense(tester, dao);
+    await dao.emitBudgets([]);
+    await dao.emit([buildTransaction(montant: 10000, type: 'Revenu')]);
+    await tester.pump();
+
+    expect(find.byType(FilledButton), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '2500');
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    await tester.pump();
+
+    expect(dao.added, hasLength(1));
+    expect(dao.added.single.montant, 2500);
+    expect(dao.added.single.budgetId, isNull);
+
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('le choix Sans budget permet d’enregistrer une dépense hors enveloppe', (
+    tester,
+  ) async {
+    final FakeTransactionDao dao = FakeTransactionDao();
+    addTearDown(dao.close);
+
+    await pumpDepense(tester, dao);
+    await dao.emit([buildTransaction(montant: 10000, type: 'Revenu')]);
+    await tester.pump();
+
+    await tester.tap(find.text('Sans budget'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).first, '3000');
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    await tester.pump();
+
+    expect(dao.added, hasLength(1));
+    expect(dao.added.single.montant, 3000);
+    expect(dao.added.single.budgetId, isNull);
 
     await tester.pump(const Duration(seconds: 4));
   });

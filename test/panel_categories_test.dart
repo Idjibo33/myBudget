@@ -201,7 +201,7 @@ void main() {
       of: cinema,
       matching: find.byTooltip('Renommer'),
     ));
-    await tester.pump();
+    await tester.pumpAndSettle();
     final Finder champ = find.byType(TextField).last;
     await tester.enterText(champ, 'Spectacles');
     await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
@@ -231,7 +231,7 @@ void main() {
       of: cinema,
       matching: find.byTooltip('Renommer'),
     ));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Renommer la catégorie'), findsOneWidget);
     final Finder champ = find.byType(TextField).last;

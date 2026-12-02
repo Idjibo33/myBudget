@@ -165,7 +165,7 @@ void main() {
     await ouvrirLaFeuille(tester);
 
     expect(
-      dansLaFeuille(find.text('Aucune transaction trouvée')),
+      dansLaFeuille(find.text('Aucune opération enregistrée')),
       findsOneWidget,
     );
   });

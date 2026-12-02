@@ -8,7 +8,7 @@ import 'package:suivi_budget/models/etats/etat_authentification.dart';
 import 'package:suivi_budget/models/etats/saveur_application.dart';
 import 'package:suivi_budget/models/navigation/naviguer_ajouter_transaction_page.dart';
 import 'package:suivi_budget/views/accueil/widgets/section_enveloppes.dart';
-import 'package:suivi_budget/views/budgets/budgets_screen.dart';
+import 'package:suivi_budget/views/budgets/widgets/creer_budget_dialog.dart';
 import 'package:suivi_budget/views/profil/profil_screen.dart';
 import 'package:suivi_budget/views/widgets/custom_logo_widget.dart';
 import 'package:suivi_budget/views/widgets/list_transactions_widgets.dart';
@@ -144,36 +144,12 @@ class _AccueilScreenState extends State<AccueilScreen> {
                         ),
                       ),
                     ),
-                    if (largeurEcran >= 600)
-                      IconButton(
-                        tooltip: 'Budgets',
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (context) => const BudgetsScreen(),
-                          ),
-                        ),
-                        icon: const Icon(Icons.pie_chart_outline),
-                        style: IconButton.styleFrom(
-                          backgroundColor: Styles.surfaceSecondaire(context),
-                        ),
-                      ),
-                    if (largeurEcran >= 600)
-                      Builder(
-                        builder: (context) => IconButton(
-                          tooltip: 'Profil',
-                          onPressed: () => Scaffold.of(context).openDrawer(),
-                          icon: const Icon(Icons.person_outline),
-                          style: IconButton.styleFrom(
-                            backgroundColor: Styles.surfaceSecondaire(context),
-                          ),
-                        ),
-                      ),
                   ],
                 ),
               ),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.only(bottom: 24),
+                  padding: const EdgeInsets.only(bottom: 108),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -181,53 +157,70 @@ class _AccueilScreenState extends State<AccueilScreen> {
                         padding: EdgeInsets.symmetric(horizontal: 20),
                         child: SoldeWidget(),
                       ),
-                      const Gap(12),
+                      const Gap(20),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: LayoutBuilder(
-                          builder: (context, contraintes) {
-                            final largeur = contraintes.maxWidth;
-                            final boutonsCoteACote =
-                                largeur >=
-                                380 * MediaQuery.textScalerOf(context).scale(1);
-                            final largeurBouton = boutonsCoteACote
-                                ? (largeur - 10) / 2
-                                : largeur;
-                            return Wrap(
-                              spacing: 10,
-                              runSpacing: 8,
-                              children: [
-                                SizedBox(
-                                  width: largeurBouton,
-                                  child: FilledButton.icon(
-                                    onPressed: () =>
-                                        naviguerAjouterTransactionPage(
-                                          context,
-                                          initial:
-                                              EtatOngletTransaction.depense,
-                                        ),
-                                    icon: const Icon(Icons.arrow_downward),
-                                    label: const Text('Ajouter une dépense'),
-                                  ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: _ActionCirculaire(
+                                icone: Icons.arrow_downward_rounded,
+                                libelle: 'Dépense',
+                                fond: Theme.of(context).colorScheme.primary,
+                                couleurIcone:
+                                    Theme.of(context).colorScheme.onPrimary,
+                                enGras: true,
+                                onTap: () => naviguerAjouterTransactionPage(
+                                  context,
+                                  initial: EtatOngletTransaction.depense,
                                 ),
-                                SizedBox(
-                                  width: largeurBouton,
-                                  child: OutlinedButton.icon(
-                                    onPressed: () =>
-                                        naviguerAjouterTransactionPage(
-                                          context,
-                                          initial: EtatOngletTransaction.revenu,
-                                        ),
-                                    icon: const Icon(Icons.arrow_upward),
-                                    label: const Text('Ajouter un revenu'),
-                                  ),
+                              ),
+                            ),
+                            Expanded(
+                              child: _ActionCirculaire(
+                                icone: Icons.arrow_upward_rounded,
+                                libelle: 'Revenu',
+                                fond: Theme.of(
+                                  context,
+                                ).colorScheme.primaryContainer,
+                                couleurIcone:
+                                    Theme.of(context).colorScheme.primary,
+                                onTap: () => naviguerAjouterTransactionPage(
+                                  context,
+                                  initial: EtatOngletTransaction.revenu,
                                 ),
-                              ],
-                            );
-                          },
+                              ),
+                            ),
+                            Expanded(
+                              child: _ActionCirculaire(
+                                icone: Icons.add_rounded,
+                                libelle: 'Budget',
+                                fond: Styles.surfaceSecondaire(context),
+                                couleurIcone:
+                                    Theme.of(context).colorScheme.onSurface,
+                                avecBordure: true,
+                                onTap: () =>
+                                    CreerBudgetDialog.afficher(context),
+                              ),
+                            ),
+                            Expanded(
+                              child: _ActionCirculaire(
+                                icone: Icons.receipt_long_outlined,
+                                libelle: 'Historique',
+                                fond: Styles.surfaceSecondaire(context),
+                                couleurIcone:
+                                    Theme.of(context).colorScheme.onSurface,
+                                avecBordure: true,
+                                onTap: () =>
+                                    ListeTransactionsSheet.afficher(context),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const Gap(24),
+                      const Gap(28),
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 20),
                         child: SectionEnveloppes(),
@@ -259,10 +252,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                       const Gap(4),
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 20),
-                        child: SizedBox(
-                          height: 320,
-                          child: ListTransactionsWidgets(),
-                        ),
+                        child: ListTransactionsWidgets(limite: 5),
                       ),
                     ],
                   ),
@@ -285,5 +275,70 @@ class _AccueilScreenState extends State<AccueilScreen> {
       EtatAuthentificationIgnoree() => ecranPrincipal(context),
       EtatAuthentificationAccordee() => ecranPrincipal(context),
     };
+  }
+}
+
+class _ActionCirculaire extends StatelessWidget {
+  final IconData icone;
+  final String libelle;
+  final Color fond;
+  final Color couleurIcone;
+  final bool avecBordure;
+  final bool enGras;
+  final VoidCallback onTap;
+
+  const _ActionCirculaire({
+    required this.icone,
+    required this.libelle,
+    required this.fond,
+    required this.couleurIcone,
+    required this.onTap,
+    this.avecBordure = false,
+    this.enGras = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: libelle,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: fond,
+                  shape: BoxShape.circle,
+                  border: avecBordure
+                      ? Border.all(color: Styles.bordure(context))
+                      : null,
+                ),
+                child: Icon(icone, size: 22, color: couleurIcone),
+              ),
+              const Gap(8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  libelle,
+                  maxLines: 1,
+                  style: Styles.texteCorps.copyWith(
+                    fontSize: 12,
+                    fontWeight: enGras ? FontWeight.w600 : FontWeight.w500,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

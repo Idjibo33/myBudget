@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/categorie.dart';
 import 'package:suivi_budget/models/etats/etat_operation.dart';
-import 'package:suivi_budget/models/etats/modele_etat_vide.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 
@@ -187,36 +186,6 @@ void main() {
         isTrue);
     expect(await providerOK.ajouterBudget(contexteOK, budget: budget), isTrue);
     expect(await providerOK.archiverBudget(contexteOK, budget: budget), isTrue);
-  });
-
-  testWidgets('un modèle d’état vide en échec n’est pas mémorisé',
-      (tester) async {
-    final dao = DaoEnEchec(const {'parametre'});
-    addTearDown(dao.close);
-    final provider = DatabaseProvider(database: dao);
-    final BuildContext contexte = await pomperContexte(tester, provider);
-    final ModeleEtatVide modeleInitial = provider.modeleEtatVide;
-    final ModeleEtatVide nouveau =
-        modeleInitial.appliquerPreset(PresetEtatVide.encourageant);
-
-    final bool reussi = await provider.enregistrerModeleEtatVide(
-      contexte,
-      modele: nouveau,
-    );
-
-    expect(reussi, isFalse);
-    expect(provider.modeleEtatVide.titre, modeleInitial.titre);
-    expect(dao.parametres, isEmpty);
-
-    final daoOK = DaoEnEchec(const {});
-    addTearDown(daoOK.close);
-    final providerOK = DatabaseProvider(database: daoOK);
-    final BuildContext contexteOK = await pomperContexte(tester, providerOK);
-    expect(
-      await providerOK.enregistrerModeleEtatVide(contexteOK, modele: nouveau),
-      isTrue,
-    );
-    expect(providerOK.modeleEtatVide.titre, nouveau.titre);
   });
 
   testWidgets('« Autre » ne peut pas être renommé', (tester) async {

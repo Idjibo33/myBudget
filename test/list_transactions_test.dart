@@ -35,10 +35,12 @@ void main() {
     await pumpListe(tester, dao);
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Aucune transaction trouvée'), findsNothing);
+    expect(find.text('Aucune opération enregistrée'), findsNothing);
   });
 
-  testWidgets('affiche le message vide après chargement', (tester) async {
+  testWidgets('affiche le message vide après chargement avec action directe', (
+    tester,
+  ) async {
     final FakeTransactionDao dao = FakeTransactionDao();
     addTearDown(dao.close);
 
@@ -46,7 +48,8 @@ void main() {
     await dao.emit([]);
     await tester.pump();
 
-    expect(find.text('Aucune transaction trouvée'), findsOneWidget);
+    expect(find.text('Aucune opération enregistrée'), findsOneWidget);
+    expect(find.text('Ajouter une transaction'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
@@ -61,7 +64,9 @@ void main() {
     expect(find.byType(TransactionCard), findsNWidgets(2));
   });
 
-  testWidgets('affiche une erreur conviviale', (tester) async {
+  testWidgets('affiche une erreur conviviale avec bouton Réessayer', (
+    tester,
+  ) async {
     final FakeTransactionDao dao = FakeTransactionDao();
     addTearDown(dao.close);
 
@@ -73,5 +78,10 @@ void main() {
       find.text('Impossible de charger les transactions'),
       findsOneWidget,
     );
+    expect(find.text('Réessayer'), findsOneWidget);
+
+    await tester.tap(find.text('Réessayer'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 }

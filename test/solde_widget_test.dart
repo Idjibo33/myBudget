@@ -42,12 +42,28 @@ void main() {
     expect(find.text('Solde actuel'), findsOneWidget);
     expect(find.text('Revenus du mois'), findsOneWidget);
     expect(find.text('Dépenses du mois'), findsOneWidget);
+    const moisFr = [
+      'Janvier',
+      'Février',
+      'Mars',
+      'Avril',
+      'Mai',
+      'Juin',
+      'Juillet',
+      'Août',
+      'Septembre',
+      'Octobre',
+      'Novembre',
+      'Décembre',
+    ];
+    final now = DateTime.now();
+    expect(find.text('${moisFr[now.month - 1]} ${now.year}'), findsOneWidget);
     expect(find.text(FormatMontant.afficherAvecDevise(116566)), findsOneWidget);
     expect(find.text('+1 000 F CFA'), findsOneWidget);
     expect(find.text('-7 890 F CFA'), findsOneWidget);
   });
 
-  testWidgets('masquer le solde remplace uniquement le montant affiché', (
+  testWidgets('masquer le solde remplace les trois montants affichés', (
     tester,
   ) async {
     final FakeTransactionDao dao = FakeTransactionDao();
@@ -59,8 +75,10 @@ void main() {
     await tester.tap(find.byTooltip('Masquer le solde'));
     await tester.pump();
 
-    expect(find.text('******'), findsOneWidget);
+    expect(find.text('******'), findsNWidgets(3));
     expect(find.text(FormatMontant.afficherAvecDevise(116566)), findsNothing);
+    expect(find.text('+1\u202f000 F CFA'), findsNothing);
+    expect(find.text('-7\u202f890 F CFA'), findsNothing);
     expect(find.byIcon(Icons.visibility), findsOneWidget);
 
     await tester.tap(find.byTooltip('Afficher le solde'));
@@ -68,6 +86,8 @@ void main() {
 
     expect(find.text('******'), findsNothing);
     expect(find.text(FormatMontant.afficherAvecDevise(116566)), findsOneWidget);
+    expect(find.text('+1\u202f000 F CFA'), findsOneWidget);
+    expect(find.text('-7\u202f890 F CFA'), findsOneWidget);
     expect(find.byIcon(Icons.visibility_off), findsOneWidget);
   });
 }

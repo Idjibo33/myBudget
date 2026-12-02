@@ -7,7 +7,7 @@ enum OngletAnalyse {
   enveloppes('Enveloppes', Icons.account_balance_wallet_outlined),
   repartition('Répartition', Icons.pie_chart_outline),
   transactions('Transactions', Icons.receipt_long_outlined),
-  personnalisation('Personnalisation', Icons.tune_outlined);
+  categories('Catégories', Icons.category_outlined);
 
   const OngletAnalyse(this.libelle, this.icone);
 
@@ -18,6 +18,6 @@ enum OngletAnalyse {
   static OngletAnalyse depuisIndex(int index) => index < 0
       ? OngletAnalyse.enveloppes
       : index >= values.length
-      ? OngletAnalyse.personnalisation
+      ? OngletAnalyse.categories
       : values[index];
 }

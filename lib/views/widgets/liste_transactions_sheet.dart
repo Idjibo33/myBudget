@@ -7,7 +7,6 @@ import 'package:suivi_budget/models/etats/filtre_transactions.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/widgets/list_transactions_widgets.dart';
-import 'package:suivi_budget/views/widgets/transaction_card.dart';
 
 /// Feuille modale affichant l'intégralité des transactions avec un filtre.
 ///
@@ -40,7 +39,7 @@ class _ListeTransactionsSheetState extends State<ListeTransactionsSheet> {
 
   /// Message d'état vide accordé au filtre, pas seulement à la liste brute.
   String get _messageVide => switch (_filtre) {
-    FiltreTransactions.toutes => 'Aucune transaction trouvée',
+    FiltreTransactions.toutes => 'Aucune opération enregistrée',
     FiltreTransactions.revenus => 'Aucun revenu trouvé',
     FiltreTransactions.depenses => 'Aucune dépense trouvée',
   };
@@ -126,11 +125,7 @@ class _ListeTransactionsSheetState extends State<ListeTransactionsSheet> {
     if (visibles.isEmpty) {
       return _etatVide();
     }
-    return ListView.builder(
-      itemCount: visibles.length,
-      itemBuilder: (context, index) =>
-          TransactionCard(transaction: visibles[index]),
-    );
+    return ListeTransactionsGroupees(transactions: visibles);
   }
 
   Widget _etatVide() {
