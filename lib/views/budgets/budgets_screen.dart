@@ -158,7 +158,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     categories: contenuCategories,
                   );
                   return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 108),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -544,6 +544,7 @@ class _Budgets extends StatelessWidget {
                   budget: enveloppe,
                   totaux: database.totauxDuBudget(enveloppe),
                   selectionnee: enveloppe.id == budget?.id,
+                  pleineLargeur: true,
                   onTap: () => selectionner(enveloppe),
                   onArchive: enveloppe.archive
                       ? null

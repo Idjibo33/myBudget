@@ -164,6 +164,8 @@ Une palette organique et minérale réduite à un seul accent teal et une gamme 
 ### Named Rules
 **The No-Status-Color Rule.** Aucune couleur rouge, verte ou orange de statut n'est autorisée dans l'application. Les dépenses et les actions destructives (« Supprimer ») utilisent `onSurface`, les revenus utilisent `primary`, et les graphiques de répartition dérivent exclusivement leurs nuances de `primary`, `onSurface` et `onSurfaceVariant` (`AppCouleurs.paletteRepartition`).
 
+**The Fixed-Brand-Palette Rule (Android 12+).** Dynamic Color (Material You) est volontairement désactivé afin de préserver la lisibilité financière et l'identité stricte noir, blanc et teal en clair comme en sombre.
+
 ## Typography
 
 **Display Font:** Poppins (embarquée localement via `assets/fonts/`, repli `sans-serif`)
@@ -177,7 +179,7 @@ Une palette organique et minérale réduite à un seul accent teal et une gamme 
 - **Amount Compact** (Gras `700`, `18px`, `tnum`): Montants des lignes de transaction, totaux mensuels de revenus/dépenses et reste disponible des cartes budgétaires (`Styles.texteMontantCompact`).
 - **Title** (Semi-gras `600`, `16px`, approche `-0.2px`): Catégories dans les listes de transactions, libellés de boutons primaires et onglets actifs (`Styles.texteTitre`). Les cartes budgétaires compactes l'adaptent à `13px`.
 - **Body** (Régulier `400`, `14px`): Texte courant, champs de saisie, chips de montants rapides et snackbars (`Styles.texteCorps`).
-- **Label** (Régulier `400`, `12px`, variantes `11px` et `10px` sur cartes compactes): Dates formatées (`dd/MM/yyyy`), périodes budgétaires et légendes secondaires en couleur `onSurfaceVariant`.
+- **Label** (Régulier `400`, `12px`, variantes `11px` et `10px` sur cartes compactes): Dates formatées (format `jj/MM/aaaa`), périodes budgétaires et légendes secondaires en couleur `onSurfaceVariant`.
 
 ### Named Rules
 **The Tabular Figures Rule.** Tout montant chiffré (`display` et `amount-compact`) active obligatoirement `FontFeature.tabularFigures()` (`tnum`) afin que les milliers séparés à la française et les colonnes de montants restent parfaitement alignés.
@@ -236,13 +238,14 @@ Les composants privilégient un ressenti **tactile et rassurant** : zones de tou
 - **Focus:** Bordure nette de `1px` en couleur `primary` sans halo lumineux.
 
 ### Navigation
-- **Mobile (`< 600px`):** `NavigationBar` Material 3 en bas d'écran (Accueil, Budgets, Profil).
-- **Tablette & Desktop (`≥ 600px`):** `NavigationRail` sur fond `surfaceContainerHighest`, séparé du contenu par un `VerticalDivider` `1px` (`outlineVariant`). Mode compact (`labelType: selected`) entre `600px` et `999px`, étendu avec libellés à partir de `1000px`.
+- **Mobile (`< 600px`):** `NavigationBar` Material 3 en pilule flottante en bas d'écran (`Accueil`, `Budgets`, `Profil`) avec réserve basse (`108px`) sur chaque onglet.
+- **Tablette & Desktop (`≥ 600px`):** `NavigationRail` sur fond `surfaceContainerHighest`, séparé du contenu par un `VerticalDivider` `1px` (`outlineVariant`), commutant `Accueil` et `Budgets` sans masquer le rail. Mode compact (`labelType: selected`) entre `600px` et `999px`, étendu avec libellés à partir de `1000px`.
 
 ### Signature Components
-- **Carte de Solde (`SoldeWidget`) :** Bloc hero `primaryContainer` (`24px` de rayon) réunissant le libellé « Solde actuel », le bouton de masquage/affichage (`******`), le solde en `display` (`36px`, `tnum`), un filet translucide (`onPrimaryContainer` à 18 % d'opacité) et la synthèse mensuelle « Revenus du mois » (`primary`) / « Dépenses du mois » (`onSurface`).
-- **Ligne de Transaction (`TransactionCard`) :** Rangée plate (`14px 20px`) séparée par un filet bas `1px` (`outlineVariant`), composée d'une pastille circulaire `40px` (`surfaceContainerHighest`) portant une flèche montante (`primary`) ou descendante (`onSurface`), du titre de catégorie (`title`), de la date (`12px` `onSurfaceVariant`) et du montant signé (`amount-compact`).
-- **Jauge Budgétaire à Motifs (`JaugeBudget`) :** Barre de `10px` de haut (`8px` de rayon) sur piste `surfaceContainerHighest` qui encode l'état sans couleur de statut :
+- **Bloc de Solde (`SoldeWidget`) :** Solde centré grand format (`44px`, `tnum`), pastille du mois en cours (`primaryContainer`), bouton de masquage (`44×44` min, `******`) et capsule mensuelle (`surfaceContainerHighest`, rayon `18px`, filet `1px`) réunissant « Revenus du mois » (`primary`) et « Dépenses du mois » (`onSurface`).
+- **Ligne de Transaction (`TransactionCard`) :** Rangée plate (`14px 20px`) séparée par un filet bas `1px` (`outlineVariant`), composée d'une pastille circulaire `40px` (`surfaceContainerHighest`) portant une flèche arrondie (`arrow_upward_rounded` ou `arrow_downward_rounded`), du titre de catégorie (`title`) + description facultative, et à droite du montant signé (`amount-compact`) surmontant la date.
+- **Carte Budgétaire (`BudgetCard`) :** Carte plate pleine largeur (`16px` de rayon, filet `1px`) réunissant badge icône `primaryContainer`, nom et période (avec jours restants sur période libre), ratios `dépensé / alloué` + pourcentage consommé, `JaugeBudget` pleine largeur et reste à dépenser.
+- **Jauge Budgétaire à Motifs (`JaugeBudget`) :** Barre pleine largeur de `10px` de haut (`8px` de rayon) sur piste `surfaceContainerHighest` qui encode l'état sans couleur de statut :
   - *Sain* : remplissage plein `primary`.
   - *Proche du plafond* : fond `primaryContainer` traversé de hachures diagonales `primary` (`4px` d'épaisseur, pas `8px`).
   - *Dépassé* : fond `surface` traversé de hachures diagonales `onSurface` (`3px` d'épaisseur, pas `7px`) encadré par un contour `1.6px` `onSurface`.

@@ -17,9 +17,12 @@ class JaugeBudget extends StatelessWidget {
         ? 0
         : (totaux.depense / totaux.alloue).clamp(0.0, 1.0);
 
+    final int pourcentage = (progression * 100).round();
+
     return Semantics(
-      label: 'Jauge ${etat.libelle}',
+      label: 'Jauge ${etat.libelle}, $pourcentage %',
       child: SizedBox(
+        width: double.infinity,
         height: 10,
         child: CustomPaint(
           painter: _JaugePainter(

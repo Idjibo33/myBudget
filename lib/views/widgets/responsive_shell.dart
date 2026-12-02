@@ -24,22 +24,20 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   EtatNavigation _destination = EtatNavigation.accueil;
 
-  /// Sélection du rail : comportement historique inchangé sur grand écran.
+  /// Sélection du rail : commute Accueil / Budgets sans masquer le rail.
   void selectionner(int index) {
     final EtatNavigation destination = EtatNavigation.depuisIndex(index);
+    if (destination == EtatNavigation.ajouter) {
+      naviguerAjouterTransactionPage(context);
+      return;
+    }
+    if (destination == EtatNavigation.profil) {
+      _scaffoldKey.currentState?.openDrawer();
+      return;
+    }
     setState(() => _destination = destination);
-
-    switch (destination) {
-      case EtatNavigation.accueil:
-        _scaffoldKey.currentState?.closeDrawer();
-      case EtatNavigation.budgets:
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (context) => const BudgetsScreen()),
-        );
-      case EtatNavigation.ajouter:
-        naviguerAjouterTransactionPage(context);
-      case EtatNavigation.profil:
-        _scaffoldKey.currentState?.openDrawer();
+    if (destination == EtatNavigation.accueil) {
+      _scaffoldKey.currentState?.closeDrawer();
     }
   }
 
@@ -139,7 +137,12 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
               thickness: 1,
               color: Styles.bordure(context),
             ),
-            Expanded(child: accueil),
+            Expanded(
+              child: IndexedStack(
+                index: _destination == EtatNavigation.budgets ? 1 : 0,
+                children: [accueil, const BudgetsScreen()],
+              ),
+            ),
           ],
         );
       },

@@ -38,36 +38,42 @@ class RepartitionCategories extends StatelessWidget {
       children: [
         Row(
           children: [
-            SizedBox(
-              width: 132,
-              height: 132,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CustomPaint(
-                    painter: _DonutPainter(lignes: lignes, palette: palette),
-                    size: const Size.square(132),
-                  ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        FormatMontant.afficher(total),
-                        style: Styles.texteTitre.copyWith(
-                          fontSize: 13,
-                          color: Styles.couleurDepense(context),
-                        ),
+            Semantics(
+              label:
+                  'Répartition des dépenses, total ${FormatMontant.afficherAvecDevise(total)}',
+              child: SizedBox(
+                width: 132,
+                height: 132,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CustomPaint(
+                      painter: _DonutPainter(lignes: lignes, palette: palette),
+                      size: const Size.square(132),
+                    ),
+                    ExcludeSemantics(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            FormatMontant.afficher(total),
+                            style: Styles.texteTitre.copyWith(
+                              fontSize: 13,
+                              color: Styles.couleurDepense(context),
+                            ),
+                          ),
+                          Text(
+                            'dépensés',
+                            style: Styles.texteCorps.copyWith(
+                              fontSize: 10,
+                              color: Styles.texteSecondaire(context),
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        'dépensés',
-                        style: Styles.texteCorps.copyWith(
-                          fontSize: 10,
-                          color: Styles.texteSecondaire(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
             const Gap(16),

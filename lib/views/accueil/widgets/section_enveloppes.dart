@@ -78,81 +78,29 @@ class SectionEnveloppes extends StatelessWidget {
                 ),
               ),
               const Gap(10),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final budget in budgets.take(maxApercu)) ...[
-                        BudgetCard(
-                          budget: budget,
-                          totaux: database.totauxDuBudget(budget),
-                          selectionnee: false,
-                          onTap: () => ouvrirBudgets(context, id: budget.id),
-                        ),
-                        const Gap(10),
-                      ],
-                      _CarteNouveauBudget(
-                        onTap: () => CreerBudgetDialog.afficher(context),
-                      ),
-                    ],
-                  ),
-                ),
+              Column(
+                children: [
+                  for (final budget in budgets.take(maxApercu)) ...[
+                    BudgetCard(
+                      budget: budget,
+                      totaux: database.totauxDuBudget(budget),
+                      selectionnee: false,
+                      pleineLargeur: true,
+                      onTap: () => ouvrirBudgets(context, id: budget.id),
+                    ),
+                    const Gap(10),
+                  ],
+                ],
               ),
-              if (budgets.length > maxApercu) ...[
-                const Gap(8),
+              if (budgets.length > maxApercu)
                 TextButton(
                   onPressed: () => ouvrirBudgets(context),
                   child: Text('Voir les ${budgets.length} budgets'),
                 ),
-              ],
             ],
           ],
         );
       },
-    );
-  }
-}
-
-class _CarteNouveauBudget extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _CarteNouveauBudget({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme couleurs = Theme.of(context).colorScheme;
-
-    return SizedBox(
-      width: 124,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Styles.surfaceSecondaire(context),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Styles.bordure(context)),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.add_rounded, size: 24, color: couleurs.primary),
-              const Gap(6),
-              Text(
-                'Nouveau',
-                style: Styles.texteTitre.copyWith(
-                  fontSize: 13,
-                  color: couleurs.primary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
