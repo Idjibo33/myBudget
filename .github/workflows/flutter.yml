@@ -59,7 +59,7 @@ jobs:
           echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
-      - name: Build Android (AAB prod / APK dev)
+      - name: Build Android (AAB + APK prod / APK dev)
         shell: bash
         run: |
           # Les symboles sont retirés du binaire et archivés à part pour
@@ -68,18 +68,27 @@ jobs:
             flutter build appbundle --release --flavor prod \
               --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=prod \
               --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
+            flutter build apk --release --flavor prod \
+              --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=prod \
+              --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
+            cp build/app/outputs/bundle/prodRelease/app-prod-release.aab \
+              "$GITHUB_WORKSPACE/mybudget-prod-android-${SHORT_SHA}.aab"
+            cp build/app/outputs/flutter-apk/app-prod-release.apk \
+              "$GITHUB_WORKSPACE/mybudget-prod-android-${SHORT_SHA}.apk"
           else
             flutter build apk --release --flavor dev \
               --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=dev \
               --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
+            cp build/app/outputs/flutter-apk/app-dev-release.apk \
+              "$GITHUB_WORKSPACE/mybudget-dev-android-${SHORT_SHA}.apk"
           fi
       - name: Upload Android
         uses: actions/upload-artifact@v7
         with:
           name: mybudget-${{ env.FLAVOR }}-android-${{ env.SHORT_SHA }}
           path: |
-            build/app/outputs/bundle/prodRelease/*.aab
-            build/app/outputs/flutter-apk/app-dev-release.apk
+            mybudget-${{ env.FLAVOR }}-android-${{ env.SHORT_SHA }}.aab
+            mybudget-${{ env.FLAVOR }}-android-${{ env.SHORT_SHA }}.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload symboles Android
@@ -267,3 +276,84 @@ jobs:
           path: symbols/windows-${{ env.FLAVOR }}/
           if-no-files-found: error
           retention-days: 14
+
+  # Publie les binaires téléchargeables dans l'onglet Releases de GitHub :
+  # - develop → pré-version glissante (tag `dev`, marquée Pre-release)
+  # - main    → version officielle (tag `v<version>+<run_number>`, marquée Latest)
+  publish-release:
+    if: github.event_name == 'push'
+    needs: [release-android, release-ios, release-linux, release-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      FLAVOR: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Métadonnées de release
+        run: |
+          SHORT_SHA=$(echo '${{ github.sha }}' | cut -c1-7)
+          APP_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)
+          echo "SHORT_SHA=$SHORT_SHA" >> "$GITHUB_ENV"
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+      - name: Télécharge l'artifact Android
+        uses: actions/download-artifact@v8
+        with:
+          name: mybudget-${{ env.FLAVOR }}-android-${{ env.SHORT_SHA }}
+          path: release-assets
+      - name: Télécharge l'artifact Linux
+        uses: actions/download-artifact@v8
+        with:
+          name: mybudget-${{ env.FLAVOR }}-linux-${{ env.SHORT_SHA }}
+          path: release-assets
+      - name: Télécharge l'artifact Windows
+        uses: actions/download-artifact@v8
+        with:
+          name: mybudget-${{ env.FLAVOR }}-windows-${{ env.SHORT_SHA }}
+          path: release-assets
+      - name: Télécharge l'artifact iOS simulateur
+        uses: actions/download-artifact@v8
+        with:
+          name: mybudget-${{ env.FLAVOR }}-ios-simulator-${{ env.SHORT_SHA }}
+          path: release-assets
+      - name: Publie la GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -lh release-assets/
+          if [ "$FLAVOR" = "prod" ]; then
+            TAG="v${APP_VERSION}+${GITHUB_RUN_NUMBER}"
+            NOTES=$(cat <<'EOF'
+          Version officielle de **MyBudget** (100 % locale, hors ligne, en F CFA).
+
+          - **Web :** https://idjibo33.github.io/suivi_budget/
+          - **Android :** téléchargez le fichier `.apk` (installation directe) ou `.aab` (Play Console).
+          - **Linux :** décompressez l'archive `.tar.gz` et lancez `suivi_budget`.
+          - **Windows :** décompressez l'archive `.zip` et lancez `suivi_budget.exe`.
+          - **iOS :** archive `.zip` pour simulateur uniquement (non signée).
+          EOF
+            )
+            gh release create "$TAG" release-assets/* \
+              --target "$GITHUB_SHA" \
+              --latest \
+              --title "MyBudget v${APP_VERSION} (build ${GITHUB_RUN_NUMBER})" \
+              --notes "$NOTES" \
+              --generate-notes
+          else
+            NOTES=$(cat <<'EOF'
+          Pré-version de développement (**MyBudget Dev**), mise à jour automatiquement à chaque merge sur `develop`.
+
+          - **Web Dev :** https://idjibo33.github.io/suivi_budget/dev/
+          - **Android :** téléchargez le fichier `.apk` (`com.mybudget.app.dev`, installable en parallèle de la version stable).
+          - **Linux :** décompressez l'archive `.tar.gz` et lancez `suivi_budget`.
+          - **Windows :** décompressez l'archive `.zip` et lancez `suivi_budget.exe`.
+          - **iOS :** archive `.zip` pour simulateur uniquement (non signée).
+          EOF
+            )
+            gh release delete dev --cleanup-tag --yes || true
+            gh release create dev release-assets/* \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "MyBudget Dev (${APP_VERSION}+${GITHUB_RUN_NUMBER})" \
+              --notes "$NOTES"
+          fi
