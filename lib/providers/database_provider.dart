@@ -7,6 +7,7 @@ import 'package:suivi_budget/services/database/transaction_dao.dart';
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/categorie.dart';
 import 'package:suivi_budget/models/categories_par_defaut.dart';
+import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/models/etats/etat_liste_transactions.dart';
 import 'package:suivi_budget/models/etats/etat_operation.dart';
 import 'package:suivi_budget/models/etats/periode_budget.dart';
@@ -24,6 +25,7 @@ class DatabaseProvider extends ChangeNotifier {
   EtatOperation _etatOperation = const EtatOperationInerte();
   List<Categorie> _categories = const <Categorie>[];
   List<Budget> _tousLesBudgets = const <Budget>[];
+  List<ObjectifEpargne> _tousLesObjectifs = const <ObjectifEpargne>[];
   int _revenusMoisCourant = 0;
   int _depensesMoisCourant = 0;
 
@@ -55,6 +57,22 @@ class DatabaseProvider extends ChangeNotifier {
 
   List<Budget> budgetsSelon(bool Function(Budget) filtre) =>
       _tousLesBudgets.where(filtre).toList();
+
+  /// Les objectifs d'épargne actifs (non archivés).
+  List<ObjectifEpargne> get objectifs =>
+      _tousLesObjectifs.where((o) => !o.archive).toList();
+
+  List<ObjectifEpargne> objectifsSelon(bool Function(ObjectifEpargne) filtre) =>
+      _tousLesObjectifs.where(filtre).toList();
+
+  Categorie? categorieEpargne(TypeCategorie type) {
+    for (final Categorie c in _categories) {
+      if (c.typeCategorie == type) {
+        return c;
+      }
+    }
+    return null;
+  }
 
   /// Toutes les écritures renvoient `true` uniquement après une écriture
   /// réussie : l'appelant peut ainsi refuser de fermer un dialogue ou d'effacer
@@ -98,7 +116,117 @@ class DatabaseProvider extends ChangeNotifier {
       (budgets) => _changerV2(budgets: budgets),
       onError: (Object error) => log('Error in getToutBudgets: $error'),
     );
+    database.getToutObjectifs().listen(
+      (objectifs) => _changerV2(objectifs: objectifs),
+      onError: (Object error) => log('Error in getToutObjectifs: $error'),
+    );
   }
+
+  Future<bool> ajouterObjectif(
+    BuildContext context, {
+    required ObjectifEpargne objectif,
+  }) => _executer(
+    context: context,
+    etiquette: 'ajouterObjectif',
+    messageSucces: 'Objectif créé',
+    action: () => database.addObjectif(objectif),
+  );
+
+  Future<bool> modifierObjectif(
+    BuildContext context, {
+    required ObjectifEpargne objectif,
+  }) => _executer(
+    context: context,
+    etiquette: 'modifierObjectif',
+    messageSucces: 'Objectif mis à jour',
+    action: () => database.editObjectif(objectif),
+  );
+
+  Future<bool> archiverObjectif(
+    BuildContext context, {
+    required ObjectifEpargne objectif,
+  }) => _executer(
+    context: context,
+    etiquette: 'archiverObjectif',
+    messageSucces: 'Objectif archivé',
+    action: () => database.editObjectif(objectif.archiver()),
+  );
+
+  Future<bool> desarchiverObjectif(
+    BuildContext context, {
+    required ObjectifEpargne objectif,
+  }) => _executer(
+    context: context,
+    etiquette: 'desarchiverObjectif',
+    messageSucces: 'Objectif réactivé',
+    action: () => database.editObjectif(objectif.desarchiver()),
+  );
+
+  /// Enregistre un versement (`estAjout: true`) ou un retrait (`estAjout: false`)
+  /// sur un objectif d'épargne sans impacter les totaux de revenus/dépenses.
+  Future<bool> enregistrerMouvementEpargne(
+    BuildContext context, {
+    required ObjectifEpargne objectif,
+    required int montant,
+    required bool estAjout,
+    String description = '',
+    DateTime? date,
+  }) {
+    final TypeCategorie type = estAjout
+        ? TypeCategorie.epargneAjout
+        : TypeCategorie.epargneRetrait;
+    final Categorie? cat = categorieEpargne(type);
+    final int categorieId = cat?.id ?? 0;
+    final Transaction mouvement = Transaction(
+      montant: montant,
+      category: objectif.nom,
+      type: type.libelle,
+      description: description.trim(),
+      date: (date ?? DateTime.now()).toIso8601String(),
+      categorieId: categorieId,
+      budgetId: null,
+      objectifId: objectif.id,
+    );
+    return _executer(
+      context: context,
+      etiquette: 'enregistrerMouvementEpargne',
+      messageSucces: estAjout
+          ? 'Épargne ajoutée avec succès'
+          : 'Retrait enregistré avec succès',
+      action: () => database.addTransaction(mouvement),
+    );
+  }
+
+  /// Montant actuellement épargné sur un objectif donné (jamais négatif).
+  int epargneDeLObjectif(ObjectifEpargne objectif) {
+    if (objectif.id == null) {
+      return 0;
+    }
+    int total = 0;
+    for (final Transaction t in _etatListe.liste) {
+      if (t.objectifId != objectif.id) continue;
+      if (t.estEpargneAjout) total += t.montant;
+      if (t.estEpargneRetrait) total -= t.montant;
+    }
+    return total < 0 ? 0 : total;
+  }
+
+  /// Total net épargné sur l'ensemble des objectifs.
+  int totalEpargne() {
+    int total = 0;
+    for (final Transaction t in _etatListe.liste) {
+      if (t.estEpargneAjout) total += t.montant;
+      if (t.estEpargneRetrait) total -= t.montant;
+    }
+    return total < 0 ? 0 : total;
+  }
+
+  /// Somme des cibles des objectifs actifs.
+  int totalCiblesEpargne() =>
+      objectifs.fold(0, (total, objectif) => total + objectif.cible);
+
+  /// Solde disponible hors montants mis de côté dans les objectifs d'épargne.
+  int soldeDisponible() => soldeTotal() - totalEpargne();
 
   Future<bool> ajouterCategorie(
     BuildContext context, {
@@ -344,12 +472,19 @@ class DatabaseProvider extends ChangeNotifier {
     _depensesMoisCourant = depenses;
   }
 
-  void _changerV2({List<Categorie>? categories, List<Budget>? budgets}) {
+  void _changerV2({
+    List<Categorie>? categories,
+    List<Budget>? budgets,
+    List<ObjectifEpargne>? objectifs,
+  }) {
     if (categories != null) {
       _categories = categories;
     }
     if (budgets != null) {
       _tousLesBudgets = budgets;
+    }
+    if (objectifs != null) {
+      _tousLesObjectifs = objectifs;
     }
     notifyListeners();
   }

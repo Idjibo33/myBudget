@@ -28,6 +28,7 @@ class TransactionEntity {
     required this.montant,
     required this.categorieId,
     required this.budgetId,
+    this.objectifId,
     required this.description,
     String? date,
     String? createdAt,
@@ -50,6 +51,10 @@ class TransactionEntity {
   @ColumnInfo(name: 'budget_id')
   final int? budgetId;
 
+  /// Renseigné uniquement pour les mouvements d'épargne (`EpargneAjout` / `EpargneRetrait`).
+  @ColumnInfo(name: 'objectif_id')
+  final int? objectifId;
+
   @ColumnInfo(name: 'description')
   final String description;
 
@@ -67,6 +72,7 @@ class TransactionEntity {
     montant: montant,
     categorieId: categorieId,
     budgetId: budgetId,
+    objectifId: objectifId,
     description: description,
     date: date,
     createdAt: createdAt,

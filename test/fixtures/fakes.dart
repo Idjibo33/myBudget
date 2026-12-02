@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/categorie.dart';
+import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/models/transaction_entity.dart';
 import 'package:suivi_budget/services/database/transaction_dao.dart';
@@ -14,6 +15,8 @@ class FakeTransactionDao implements TransactionDao {
       StreamController<List<Categorie>>.broadcast();
   final StreamController<List<Budget>> _budgetsController =
       StreamController<List<Budget>>.broadcast();
+  final StreamController<List<ObjectifEpargne>> _objectifsController =
+      StreamController<List<ObjectifEpargne>>.broadcast();
   final List<Transaction> added = [];
   final List<Transaction> updated = [];
   final List<int> deleted = [];
@@ -21,6 +24,8 @@ class FakeTransactionDao implements TransactionDao {
   final List<Categorie> updatedCategories = [];
   final List<Budget> addedBudgets = [];
   final List<Budget> updatedBudgets = [];
+  final List<ObjectifEpargne> addedObjectifs = [];
+  final List<ObjectifEpargne> updatedObjectifs = [];
   final Map<String, String> parametres = {};
   final Map<int, int> usagesCategories = {};
 
@@ -39,6 +44,11 @@ class FakeTransactionDao implements TransactionDao {
     await Future<void>.value();
   }
 
+  Future<void> emitObjectifs(List<ObjectifEpargne> objectifs) async {
+    _objectifsController.add(objectifs);
+    await Future<void>.value();
+  }
+
   Future<void> emitError(Object error) async {
     _controller.addError(error);
     await Future<void>.value();
@@ -48,6 +58,7 @@ class FakeTransactionDao implements TransactionDao {
     await _controller.close();
     await _categoriesController.close();
     await _budgetsController.close();
+    await _objectifsController.close();
   }
 
   @override
@@ -135,6 +146,29 @@ class FakeTransactionDao implements TransactionDao {
   Future<void> ecrireParametre(String cle, String valeur) async {
     parametres[cle] = valeur;
   }
+
+  @override
+  Future<void> addObjectif(ObjectifEpargne objectif) async {
+    addedObjectifs.add(objectif);
+  }
+
+  @override
+  Future<void> editObjectifBrut(ObjectifEpargne objectif) async {
+    updatedObjectifs.add(objectif);
+  }
+
+  @override
+  Future<void> editObjectif(ObjectifEpargne objectif) async {
+    updatedObjectifs.add(objectif);
+  }
+
+  @override
+  Stream<List<ObjectifEpargne>> getObjectifs() => _objectifsController.stream
+      .map((liste) => liste.where((o) => !o.archive).toList(growable: false));
+
+  @override
+  Stream<List<ObjectifEpargne>> getToutObjectifs() =>
+      _objectifsController.stream;
 }
 
 class FakeLocalAuth extends LocalAuth {

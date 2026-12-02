@@ -65,7 +65,7 @@ void main() {
     await initializeDateFormatting('fr_FR');
   });
 
-  testWidgets('le mobile affiche une barre à trois destinations sans rail', (
+  testWidgets('le mobile affiche une barre à quatre destinations sans rail', (
     tester,
   ) async {
     final FakeTransactionDao dao = FakeTransactionDao();
@@ -78,10 +78,11 @@ void main() {
     expect(find.byType(NavigationRail), findsNothing);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
-      hasLength(3),
+      hasLength(4),
     );
     expect(onglet('Accueil'), findsOneWidget);
     expect(onglet('Budgets'), findsOneWidget);
+    expect(onglet('Épargne'), findsOneWidget);
     expect(onglet('Profil'), findsOneWidget);
     expect(
       tester.getSize(find.byKey(const ValueKey('home_content'))).width,
@@ -195,28 +196,32 @@ void main() {
     },
   );
 
-  test('le rail conserve ses quatre destinations historiques', () {
+  test('le rail expose ses cinq destinations', () {
     expect(EtatNavigation.depuisIndex(0), EtatNavigation.accueil);
     expect(EtatNavigation.depuisIndex(1), EtatNavigation.budgets);
-    expect(EtatNavigation.depuisIndex(2), EtatNavigation.ajouter);
-    expect(EtatNavigation.depuisIndex(3), EtatNavigation.profil);
-    expect(EtatNavigation.depuisIndex(4), EtatNavigation.accueil);
+    expect(EtatNavigation.depuisIndex(2), EtatNavigation.epargne);
+    expect(EtatNavigation.depuisIndex(3), EtatNavigation.ajouter);
+    expect(EtatNavigation.depuisIndex(4), EtatNavigation.profil);
+    expect(EtatNavigation.depuisIndex(5), EtatNavigation.accueil);
   });
 
-  test('la barre mobile ne compte que trois onglets', () {
+  test('la barre mobile compte quatre onglets', () {
     expect(EtatNavigation.destinationsMobile, [
       EtatNavigation.accueil,
       EtatNavigation.budgets,
+      EtatNavigation.epargne,
       EtatNavigation.profil,
     ]);
     expect(EtatNavigation.accueil.indexMobile, 0);
     expect(EtatNavigation.budgets.indexMobile, 1);
+    expect(EtatNavigation.epargne.indexMobile, 2);
     expect(EtatNavigation.ajouter.indexMobile, 0);
-    expect(EtatNavigation.profil.indexMobile, 2);
+    expect(EtatNavigation.profil.indexMobile, 3);
     expect(EtatNavigation.depuisIndexMobile(0), EtatNavigation.accueil);
     expect(EtatNavigation.depuisIndexMobile(1), EtatNavigation.budgets);
-    expect(EtatNavigation.depuisIndexMobile(2), EtatNavigation.profil);
-    expect(EtatNavigation.depuisIndexMobile(3), EtatNavigation.accueil);
+    expect(EtatNavigation.depuisIndexMobile(2), EtatNavigation.epargne);
+    expect(EtatNavigation.depuisIndexMobile(3), EtatNavigation.profil);
+    expect(EtatNavigation.depuisIndexMobile(4), EtatNavigation.accueil);
     expect(EtatNavigation.depuisIndexMobile(-1), EtatNavigation.accueil);
   });
 

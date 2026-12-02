@@ -6,6 +6,7 @@ import 'package:suivi_budget/models/navigation/naviguer_ajouter_transaction_page
 import 'package:suivi_budget/services/local_auth.dart';
 import 'package:suivi_budget/views/accueil/accueil_screen.dart';
 import 'package:suivi_budget/views/budgets/budgets_screen.dart';
+import 'package:suivi_budget/views/epargne/epargne_screen.dart';
 import 'package:suivi_budget/views/profil/profil_screen.dart';
 
 /// Coque adaptative : barre d'onglets sur téléphone, rail compact sur tablette,
@@ -63,6 +64,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
         children: [
           accueil,
           const BudgetsScreen(),
+          const EpargneScreen(),
           ProfilScreen(onFermer: revenirAccueil),
         ],
       ),
@@ -139,8 +141,12 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
             ),
             Expanded(
               child: IndexedStack(
-                index: _destination == EtatNavigation.budgets ? 1 : 0,
-                children: [accueil, const BudgetsScreen()],
+                index: switch (_destination) {
+                  EtatNavigation.budgets => 1,
+                  EtatNavigation.epargne => 2,
+                  _ => 0,
+                },
+                children: [accueil, const BudgetsScreen(), const EpargneScreen()],
               ),
             ),
           ],

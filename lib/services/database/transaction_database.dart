@@ -6,6 +6,7 @@ import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/categorie.dart';
 import 'package:suivi_budget/models/categories_par_defaut.dart';
+import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/models/parametre.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/models/transaction_entity.dart';
@@ -60,6 +61,59 @@ final Migration migrationV2VersV3 = Migration(2, 3, (database) async {
       (ligne['type'], _nomCategorieNormalise(ligne['nom'] as String)),
   };
   for (final categorie in nouvellesCategoriesParDefaut) {
+    if (cles.add((categorie.type, _nomCategorieNormalise(categorie.nom)))) {
+      await _insererCategorie(database, categorie);
+    }
+  }
+});
+
+/// Ajoute la table `objectifs_epargne_table`, la colonne `objectif_id` sur
+/// `transactions_table`, la vue mise à jour et les catégories système d'épargne.
+final Migration migrationV3VersV4 = Migration(3, 4, (database) async {
+  await database.execute('''
+    CREATE TABLE IF NOT EXISTS objectifs_epargne_table (
+      id INTEGER,
+      nom TEXT NOT NULL,
+      cible INTEGER NOT NULL,
+      icone TEXT NOT NULL,
+      date_cible TEXT,
+      note TEXT,
+      archive INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (id)
+    )
+  ''');
+  await database.execute(
+    'ALTER TABLE transactions_table ADD COLUMN objectif_id INTEGER',
+  );
+  await database.execute('DROP VIEW IF EXISTS transactions_affichees');
+  await database.execute('''
+    CREATE VIEW transactions_affichees AS
+    SELECT t.id AS id,
+           t.montant AS montant,
+           COALESCE(o.nom, c.nom) AS category,
+           c.type AS type,
+           t.description AS description,
+           t.date AS date,
+           t.categorie_id AS categorieId,
+           t.budget_id AS budgetId,
+           t.objectif_id AS objectifId,
+           t.created_at AS createdAt,
+           t.updated_at AS updatedAt
+    FROM transactions_table AS t
+    INNER JOIN categories_table AS c ON t.categorie_id = c.id
+    LEFT JOIN objectifs_epargne_table AS o ON t.objectif_id = o.id
+  ''');
+  final existantes = await database.query(
+    'categories_table',
+    columns: ['type', 'nom'],
+  );
+  final cles = {
+    for (final ligne in existantes)
+      (ligne['type'], _nomCategorieNormalise(ligne['nom'] as String)),
+  };
+  for (final categorie in categoriesEpargneSysteme) {
     if (cles.add((categorie.type, _nomCategorieNormalise(categorie.nom)))) {
       await _insererCategorie(database, categorie);
     }
@@ -153,8 +207,8 @@ Future<void> _creerTables(sqflite.Database database) async {
 }
 
 @Database(
-  version: 3,
-  entities: [TransactionEntity, Budget, Categorie, Parametre],
+  version: 4,
+  entities: [TransactionEntity, Budget, Categorie, Parametre, ObjectifEpargne],
   views: [Transaction],
 )
 abstract class TransactionDatabase extends FloorDatabase {
@@ -163,7 +217,11 @@ abstract class TransactionDatabase extends FloorDatabase {
   static Future<TransactionDatabase> initialize() async {
     final TransactionDatabase database = await $FloorTransactionDatabase
         .databaseBuilder('transaction_database')
-        .addMigrations([migrationV1VersV2, migrationV2VersV3])
+        .addMigrations([
+          migrationV1VersV2,
+          migrationV2VersV3,
+          migrationV3VersV4,
+        ])
         .build();
     await _initialiserCategories(database.transactionDao);
     return database;

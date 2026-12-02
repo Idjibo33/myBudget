@@ -45,9 +45,18 @@ class TransactionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool estRevenu = transaction.type == "Revenu";
-    final Color couleurMontant = estRevenu
+    final bool estEpargne = transaction.estEpargne;
+    final bool estPositif = estRevenu || transaction.estEpargneAjout;
+    final Color couleurMontant = estPositif
         ? Styles.couleurRevenu(context)
         : Styles.couleurDepense(context);
+    final IconData icone = estEpargne
+        ? (transaction.estEpargneAjout
+            ? Icons.savings_rounded
+            : Icons.savings_outlined)
+        : (estRevenu
+            ? Icons.arrow_upward_rounded
+            : Icons.arrow_downward_rounded);
     final String description = transaction.description.trim();
     final bool aDescription =
         description.isNotEmpty &&
@@ -72,9 +81,7 @@ class TransactionCard extends StatelessWidget {
                 color: Styles.surfaceSecondaire(context),
               ),
               child: Icon(
-                estRevenu
-                    ? Icons.arrow_upward_rounded
-                    : Icons.arrow_downward_rounded,
+                icone,
                 size: 19,
                 color: couleurMontant,
               ),
@@ -116,7 +123,7 @@ class TransactionCard extends StatelessWidget {
                     child: Text(
                       FormatMontant.afficherAvecSigne(
                         transaction.montant,
-                        estRevenu: estRevenu,
+                        estRevenu: estPositif,
                         devise: false,
                       ),
                       style: Styles.texteMontantCompact.copyWith(

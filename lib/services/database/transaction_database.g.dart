@@ -82,7 +82,7 @@ class _$TransactionDatabase extends TransactionDatabase {
     Callback? callback,
   ]) async {
     final databaseOptions = sqflite.OpenDatabaseOptions(
-      version: 3,
+      version: 4,
       onConfigure: (database) async {
         await database.execute('PRAGMA foreign_keys = ON');
         await callback?.onConfigure?.call(database);
@@ -98,16 +98,18 @@ class _$TransactionDatabase extends TransactionDatabase {
       },
       onCreate: (database, version) async {
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `transactions_table` (`id` INTEGER, `montant` INTEGER NOT NULL, `categorie_id` INTEGER NOT NULL, `budget_id` INTEGER, `description` TEXT NOT NULL, `date` TEXT NOT NULL, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, FOREIGN KEY (`categorie_id`) REFERENCES `categories_table` (`id`) ON UPDATE NO ACTION ON DELETE RESTRICT, FOREIGN KEY (`budget_id`) REFERENCES `budgets_table` (`id`) ON UPDATE NO ACTION ON DELETE RESTRICT, PRIMARY KEY (`id`))');
+            'CREATE TABLE IF NOT EXISTS `transactions_table` (`id` INTEGER, `montant` INTEGER NOT NULL, `categorie_id` INTEGER NOT NULL, `budget_id` INTEGER, `objectif_id` INTEGER, `description` TEXT NOT NULL, `date` TEXT NOT NULL, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, FOREIGN KEY (`categorie_id`) REFERENCES `categories_table` (`id`) ON UPDATE NO ACTION ON DELETE RESTRICT, FOREIGN KEY (`budget_id`) REFERENCES `budgets_table` (`id`) ON UPDATE NO ACTION ON DELETE RESTRICT, PRIMARY KEY (`id`))');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `budgets_table` (`id` INTEGER, `nom` TEXT NOT NULL, `alloue` INTEGER NOT NULL, `type_periode` TEXT NOT NULL, `date_debut` TEXT, `date_fin` TEXT, `icone` TEXT NOT NULL, `motif` TEXT NOT NULL, `archive` INTEGER NOT NULL, `depassement_autorise` INTEGER NOT NULL, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, PRIMARY KEY (`id`))');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `categories_table` (`id` INTEGER, `nom` TEXT NOT NULL, `type` TEXT NOT NULL, `famille` TEXT NOT NULL, `icone` TEXT NOT NULL, `motif` TEXT NOT NULL, `personnalisee` INTEGER NOT NULL, `archive` INTEGER NOT NULL, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, PRIMARY KEY (`id`))');
         await database.execute(
             'CREATE TABLE IF NOT EXISTS `parametres_table` (`cle` TEXT NOT NULL, `valeur` TEXT NOT NULL, PRIMARY KEY (`cle`))');
+        await database.execute(
+            'CREATE TABLE IF NOT EXISTS `objectifs_epargne_table` (`id` INTEGER, `nom` TEXT NOT NULL, `cible` INTEGER NOT NULL, `icone` TEXT NOT NULL, `date_cible` TEXT, `note` TEXT, `archive` INTEGER NOT NULL, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, PRIMARY KEY (`id`))');
 
         await database.execute(
-            'CREATE VIEW IF NOT EXISTS `transactions_affichees` AS   SELECT t.id AS id,\n         t.montant AS montant,\n         c.nom AS category,\n         c.type AS type,\n         t.description AS description,\n         t.date AS date,\n         t.categorie_id AS categorieId,\n         t.budget_id AS budgetId,\n         t.created_at AS createdAt,\n         t.updated_at AS updatedAt\n  FROM transactions_table AS t\n  INNER JOIN categories_table AS c ON t.categorie_id = c.id\n');
+            'CREATE VIEW IF NOT EXISTS `transactions_affichees` AS   SELECT t.id AS id,\n         t.montant AS montant,\n         COALESCE(o.nom, c.nom) AS category,\n         c.type AS type,\n         t.description AS description,\n         t.date AS date,\n         t.categorie_id AS categorieId,\n         t.budget_id AS budgetId,\n         t.objectif_id AS objectifId,\n         t.created_at AS createdAt,\n         t.updated_at AS updatedAt\n  FROM transactions_table AS t\n  INNER JOIN categories_table AS c ON t.categorie_id = c.id\n  LEFT JOIN objectifs_epargne_table AS o ON t.objectif_id = o.id\n');
 
         await callback?.onCreate?.call(database, version);
       },
@@ -135,6 +137,7 @@ class _$TransactionDao extends TransactionDao {
                   'montant': item.montant,
                   'categorie_id': item.categorieId,
                   'budget_id': item.budgetId,
+                  'objectif_id': item.objectifId,
                   'description': item.description,
                   'date': item.date,
                   'created_at': item.createdAt,
@@ -175,6 +178,21 @@ class _$TransactionDao extends TransactionDao {
                   'updated_at': item.updatedAt
                 },
             changeListener),
+        _objectifEpargneInsertionAdapter = InsertionAdapter(
+            database,
+            'objectifs_epargne_table',
+            (ObjectifEpargne item) => <String, Object?>{
+                  'id': item.id,
+                  'nom': item.nom,
+                  'cible': item.cible,
+                  'icone': item.icone,
+                  'date_cible': item.dateCible,
+                  'note': item.note,
+                  'archive': item.archive ? 1 : 0,
+                  'created_at': item.createdAt,
+                  'updated_at': item.updatedAt
+                },
+            changeListener),
         _transactionEntityUpdateAdapter = UpdateAdapter(
             database,
             'transactions_table',
@@ -184,6 +202,7 @@ class _$TransactionDao extends TransactionDao {
                   'montant': item.montant,
                   'categorie_id': item.categorieId,
                   'budget_id': item.budgetId,
+                  'objectif_id': item.objectifId,
                   'description': item.description,
                   'date': item.date,
                   'created_at': item.createdAt,
@@ -225,6 +244,22 @@ class _$TransactionDao extends TransactionDao {
                   'created_at': item.createdAt,
                   'updated_at': item.updatedAt
                 },
+            changeListener),
+        _objectifEpargneUpdateAdapter = UpdateAdapter(
+            database,
+            'objectifs_epargne_table',
+            ['id'],
+            (ObjectifEpargne item) => <String, Object?>{
+                  'id': item.id,
+                  'nom': item.nom,
+                  'cible': item.cible,
+                  'icone': item.icone,
+                  'date_cible': item.dateCible,
+                  'note': item.note,
+                  'archive': item.archive ? 1 : 0,
+                  'created_at': item.createdAt,
+                  'updated_at': item.updatedAt
+                },
             changeListener);
 
   final sqflite.DatabaseExecutor database;
@@ -239,11 +274,15 @@ class _$TransactionDao extends TransactionDao {
 
   final InsertionAdapter<Budget> _budgetInsertionAdapter;
 
+  final InsertionAdapter<ObjectifEpargne> _objectifEpargneInsertionAdapter;
+
   final UpdateAdapter<TransactionEntity> _transactionEntityUpdateAdapter;
 
   final UpdateAdapter<Categorie> _categorieUpdateAdapter;
 
   final UpdateAdapter<Budget> _budgetUpdateAdapter;
+
+  final UpdateAdapter<ObjectifEpargne> _objectifEpargneUpdateAdapter;
 
   @override
   Future<void> deleteTransaction(int id) async {
@@ -283,6 +322,7 @@ class _$TransactionDao extends TransactionDao {
             date: row['date'] as String,
             categorieId: row['categorieId'] as int,
             budgetId: row['budgetId'] as int?,
+            objectifId: row['objectifId'] as int?,
             createdAt: row['createdAt'] as String?,
             updatedAt: row['updatedAt'] as String?),
         queryableName: 'transactions_affichees',
@@ -386,6 +426,42 @@ class _$TransactionDao extends TransactionDao {
   }
 
   @override
+  Stream<List<ObjectifEpargne>> getObjectifs() {
+    return _queryAdapter.queryListStream(
+        'SELECT * FROM objectifs_epargne_table WHERE archive = 0 ORDER BY nom ASC',
+        mapper: (Map<String, Object?> row) => ObjectifEpargne(
+            id: row['id'] as int?,
+            nom: row['nom'] as String,
+            cible: row['cible'] as int,
+            icone: row['icone'] as String,
+            dateCible: row['date_cible'] as String?,
+            note: row['note'] as String?,
+            archive: (row['archive'] as int) != 0,
+            createdAt: row['created_at'] as String?,
+            updatedAt: row['updated_at'] as String?),
+        queryableName: 'objectifs_epargne_table',
+        isView: false);
+  }
+
+  @override
+  Stream<List<ObjectifEpargne>> getToutObjectifs() {
+    return _queryAdapter.queryListStream(
+        'SELECT * FROM objectifs_epargne_table ORDER BY nom ASC',
+        mapper: (Map<String, Object?> row) => ObjectifEpargne(
+            id: row['id'] as int?,
+            nom: row['nom'] as String,
+            cible: row['cible'] as int,
+            icone: row['icone'] as String,
+            dateCible: row['date_cible'] as String?,
+            note: row['note'] as String?,
+            archive: (row['archive'] as int) != 0,
+            createdAt: row['created_at'] as String?,
+            updatedAt: row['updated_at'] as String?),
+        queryableName: 'objectifs_epargne_table',
+        isView: false);
+  }
+
+  @override
   Future<void> addTransactionEntity(TransactionEntity transaction) async {
     await _transactionEntityInsertionAdapter.insert(
         transaction, OnConflictStrategy.replace);
@@ -403,6 +479,12 @@ class _$TransactionDao extends TransactionDao {
   }
 
   @override
+  Future<void> addObjectif(ObjectifEpargne objectif) async {
+    await _objectifEpargneInsertionAdapter.insert(
+        objectif, OnConflictStrategy.abort);
+  }
+
+  @override
   Future<void> editTransactionEntity(TransactionEntity transaction) async {
     await _transactionEntityUpdateAdapter.update(
         transaction, OnConflictStrategy.replace);
@@ -416,5 +498,11 @@ class _$TransactionDao extends TransactionDao {
   @override
   Future<void> editBudgetBrute(Budget budget) async {
     await _budgetUpdateAdapter.update(budget, OnConflictStrategy.replace);
+  }
+
+  @override
+  Future<void> editObjectifBrut(ObjectifEpargne objectif) async {
+    await _objectifEpargneUpdateAdapter.update(
+        objectif, OnConflictStrategy.replace);
   }
 }

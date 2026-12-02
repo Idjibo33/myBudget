@@ -35,6 +35,7 @@ class _ListeTransactionsSheetState extends State<ListeTransactionsSheet> {
     FiltreTransactions.toutes => 'Toutes les transactions',
     FiltreTransactions.revenus => 'Transactions · Revenus',
     FiltreTransactions.depenses => 'Transactions · Dépenses',
+    FiltreTransactions.epargne => 'Transactions · Épargne',
   };
 
   /// Message d'état vide accordé au filtre, pas seulement à la liste brute.
@@ -42,6 +43,7 @@ class _ListeTransactionsSheetState extends State<ListeTransactionsSheet> {
     FiltreTransactions.toutes => 'Aucune opération enregistrée',
     FiltreTransactions.revenus => 'Aucun revenu trouvé',
     FiltreTransactions.depenses => 'Aucune dépense trouvée',
+    FiltreTransactions.epargne => 'Aucun mouvement d’épargne trouvé',
   };
 
   @override

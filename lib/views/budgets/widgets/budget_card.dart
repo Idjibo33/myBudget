@@ -7,6 +7,7 @@ import 'package:suivi_budget/models/etats/etat_jauge_budget.dart';
 import 'package:suivi_budget/models/etats/periode_budget.dart';
 import 'package:suivi_budget/models/helpers/calcul_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/icones_budget.dart';
 import 'package:suivi_budget/views/budgets/widgets/jauge_budget.dart';
 
 /// Carte d'une enveloppe. Le choix de la période est explicite et affiché.
@@ -96,7 +97,7 @@ class BudgetCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
-                      Icons.account_balance_wallet_outlined,
+                      IconesBudget.depuisCode(budget.icone),
                       size: 18,
                       color: couleurs.primary,
                     ),

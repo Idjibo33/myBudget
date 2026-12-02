@@ -11,6 +11,7 @@ import 'package:suivi_budget/models/helpers/error_snackbar.dart';
 import 'package:suivi_budget/models/helpers/feuille_modale.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
+import 'package:suivi_budget/views/widgets/selecteur_icone.dart';
 
 /// Création d'une enveloppe : l'utilisateur choisit explicitement sa période.
 class CreerBudgetDialog extends StatefulWidget {
@@ -34,6 +35,7 @@ class _CreerBudgetDialogState extends State<CreerBudgetDialog> {
     text: widget.nomInitial,
   );
   bool _depassementAutorise = false;
+  String _icone = 'i-wallet';
   final TextEditingController _alloue = TextEditingController();
   final PeriodeBudget _periodeInitiale = const PeriodeMensuelle();
   late PeriodeBudget _periode = _periodeInitiale;
@@ -80,6 +82,7 @@ class _CreerBudgetDialogState extends State<CreerBudgetDialog> {
       budget: Budget(
         nom: _nom.text.trim(),
         alloue: resultat.montant,
+        icone: _icone,
         depassementAutorise: _depassementAutorise,
         typePeriode: periode.code,
         dateDebut: periode.debut?.toIso8601String(),
@@ -127,6 +130,21 @@ class _CreerBudgetDialogState extends State<CreerBudgetDialog> {
             color: Styles.texteSecondaire(context),
           ),
         ),
+        const Gap(12),
+        Text(
+          'Icône',
+          style: Styles.texteCorps.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Styles.texteSecondaire(context),
+          ),
+        ),
+        const Gap(8),
+        SelecteurIcone(
+          selection: _icone,
+          onSelected: (code) => setState(() => _icone = code),
+        ),
+        const Gap(12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Autoriser le dépassement du plafond'),

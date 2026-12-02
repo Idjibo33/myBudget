@@ -5,15 +5,21 @@
 /// comme une dépense.
 enum TypeCategorie {
   revenu('Revenu'),
-  depense('Depense');
+  depense('Depense'),
+  epargneAjout('EpargneAjout'),
+  epargneRetrait('EpargneRetrait');
 
   const TypeCategorie(this.libelle);
 
   final String libelle;
 
+  bool get estEpargne => this == epargneAjout || this == epargneRetrait;
+
   static TypeCategorie depuisCode(String code) => switch (code) {
         'Revenu' => revenu,
         'Depense' => depense,
+        'EpargneAjout' => epargneAjout,
+        'EpargneRetrait' => epargneRetrait,
         _ => throw ArgumentError.value(code, 'code', 'Type de catégorie inconnu'),
       };
 }
