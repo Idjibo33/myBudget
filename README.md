@@ -7,7 +7,7 @@
 MyBudget privilégie la confidentialité, la clarté et la rapidité : toutes vos données restent exclusivement sur votre appareil. Aucun serveur, aucun traqueur, aucune connexion requise.
 
 - **Essayer immédiatement sur le Web :** [idjibo33.github.io/suivi_budget/](https://idjibo33.github.io/suivi_budget/) *(version dev : [/dev/](https://idjibo33.github.io/suivi_budget/dev/))*
-- **Télécharger pour Android, Linux ou Windows :** récupérez le dernier build (`mybudget-<flavor>-<plateforme>-<sha>`) depuis l'onglet [GitHub Actions](https://github.com/Idjibo33/suivi_budget/actions/workflows/flutter.yml).
+- **Télécharger pour Android, Linux ou Windows :** récupérez la dernière version depuis la page [GitHub Releases](https://github.com/Idjibo33/suivi_budget/releases) *(versions stables et pré-versions `dev` disponibles en téléchargement direct)*.
 
 ---
 
@@ -73,14 +73,14 @@ MyBudget privilégie la confidentialité, la clarté et la rapidité : toutes vo
 | Plateforme | Production (`main`) | Développement (`develop`) |
 | :--- | :--- | :--- |
 | **Web** | [idjibo33.github.io/suivi_budget/](https://idjibo33.github.io/suivi_budget/) | [idjibo33.github.io/suivi_budget/dev/](https://idjibo33.github.io/suivi_budget/dev/) |
-| **Android** | AAB signé, prêt pour la Play Console | APK signé installable |
+| **Android** | APK signé installable + AAB Play Console | APK signé installable (`MyBudget Dev`) |
 | **Linux** | Archive `.tar.gz` | Archive `.tar.gz` |
 | **Windows** | Archive `.zip` | Archive `.zip` |
 | **iOS** | Build simulateur non signé (`.app`) | Build simulateur non signé (`.app`) |
 
 > **Limite iOS :** les builds iOS sont produits pour simulateur, sans signature. Ils ne sont pas installables sur un appareil physique ni publiables sur l'App Store. Aucun IPA signé n'est généré.
 
-> **Publication :** aucun déploiement automatique dans les stores. L'AAB de production est téléversé manuellement dans la Play Console. Les artifacts de build sont téléchargeables pendant 14 jours depuis l'onglet **Actions** du dépôt (`mybudget-<flavor>-<plateforme>-<sha>`).
+> **Publication :** chaque merge sur `develop` met à jour automatiquement la pré-version **Pre-release** (`dev`) et chaque merge sur `main` publie une **Release** officielle dans l'onglet [Releases](https://github.com/Idjibo33/suivi_budget/releases). Aucun déploiement automatique sur les stores : l'AAB de production reste téléversé manuellement dans la Play Console.
 
 ---
 
