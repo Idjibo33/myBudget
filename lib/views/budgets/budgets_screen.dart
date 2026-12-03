@@ -103,10 +103,20 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
           ),
           floatingActionButton: _section == VueBudgets.rapports
               ? null
-              : FloatingActionButton(
-                  onPressed: ouvrirCreationBudget,
-                  tooltip: 'Nouveau budget',
-                  child: const Icon(Icons.add),
+              : Padding(
+                  padding: EdgeInsets.only(
+                    bottom:
+                        MediaQuery.sizeOf(context).width <
+                                Responsive.mobileMax &&
+                            ModalRoute.of(context)?.canPop != true
+                        ? 84
+                        : 0,
+                  ),
+                  child: FloatingActionButton(
+                    onPressed: ouvrirCreationBudget,
+                    tooltip: 'Nouveau budget',
+                    child: const Icon(Icons.add),
+                  ),
                 ),
           body: switch (_section) {
             VueBudgets.rapports => const RapportsView(),

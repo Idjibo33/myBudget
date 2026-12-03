@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_filtre_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/responsive.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/epargne/objectif_detail_screen.dart';
@@ -54,13 +55,20 @@ class _EpargneScreenState extends State<EpargneScreen> {
           totalCibles,
         );
 
+        final bool sousBarreFlottante =
+            MediaQuery.sizeOf(context).width < Responsive.mobileMax &&
+            ModalRoute.of(context)?.canPop != true;
+
         return Scaffold(
           appBar: AppBar(title: const Text('Épargne')),
-          floatingActionButton: FloatingActionButton(
-            heroTag: 'fab_epargne',
-            tooltip: 'Nouvel objectif',
-            onPressed: () => CreerObjectifSheet.afficher(context),
-            child: const Icon(Icons.add_rounded),
+          floatingActionButton: Padding(
+            padding: EdgeInsets.only(bottom: sousBarreFlottante ? 84 : 0),
+            child: FloatingActionButton(
+              heroTag: 'fab_epargne',
+              tooltip: 'Nouvel objectif',
+              onPressed: () => CreerObjectifSheet.afficher(context),
+              child: const Icon(Icons.add_rounded),
+            ),
           ),
           body: SafeArea(
             child: MaxWidthContainer(
