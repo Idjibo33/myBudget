@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 enum EtatNavigation {
   accueil('Accueil', Icons.home_outlined, Icons.home_rounded),
   budgets('Budgets', Icons.pie_chart_outline, Icons.pie_chart_rounded),
+  epargne('Épargne', Icons.savings_outlined, Icons.savings_rounded),
   ajouter('Ajouter', Icons.add_circle_outline, Icons.add_circle_rounded),
   profil('Profil', Icons.person_outline, Icons.person_rounded);
 
@@ -17,6 +18,7 @@ enum EtatNavigation {
   static const List<EtatNavigation> destinationsMobile = [
     accueil,
     budgets,
+    epargne,
     profil,
   ];
 
@@ -24,8 +26,9 @@ enum EtatNavigation {
   static EtatNavigation depuisIndex(int index) => switch (index) {
     0 => accueil,
     1 => budgets,
-    2 => ajouter,
-    3 => profil,
+    2 => epargne,
+    3 => ajouter,
+    4 => profil,
     _ => accueil,
   };
 
@@ -33,7 +36,8 @@ enum EtatNavigation {
   static EtatNavigation depuisIndexMobile(int index) => switch (index) {
     0 => accueil,
     1 => budgets,
-    2 => profil,
+    2 => epargne,
+    3 => profil,
     _ => accueil,
   };
 
@@ -42,7 +46,8 @@ enum EtatNavigation {
   int get indexMobile => switch (this) {
     accueil => 0,
     budgets => 1,
+    epargne => 2,
     ajouter => 0,
-    profil => 2,
+    profil => 3,
   };
 }

@@ -39,7 +39,11 @@ void main() {
       await database.close();
       final floor = await $FloorTransactionDatabase
           .databaseBuilder(chemin)
-          .addMigrations([migrationV1VersV2, migrationV2VersV3])
+          .addMigrations([
+            migrationV1VersV2,
+            migrationV2VersV3,
+            migrationV3VersV4,
+          ])
           .build();
       addTearDown(floor.close);
       final baseMigree = floor.database;
@@ -138,7 +142,7 @@ void main() {
 
       final base = await $FloorTransactionDatabase
           .databaseBuilder(chemin)
-          .addMigrations([migrationV2VersV3])
+          .addMigrations([migrationV2VersV3, migrationV3VersV4])
           .build();
       addTearDown(base.close);
       final categories = await base.transactionDao.getToutesCategories().first;
@@ -158,6 +162,14 @@ void main() {
           (await base.transactionDao.getTransactions().first).single;
       expect(transaction.category, 'Paie mensuelle');
       expect(transaction.montant, 500);
+      expect(
+        categories.where((c) => c.type == 'EpargneAjout'),
+        isNotEmpty,
+      );
+      expect(
+        categories.where((c) => c.type == 'EpargneRetrait'),
+        isNotEmpty,
+      );
     },
   );
 }

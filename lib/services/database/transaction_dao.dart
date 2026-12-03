@@ -2,6 +2,7 @@ import 'package:floor/floor.dart';
 
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/categorie.dart';
+import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/models/transaction_entity.dart';
 
@@ -47,6 +48,7 @@ abstract class TransactionDao {
         montant: transaction.montant,
         categorieId: transaction.categorieId,
         budgetId: transaction.budgetId,
+        objectifId: transaction.objectifId,
         description: transaction.description,
         date: transaction.date,
         createdAt: transaction.createdAt,
@@ -95,4 +97,21 @@ abstract class TransactionDao {
 
   @Query('SELECT COUNT(*) FROM transactions_table WHERE budget_id = :id')
   Future<int?> nombreTransactionsBudget(int id);
+
+  // ---------- Objectifs d'épargne (V4) ----------
+
+  @Insert(onConflict: OnConflictStrategy.abort)
+  Future<void> addObjectif(ObjectifEpargne objectif);
+
+  @Update(onConflict: OnConflictStrategy.replace)
+  Future<void> editObjectifBrut(ObjectifEpargne objectif);
+
+  Future<void> editObjectif(ObjectifEpargne objectif) =>
+      editObjectifBrut(objectif.avecHorodatageMiseAJour());
+
+  @Query('SELECT * FROM objectifs_epargne_table WHERE archive = 0 ORDER BY nom ASC')
+  Stream<List<ObjectifEpargne>> getObjectifs();
+
+  @Query('SELECT * FROM objectifs_epargne_table ORDER BY nom ASC')
+  Stream<List<ObjectifEpargne>> getToutObjectifs();
 }

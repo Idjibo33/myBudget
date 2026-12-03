@@ -147,6 +147,7 @@ class _PanelCategoriesState extends State<PanelCategories> {
         final Map<String, List<Categorie>> parFamille =
             <String, List<Categorie>>{};
         for (final Categorie categorie in database.categories) {
+          if (categorie.typeCategorie.estEpargne) continue;
           parFamille.putIfAbsent(categorie.famille, () => []).add(categorie);
         }
 

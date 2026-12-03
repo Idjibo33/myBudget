@@ -111,6 +111,20 @@ class _SoldeWidgetState extends State<SoldeWidget> {
             ),
           ),
         ),
+        if (database.totalEpargne() > 0) ...[
+          const SizedBox(height: 4),
+          Text(
+            _etat.estMasque
+                ? 'dont ****** épargnés'
+                : 'dont ${FormatMontant.afficherAvecDevise(database.totalEpargne())} épargnés',
+            style: Styles.texteCorps.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: couleurs.primary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         DecoratedBox(
           decoration: BoxDecoration(

@@ -8,6 +8,7 @@ import 'package:suivi_budget/models/etats/etat_authentification.dart';
 import 'package:suivi_budget/models/etats/saveur_application.dart';
 import 'package:suivi_budget/models/navigation/naviguer_ajouter_transaction_page.dart';
 import 'package:suivi_budget/views/accueil/widgets/section_enveloppes.dart';
+import 'package:suivi_budget/views/accueil/widgets/section_objectifs.dart';
 import 'package:suivi_budget/views/budgets/widgets/creer_budget_dialog.dart';
 import 'package:suivi_budget/views/profil/profil_screen.dart';
 import 'package:suivi_budget/views/widgets/custom_logo_widget.dart';
@@ -224,6 +225,10 @@ class _AccueilScreenState extends State<AccueilScreen> {
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 20),
                         child: SectionEnveloppes(),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        child: SectionObjectifs(),
                       ),
                       const Gap(24),
                       Padding(

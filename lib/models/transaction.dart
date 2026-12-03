@@ -10,16 +10,18 @@ import 'etats/type_categorie.dart';
 @DatabaseView('''
   SELECT t.id AS id,
          t.montant AS montant,
-         c.nom AS category,
+         COALESCE(o.nom, c.nom) AS category,
          c.type AS type,
          t.description AS description,
          t.date AS date,
          t.categorie_id AS categorieId,
          t.budget_id AS budgetId,
+         t.objectif_id AS objectifId,
          t.created_at AS createdAt,
          t.updated_at AS updatedAt
   FROM transactions_table AS t
   INNER JOIN categories_table AS c ON t.categorie_id = c.id
+  LEFT JOIN objectifs_epargne_table AS o ON t.objectif_id = o.id
 ''', viewName: 'transactions_affichees')
 class Transaction {
   Transaction({
@@ -31,6 +33,7 @@ class Transaction {
     required this.date,
     this.categorieId = 0,
     this.budgetId,
+    this.objectifId,
     String? createdAt,
     String? updatedAt,
   }) : createdAt = createdAt ?? DateTime.now().toIso8601String(),
@@ -39,16 +42,18 @@ class Transaction {
   final int? id;
   final int montant;
 
-  /// Nom de la catégorie, issu de la jointure.
+  /// Nom de la catégorie (ou nom de l'objectif pour une opération d'épargne).
   final String category;
 
-  /// Code de type issu de la catégorie : `'Revenu'` ou `'Depense'`.
+  /// Code de type issu de la catégorie : `'Revenu'`, `'Depense'`,
+  /// `'EpargneAjout'` ou `'EpargneRetrait'`.
   final String type;
 
   final String description;
   final String date;
   final int categorieId;
   final int? budgetId;
+  final int? objectifId;
   final String createdAt;
   final String updatedAt;
 
@@ -58,4 +63,10 @@ class Transaction {
   bool get estRevenu => typeCategorie == TypeCategorie.revenu;
 
   bool get estDepense => typeCategorie == TypeCategorie.depense;
+
+  bool get estEpargne => typeCategorie.estEpargne;
+
+  bool get estEpargneAjout => typeCategorie == TypeCategorie.epargneAjout;
+
+  bool get estEpargneRetrait => typeCategorie == TypeCategorie.epargneRetrait;
 }

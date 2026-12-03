@@ -102,6 +102,26 @@ final List<Categorie> categoriesParDefaut = [
     motif: 'pat-points',
   ),
   ...nouvellesCategoriesParDefaut,
+  ...categoriesEpargneSysteme,
+];
+
+/// Catégories système internes utilisées pour typer les mouvements d'épargne
+/// sans dupliquer le type dans `transactions_table`.
+final List<Categorie> categoriesEpargneSysteme = [
+  Categorie(
+    nom: 'Versement épargne',
+    type: 'EpargneAjout',
+    famille: 'Épargne',
+    icone: 'i-savings',
+    motif: 'pat-plein',
+  ),
+  Categorie(
+    nom: 'Retrait épargne',
+    type: 'EpargneRetrait',
+    famille: 'Épargne',
+    icone: 'i-savings',
+    motif: 'pat-contour',
+  ),
 ];
 
 /// Ajouts au catalogue V2, aussi proposés aux installations existantes.

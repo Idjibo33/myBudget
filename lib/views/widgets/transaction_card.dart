@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:gap/gap.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/etats/type_categorie.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/icone_type_transaction.dart';
 import 'package:suivi_budget/models/helpers/responsive.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/views/widgets/transaction_details_view.dart';
@@ -44,10 +46,15 @@ class TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool estRevenu = transaction.type == "Revenu";
-    final Color couleurMontant = estRevenu
+    final TypeCategorie typeCategorie = transaction.typeCategorie;
+    final bool estPositif = switch (typeCategorie) {
+      TypeCategorie.revenu || TypeCategorie.epargneAjout => true,
+      TypeCategorie.depense || TypeCategorie.epargneRetrait => false,
+    };
+    final Color couleurMontant = estPositif
         ? Styles.couleurRevenu(context)
         : Styles.couleurDepense(context);
+    final IconData icone = iconeTypeTransaction(typeCategorie);
     final String description = transaction.description.trim();
     final bool aDescription =
         description.isNotEmpty &&
@@ -72,9 +79,7 @@ class TransactionCard extends StatelessWidget {
                 color: Styles.surfaceSecondaire(context),
               ),
               child: Icon(
-                estRevenu
-                    ? Icons.arrow_upward_rounded
-                    : Icons.arrow_downward_rounded,
+                icone,
                 size: 19,
                 color: couleurMontant,
               ),
@@ -116,7 +121,7 @@ class TransactionCard extends StatelessWidget {
                     child: Text(
                       FormatMontant.afficherAvecSigne(
                         transaction.montant,
-                        estRevenu: estRevenu,
+                        estRevenu: estPositif,
                         devise: false,
                       ),
                       style: Styles.texteMontantCompact.copyWith(

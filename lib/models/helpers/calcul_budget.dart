@@ -41,6 +41,9 @@ TotauxBudget calculerTotaux({
         apporte += ligne.montant;
       case TypeCategorie.depense:
         depense += ligne.montant;
+      case TypeCategorie.epargneAjout:
+      case TypeCategorie.epargneRetrait:
+        break;
     }
   }
 

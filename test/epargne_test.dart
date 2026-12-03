@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:provider/provider.dart';
+import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/helpers/icones_budget.dart';
+import 'package:suivi_budget/models/objectif_epargne.dart';
+import 'package:suivi_budget/models/transaction.dart';
+import 'package:suivi_budget/providers/database_provider.dart';
+import 'package:suivi_budget/views/epargne/epargne_screen.dart';
+import 'package:suivi_budget/views/widgets/selecteur_icone.dart';
+import 'package:suivi_budget/views/widgets/solde_widget.dart';
+
+import 'fixtures/fakes.dart';
+
+void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('fr_FR');
+  });
+
+  test('IconesBudget résout les codes connus et applique un repli sûr', () {
+    expect(IconesBudget.depuisCode('i-flight'), Icons.flight_rounded);
+    expect(IconesBudget.depuisCode('i-car'), Icons.directions_car_rounded);
+    expect(
+      IconesBudget.depuisCode('inconnu'),
+      Icons.account_balance_wallet_rounded,
+    );
+  });
+
+  test('les mouvements d’épargne ne faussent ni les revenus ni les dépenses', () async {
+    final FakeTransactionDao dao = FakeTransactionDao();
+    addTearDown(dao.close);
+    final DatabaseProvider db = DatabaseProvider(database: dao)
+      ..listenTransactions()
+      ..listenDonneesV2();
+
+    final ObjectifEpargne vacances = ObjectifEpargne(
+      id: 1,
+      nom: 'Vacances',
+      cible: 100000,
+    );
+    await dao.emitObjectifs([vacances]);
+    final String aujourdHui = DateTime.now().toIso8601String();
+    await dao.emit([
+      Transaction(
+        id: 1,
+        montant: 200000,
+        category: 'Salaire',
+        type: 'Revenu',
+        description: '',
+        date: aujourdHui,
+      ),
+      Transaction(
+        id: 2,
+        montant: 50000,
+        category: 'Courses',
+        type: 'Depense',
+        description: '',
+        date: aujourdHui,
+      ),
+      Transaction(
+        id: 3,
+        montant: 40000,
+        category: 'Vacances',
+        type: 'EpargneAjout',
+        description: 'Versement',
+        date: aujourdHui,
+        objectifId: 1,
+      ),
+      Transaction(
+        id: 4,
+        montant: 10000,
+        category: 'Vacances',
+        type: 'EpargneRetrait',
+        description: 'Retrait',
+        date: aujourdHui,
+        objectifId: 1,
+      ),
+    ]);
+
+    expect(db.revenusDuMois, 200000);
+    expect(db.depensesDuMois, 50000);
+    expect(db.soldeTotal(), 150000);
+    expect(db.epargneDeLObjectif(vacances), 30000);
+    expect(db.totalEpargne(), 30000);
+    expect(db.soldeDisponible(), 120000);
+  });
+
+  testWidgets('EpargneScreen affiche les objectifs actifs et la progression', (
+    tester,
+  ) async {
+    final FakeTransactionDao dao = FakeTransactionDao();
+    addTearDown(dao.close);
+    final DatabaseProvider db = DatabaseProvider(database: dao)
+      ..listenTransactions()
+      ..listenDonneesV2();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<DatabaseProvider>.value(
+        value: db,
+        child: MaterialApp(theme: AppTheme.clair, home: const EpargneScreen()),
+      ),
+    );
+
+    await dao.emitObjectifs([
+      ObjectifEpargne(id: 1, nom: 'Vacances', cible: 100000, icone: 'i-flight'),
+    ]);
+    await dao.emit([
+      Transaction(
+        id: 1,
+        montant: 40000,
+        category: 'Vacances',
+        type: 'EpargneAjout',
+        description: '',
+        date: DateTime.now().toIso8601String(),
+        objectifId: 1,
+      ),
+    ]);
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Vacances'), findsOneWidget);
+    expect(find.text('40 %'), findsWidgets);
+    expect(find.byIcon(Icons.flight_rounded), findsOneWidget);
+  });
+
+  testWidgets('SoldeWidget mentionne le total épargné lorsqu’il est positif', (
+    tester,
+  ) async {
+    final FakeTransactionDao dao = FakeTransactionDao();
+    addTearDown(dao.close);
+    final DatabaseProvider db = DatabaseProvider(database: dao)
+      ..listenTransactions()
+      ..listenDonneesV2();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<DatabaseProvider>.value(
+        value: db,
+        child: MaterialApp(
+          theme: AppTheme.clair,
+          home: const Scaffold(body: SoldeWidget()),
+        ),
+      ),
+    );
+
+    await dao.emit([
+      Transaction(
+        id: 1,
+        montant: 25000,
+        category: 'Projet',
+        type: 'EpargneAjout',
+        description: '',
+        date: DateTime.now().toIso8601String(),
+        objectifId: 1,
+      ),
+    ]);
+    await tester.pump();
+
+    expect(find.textContaining('épargnés'), findsOneWidget);
+  });
+
+  testWidgets('SelecteurIcone notifie le code sélectionné', (tester) async {
+    String selection = 'i-wallet';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.clair,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => SelecteurIcone(
+              selection: selection,
+              onSelected: (code) => setState(() => selection = code),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byIcon(Icons.flight_rounded));
+    await tester.pump();
+
+    expect(selection, 'i-flight');
+  });
+}

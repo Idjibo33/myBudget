@@ -94,7 +94,7 @@ class _ModifierTransactionState extends State<ModifierTransaction> {
     return Consumer<DatabaseProvider>(
       builder: (context, database, child) {
         final List<Categorie> categories = database.categories
-            .where((categorie) => !categorie.archive)
+            .where((categorie) => !categorie.archive && !categorie.typeCategorie.estEpargne)
             .toList();
         final List<Budget> budgets = database.budgets;
         final Categorie? categorie = _categorieEfficace(categories);
@@ -102,6 +102,8 @@ class _ModifierTransactionState extends State<ModifierTransaction> {
         final String libelleType = switch (categorie?.typeCategorie) {
           TypeCategorie.revenu => 'Revenu',
           TypeCategorie.depense => 'Dépense',
+          TypeCategorie.epargneAjout => 'Versement épargne',
+          TypeCategorie.epargneRetrait => 'Retrait épargne',
           null => 'Indéterminé',
         };
 
