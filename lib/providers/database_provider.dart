@@ -9,6 +9,7 @@ import 'package:suivi_budget/models/categorie.dart';
 import 'package:suivi_budget/models/categories_par_defaut.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/models/etats/etat_liste_transactions.dart';
+import 'package:suivi_budget/models/etats/etat_onglet_transaction.dart';
 import 'package:suivi_budget/models/etats/etat_operation.dart';
 import 'package:suivi_budget/models/etats/periode_budget.dart';
 import 'package:suivi_budget/models/etats/type_categorie.dart';
@@ -162,37 +163,50 @@ class DatabaseProvider extends ChangeNotifier {
     action: () => database.editObjectif(objectif.desarchiver()),
   );
 
-  /// Enregistre un versement (`estAjout: true`) ou un retrait (`estAjout: false`)
-  /// sur un objectif d'épargne sans impacter les totaux de revenus/dépenses.
+  /// Enregistre un versement ou un retrait sur un objectif d'épargne
+  /// sans impacter les totaux de revenus/dépenses.
   Future<bool> enregistrerMouvementEpargne(
     BuildContext context, {
     required ObjectifEpargne objectif,
     required int montant,
-    required bool estAjout,
+    required SensEpargne sens,
     String description = '',
     DateTime? date,
-  }) {
-    final TypeCategorie type = estAjout
-        ? TypeCategorie.epargneAjout
-        : TypeCategorie.epargneRetrait;
+  }) async {
+    if (objectif.id == null) {
+      if (context.mounted) {
+        showErrorSnackbar(context, 'Objectif d’épargne introuvable');
+      }
+      return false;
+    }
+    final TypeCategorie type = switch (sens) {
+      SensEpargne.alimenter => TypeCategorie.epargneAjout,
+      SensEpargne.retirer => TypeCategorie.epargneRetrait,
+    };
     final Categorie? cat = categorieEpargne(type);
-    final int categorieId = cat?.id ?? 0;
+    if (cat?.id == null) {
+      if (context.mounted) {
+        showErrorSnackbar(context, 'Catégorie système d’épargne introuvable');
+      }
+      return false;
+    }
     final Transaction mouvement = Transaction(
       montant: montant,
       category: objectif.nom,
       type: type.libelle,
       description: description.trim(),
       date: (date ?? DateTime.now()).toIso8601String(),
-      categorieId: categorieId,
+      categorieId: cat!.id!,
       budgetId: null,
       objectifId: objectif.id,
     );
     return _executer(
       context: context,
       etiquette: 'enregistrerMouvementEpargne',
-      messageSucces: estAjout
-          ? 'Épargne ajoutée avec succès'
-          : 'Retrait enregistré avec succès',
+      messageSucces: switch (sens) {
+        SensEpargne.alimenter => 'Épargne ajoutée avec succès',
+        SensEpargne.retirer => 'Retrait enregistré avec succès',
+      },
       action: () => database.addTransaction(mouvement),
     );
   }
@@ -211,7 +225,7 @@ class DatabaseProvider extends ChangeNotifier {
     return total < 0 ? 0 : total;
   }
 
-  /// Total net épargné sur l'ensemble des objectifs.
+  /// Total net épargné sur l'ensemble des objectifs (actifs et archivés).
   int totalEpargne() {
     int total = 0;
     for (final Transaction t in _etatListe.liste) {
@@ -220,6 +234,10 @@ class DatabaseProvider extends ChangeNotifier {
     }
     return total < 0 ? 0 : total;
   }
+
+  /// Total épargné uniquement sur les objectifs actifs (cohérent avec [totalCiblesEpargne]).
+  int totalEpargneActifs() =>
+      objectifs.fold(0, (total, objectif) => total + epargneDeLObjectif(objectif));
 
   /// Somme des cibles des objectifs actifs.
   int totalCiblesEpargne() =>

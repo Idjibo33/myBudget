@@ -67,8 +67,8 @@ class _AjouterEpargneViewState extends State<AjouterEpargneView> {
       return;
     }
 
-    final bool estAjout = _sens == SensEpargne.alimenter;
-    if (!estAjout && resultat.montant > database.epargneDeLObjectif(objectif)) {
+    if (_sens == SensEpargne.retirer &&
+        resultat.montant > database.epargneDeLObjectif(objectif)) {
       showErrorSnackbar(
         context,
         'Montant supérieur à l’épargne disponible sur cet objectif',
@@ -80,7 +80,7 @@ class _AjouterEpargneViewState extends State<AjouterEpargneView> {
       context,
       objectif: objectif,
       montant: resultat.montant,
-      estAjout: estAjout,
+      sens: _sens,
       description: _description.text,
     );
     if (ok && mounted) {
@@ -219,9 +219,10 @@ class _AjouterEpargneViewState extends State<AjouterEpargneView> {
                 ),
                 const Gap(24),
                 CustomFilledButtonWidget(
-                  texte: _sens == SensEpargne.alimenter
-                      ? 'Alimenter l’objectif'
-                      : 'Retirer de l’objectif',
+                  texte: switch (_sens) {
+                    SensEpargne.alimenter => 'Alimenter l’objectif',
+                    SensEpargne.retirer => 'Retirer de l’objectif',
+                  },
                   chargement: database.chargement,
                   action: () => _enregistrer(database, objectifs),
                 ),

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:gap/gap.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/etats/type_categorie.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/icone_type_transaction.dart';
 import 'package:suivi_budget/models/helpers/responsive.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/views/widgets/transaction_details_view.dart';
@@ -44,19 +46,15 @@ class TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool estRevenu = transaction.type == "Revenu";
-    final bool estEpargne = transaction.estEpargne;
-    final bool estPositif = estRevenu || transaction.estEpargneAjout;
+    final TypeCategorie typeCategorie = transaction.typeCategorie;
+    final bool estPositif = switch (typeCategorie) {
+      TypeCategorie.revenu || TypeCategorie.epargneAjout => true,
+      TypeCategorie.depense || TypeCategorie.epargneRetrait => false,
+    };
     final Color couleurMontant = estPositif
         ? Styles.couleurRevenu(context)
         : Styles.couleurDepense(context);
-    final IconData icone = estEpargne
-        ? (transaction.estEpargneAjout
-            ? Icons.savings_rounded
-            : Icons.savings_outlined)
-        : (estRevenu
-            ? Icons.arrow_upward_rounded
-            : Icons.arrow_downward_rounded);
+    final IconData icone = iconeTypeTransaction(typeCategorie);
     final String description = transaction.description.trim();
     final bool aDescription =
         description.isNotEmpty &&

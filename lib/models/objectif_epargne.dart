@@ -53,6 +53,24 @@ class ObjectifEpargne {
   DateTime? get dateCibleValide =>
       dateCible == null ? null : DateTime.tryParse(dateCible!);
 
+  /// Décompte humain jusqu'à l'échéance, partagé entre carte et fiche détail.
+  String? libelleEcheance([DateTime? reference]) {
+    final DateTime? fin = dateCibleValide;
+    if (fin == null) return null;
+    final DateTime maintenant = reference ?? DateTime.now();
+    final DateTime jourCourant = DateTime(
+      maintenant.year,
+      maintenant.month,
+      maintenant.day,
+    );
+    final DateTime jourFin = DateTime(fin.year, fin.month, fin.day);
+    final int jours = jourFin.difference(jourCourant).inDays;
+    if (jours > 1) return '$jours jours restants';
+    if (jours == 1) return '1 jour restant';
+    if (jours == 0) return 'Échéance aujourd’hui';
+    return 'Échéance dépassée';
+  }
+
   ObjectifEpargne avecHorodatageMiseAJour() => ObjectifEpargne(
     id: id,
     nom: nom,

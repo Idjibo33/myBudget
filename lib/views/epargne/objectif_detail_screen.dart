@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/etats/etat_onglet_transaction.dart';
 import 'package:suivi_budget/models/etats/validation_transaction.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
 import 'package:suivi_budget/models/helpers/feuille_modale.dart';
@@ -25,13 +26,13 @@ class ObjectifDetailScreen extends StatelessWidget {
   Future<void> _ouvrirMouvement(
     BuildContext context, {
     required ObjectifEpargne objectif,
-    required bool estAjout,
+    required SensEpargne sens,
     required int epargneActuelle,
   }) => afficherFeuilleModale<bool>(
     context,
     builder: (_) => _MouvementEpargneSheet(
       objectif: objectif,
-      estAjout: estAjout,
+      sens: sens,
       epargneActuelle: epargneActuelle,
     ),
   );
@@ -191,20 +192,26 @@ class ObjectifDetailScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                objectif.dateCibleValide == null
-                                    ? 'Sans échéance'
-                                    : 'Cible : ${DateFormat('dd/MM/yyyy', 'fr_FR').format(objectif.dateCibleValide!)}',
-                                style: Styles.texteCorps.copyWith(
-                                  fontSize: 12,
-                                  color: Styles.texteSecondaire(context),
+                              Expanded(
+                                child: Text(
+                                  objectif.dateCibleValide == null
+                                      ? 'Sans échéance'
+                                      : '${DateFormat('dd/MM/yyyy', 'fr_FR').format(objectif.dateCibleValide!)} · ${objectif.libelleEcheance()}',
+                                  style: Styles.texteCorps.copyWith(
+                                    fontSize: 12,
+                                    color: Styles.texteSecondaire(context),
+                                  ),
                                 ),
                               ),
+                              const Gap(8),
                               Text(
                                 '$pourcentage %',
                                 style: Styles.texteTitre.copyWith(
                                   fontSize: 13,
                                   color: couleurs.primary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
                               ),
                             ],
@@ -221,7 +228,7 @@ class ObjectifDetailScreen extends StatelessWidget {
                               onPressed: () => _ouvrirMouvement(
                                 context,
                                 objectif: objectif,
-                                estAjout: true,
+                                sens: SensEpargne.alimenter,
                                 epargneActuelle: epargne,
                               ),
                               icon: const Icon(Icons.add_rounded),
@@ -236,7 +243,7 @@ class ObjectifDetailScreen extends StatelessWidget {
                                   : () => _ouvrirMouvement(
                                       context,
                                       objectif: objectif,
-                                      estAjout: false,
+                                      sens: SensEpargne.retirer,
                                       epargneActuelle: epargne,
                                     ),
                               icon: const Icon(Icons.remove_rounded),
@@ -279,12 +286,12 @@ class ObjectifDetailScreen extends StatelessWidget {
 
 class _MouvementEpargneSheet extends StatefulWidget {
   final ObjectifEpargne objectif;
-  final bool estAjout;
+  final SensEpargne sens;
   final int epargneActuelle;
 
   const _MouvementEpargneSheet({
     required this.objectif,
-    required this.estAjout,
+    required this.sens,
     required this.epargneActuelle,
   });
 
@@ -309,7 +316,8 @@ class _MouvementEpargneSheetState extends State<_MouvementEpargneSheet> {
       showErrorSnackbar(context, 'Saisissez un montant valide');
       return;
     }
-    if (!widget.estAjout && resultat.montant > widget.epargneActuelle) {
+    if (widget.sens == SensEpargne.retirer &&
+        resultat.montant > widget.epargneActuelle) {
       showErrorSnackbar(
         context,
         'Montant supérieur à l’épargne disponible sur cet objectif',
@@ -322,7 +330,7 @@ class _MouvementEpargneSheetState extends State<_MouvementEpargneSheet> {
           context,
           objectif: widget.objectif,
           montant: resultat.montant,
-          estAjout: widget.estAjout,
+          sens: widget.sens,
           description: _description.text,
         );
     if (ok && mounted) {
@@ -332,16 +340,16 @@ class _MouvementEpargneSheetState extends State<_MouvementEpargneSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final String titre = switch (widget.sens) {
+      SensEpargne.alimenter => 'Alimenter « ${widget.objectif.nom} »',
+      SensEpargne.retirer => 'Retirer de « ${widget.objectif.nom} »',
+    };
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          widget.estAjout
-              ? 'Alimenter « ${widget.objectif.nom} »'
-              : 'Retirer de « ${widget.objectif.nom} »',
-          style: Styles.texteEnTete,
-        ),
+        Text(titre, style: Styles.texteEnTete),
         const Gap(16),
         TextField(
           controller: _montant,
@@ -374,7 +382,7 @@ class _MouvementEpargneSheetState extends State<_MouvementEpargneSheet> {
                 onPressed: context.watch<DatabaseProvider>().chargement
                     ? null
                     : _valider,
-                child: Text(widget.estAjout ? 'Alimenter' : 'Retirer'),
+                child: Text(widget.sens.libelle),
               ),
             ),
           ],

@@ -51,10 +51,15 @@ class _CreerObjectifSheetState extends State<CreerObjectifSheet> {
 
   Future<void> _choisirDateCible() async {
     final DateTime maintenant = DateTime.now();
+    final DateTime dateInitiale =
+        _dateCible ?? maintenant.add(const Duration(days: 60));
+    final DateTime premiereDate = dateInitiale.isBefore(maintenant)
+        ? dateInitiale
+        : maintenant;
     final DateTime? choisie = await showDatePicker(
       context: context,
-      initialDate: _dateCible ?? maintenant.add(const Duration(days: 60)),
-      firstDate: maintenant,
+      initialDate: dateInitiale,
+      firstDate: premiereDate,
       lastDate: DateTime(maintenant.year + 10),
     );
     if (!mounted || choisie == null) {

@@ -18,23 +18,6 @@ class ObjectifCard extends StatelessWidget {
     required this.onTap,
   });
 
-  String? _libelleEcheance() {
-    final DateTime? fin = objectif.dateCibleValide;
-    if (fin == null) return null;
-    final DateTime maintenant = DateTime.now();
-    final DateTime jourCourant = DateTime(
-      maintenant.year,
-      maintenant.month,
-      maintenant.day,
-    );
-    final DateTime jourFin = DateTime(fin.year, fin.month, fin.day);
-    final int jours = jourFin.difference(jourCourant).inDays;
-    if (jours > 1) return '$jours jours restants';
-    if (jours == 1) return '1 jour restant';
-    if (jours == 0) return 'Échéance aujourd’hui';
-    return 'Échéance dépassée';
-  }
-
   @override
   Widget build(BuildContext context) {
     final ColorScheme couleurs = Theme.of(context).colorScheme;
@@ -46,7 +29,7 @@ class ObjectifCard extends StatelessWidget {
         : ((epargne / objectif.cible) * 100).round();
     final int restant = (objectif.cible - epargne).clamp(0, objectif.cible);
     final bool atteint = epargne >= objectif.cible && objectif.cible > 0;
-    final String? sousTitre = _libelleEcheance() ?? objectif.note;
+    final String? sousTitre = objectif.libelleEcheance() ?? objectif.note;
 
     return SizedBox(
       width: double.infinity,
@@ -121,6 +104,7 @@ class ObjectifCard extends StatelessWidget {
                       '${FormatMontant.afficherAvecDevise(objectif.cible)}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Styles.texteSecondaire(context),
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

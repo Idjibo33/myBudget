@@ -40,17 +40,21 @@ class _EpargneScreenState extends State<EpargneScreen> {
     return Consumer<DatabaseProvider>(
       builder: (context, database, _) {
         final List<ObjectifEpargne> objectifs = database.objectifsSelon(
-          (o) => _filtre == EtatFiltreBudget.archives ? o.archive : !o.archive,
+          (o) => switch (_filtre) {
+            EtatFiltreBudget.archives => o.archive,
+            EtatFiltreBudget.enCours => !o.archive,
+          },
         );
         final int totalEpargne = database.totalEpargne();
+        final int totalEpargneActifs = database.totalEpargneActifs();
         final int totalCibles = database.totalCiblesEpargne();
         final double progressionGlobale = totalCibles <= 0
             ? 0
-            : (totalEpargne / totalCibles).clamp(0.0, 1.0);
+            : (totalEpargneActifs / totalCibles).clamp(0.0, 1.0);
         final int pourcentageGlobal = totalCibles <= 0
             ? 0
-            : ((totalEpargne / totalCibles) * 100).round();
-        final int resteGlobal = (totalCibles - totalEpargne).clamp(
+            : ((totalEpargneActifs / totalCibles) * 100).round();
+        final int resteGlobal = (totalCibles - totalEpargneActifs).clamp(
           0,
           totalCibles,
         );
@@ -126,6 +130,9 @@ class _EpargneScreenState extends State<EpargneScreen> {
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: couleurs.primary,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -150,6 +157,9 @@ class _EpargneScreenState extends State<EpargneScreen> {
                               style: Styles.texteCorps.copyWith(
                                 fontSize: 12,
                                 color: Styles.texteSecondaire(context),
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                           ],
@@ -185,15 +195,18 @@ class _EpargneScreenState extends State<EpargneScreen> {
                             ),
                             const Gap(10),
                             Text(
-                              _filtre == EtatFiltreBudget.archives
-                                  ? 'Aucun objectif archivé.'
-                                  : 'Créez votre premier objectif d’épargne pour mettre de côté à votre rythme.',
+                              switch (_filtre) {
+                                EtatFiltreBudget.archives =>
+                                  'Aucun objectif archivé.',
+                                EtatFiltreBudget.enCours =>
+                                  'Créez votre premier objectif d’épargne pour mettre de côté à votre rythme.',
+                              },
                               textAlign: TextAlign.center,
                               style: Styles.texteCorps.copyWith(
                                 color: Styles.texteSecondaire(context),
                               ),
                             ),
-                            if (_filtre == EtatFiltreBudget.enCours) ...[
+                            if (_filtre case EtatFiltreBudget.enCours) ...[
                               const Gap(14),
                               FilledButton.icon(
                                 onPressed: () =>

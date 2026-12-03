@@ -142,9 +142,11 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
             Expanded(
               child: IndexedStack(
                 index: switch (_destination) {
+                  EtatNavigation.accueil => 0,
                   EtatNavigation.budgets => 1,
                   EtatNavigation.epargne => 2,
-                  _ => 0,
+                  EtatNavigation.ajouter => 0,
+                  EtatNavigation.profil => 0,
                 },
                 children: [accueil, const BudgetsScreen(), const EpargneScreen()],
               ),
