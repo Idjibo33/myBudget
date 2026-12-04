@@ -9,5 +9,8 @@
 # local_auth / AndroidX Biometric
 -keep class androidx.biometric.** { *; }
 
+# flutter_local_notifications (récepteurs et sérialisation des notifications planifiées)
+-keep class com.dexterous.** { *; }
+
 # Évite les avertissements R8 sur les composants Play Core optionnels de Flutter
 -dontwarn com.google.android.play.core.**
