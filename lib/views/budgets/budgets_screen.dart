@@ -301,7 +301,7 @@ class _OngletsBudget extends StatelessWidget {
             minimumSize: const Size(0, 48),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             textStyle: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: Styles.police,
               fontSize: 13,
               fontWeight: selectionne ? FontWeight.w700 : FontWeight.w500,
             ),
