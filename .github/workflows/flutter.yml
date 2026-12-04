@@ -59,36 +59,41 @@ jobs:
           echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
-      - name: Build Android (AAB + APK prod / APK dev)
+      - name: Build Android (AAB + APK par ABI)
         shell: bash
         run: |
-          # Les symboles sont retirés du binaire et archivés à part pour
-          # pouvoir symboliser les stack traces avec `flutter symbolize`.
+          # --split-per-abi divise la taille de l'APK par ~3 (~18 Mo en arm64-v8a
+          # au lieu de ~58 Mo en universel). Les symboles sont archivés à part
+          # pour symboliser les stack traces avec `flutter symbolize`.
           if [ "$FLAVOR" = "prod" ]; then
             flutter build appbundle --release --flavor prod \
               --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=prod \
               --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
-            flutter build apk --release --flavor prod \
+            flutter build apk --release --flavor prod --split-per-abi \
               --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=prod \
               --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
             cp build/app/outputs/bundle/prodRelease/app-prod-release.aab \
-              "$GITHUB_WORKSPACE/mybudget-prod-android-${SHORT_SHA}.aab"
-            cp build/app/outputs/flutter-apk/app-prod-release.apk \
-              "$GITHUB_WORKSPACE/mybudget-prod-android-${SHORT_SHA}.apk"
+              "$GITHUB_WORKSPACE/mybudget-android.aab"
+            cp build/app/outputs/flutter-apk/app-arm64-v8a-prod-release.apk \
+              "$GITHUB_WORKSPACE/mybudget-android-arm64.apk"
+            cp build/app/outputs/flutter-apk/app-armeabi-v7a-prod-release.apk \
+              "$GITHUB_WORKSPACE/mybudget-android-armeabi.apk"
           else
-            flutter build apk --release --flavor dev \
+            flutter build apk --release --flavor dev --split-per-abi \
               --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=dev \
               --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
-            cp build/app/outputs/flutter-apk/app-dev-release.apk \
-              "$GITHUB_WORKSPACE/mybudget-dev-android-${SHORT_SHA}.apk"
+            cp build/app/outputs/flutter-apk/app-arm64-v8a-dev-release.apk \
+              "$GITHUB_WORKSPACE/mybudget-dev-android-arm64.apk"
+            cp build/app/outputs/flutter-apk/app-armeabi-v7a-dev-release.apk \
+              "$GITHUB_WORKSPACE/mybudget-dev-android-armeabi.apk"
           fi
       - name: Upload Android
         uses: actions/upload-artifact@v7
         with:
           name: mybudget-${{ env.FLAVOR }}-android-${{ env.SHORT_SHA }}
           path: |
-            mybudget-${{ env.FLAVOR }}-android-${{ env.SHORT_SHA }}.aab
-            mybudget-${{ env.FLAVOR }}-android-${{ env.SHORT_SHA }}.apk
+            mybudget-*.aab
+            mybudget-*.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload symboles Android
@@ -128,12 +133,13 @@ jobs:
       - name: Archive le .app
         run: |
           cd build/ios/iphonesimulator
-          zip -q -r "$GITHUB_WORKSPACE/mybudget-${FLAVOR}-ios-simulator-${SHORT_SHA}.zip" Runner.app
+          PREFIX=$([ "$FLAVOR" = "prod" ] && echo "mybudget" || echo "mybudget-dev")
+          zip -q -r "$GITHUB_WORKSPACE/${PREFIX}-ios-simulator.zip" Runner.app
       - name: Upload iOS
         uses: actions/upload-artifact@v7
         with:
           name: mybudget-${{ env.FLAVOR }}-ios-simulator-${{ env.SHORT_SHA }}
-          path: mybudget-*-ios-simulator-*.zip
+          path: mybudget*-ios-simulator.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -219,12 +225,13 @@ jobs:
       - name: Archive Linux
         run: |
           cd build/linux/x64/release
-          tar -czf "$GITHUB_WORKSPACE/mybudget-${FLAVOR}-linux-${SHORT_SHA}.tar.gz" bundle
+          PREFIX=$([ "$FLAVOR" = "prod" ] && echo "mybudget" || echo "mybudget-dev")
+          tar -czf "$GITHUB_WORKSPACE/${PREFIX}-linux-x64.tar.gz" bundle
       - name: Upload Linux
         uses: actions/upload-artifact@v7
         with:
           name: mybudget-${{ env.FLAVOR }}-linux-${{ env.SHORT_SHA }}
-          path: mybudget-*-linux-*.tar.gz
+          path: mybudget*-linux-x64.tar.gz
           if-no-files-found: error
           retention-days: 14
       - name: Upload symboles Linux
@@ -261,12 +268,13 @@ jobs:
       - name: Archive Windows
         shell: pwsh
         run: |
-          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "mybudget-$env:FLAVOR-windows-$env:SHORT_SHA.zip"
+          $prefix = if ($env:FLAVOR -eq "prod") { "mybudget" } else { "mybudget-dev" }
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "$prefix-windows-x64.zip"
       - name: Upload Windows
         uses: actions/upload-artifact@v7
         with:
           name: mybudget-${{ env.FLAVOR }}-windows-${{ env.SHORT_SHA }}
-          path: mybudget-*-windows-*.zip
+          path: mybudget*-windows-x64.zip
           if-no-files-found: error
           retention-days: 14
       - name: Upload symboles Windows
@@ -327,10 +335,12 @@ jobs:
           Version officielle de **MyBudget** (100 % locale, hors ligne, en F CFA).
 
           - **Web :** https://idjibo33.github.io/suivi_budget/
-          - **Android :** téléchargez le fichier `.apk` (installation directe) ou `.aab` (Play Console).
-          - **Linux :** décompressez l'archive `.tar.gz` et lancez `suivi_budget`.
-          - **Windows :** décompressez l'archive `.zip` et lancez `suivi_budget.exe`.
-          - **iOS :** archive `.zip` pour simulateur uniquement (non signée).
+          - **Android (téléphones récents 64 bits — recommandé) :** `mybudget-android-arm64.apk`
+          - **Android (anciens appareils 32 bits) :** `mybudget-android-armeabi.apk`
+          - **Android (Play Console) :** `mybudget-android.aab`
+          - **Linux (x64) :** `mybudget-linux-x64.tar.gz` (décompressez et lancez `suivi_budget`)
+          - **Windows (x64) :** `mybudget-windows-x64.zip` (décompressez et lancez `suivi_budget.exe`)
+          - **iOS :** `mybudget-ios-simulator.zip` (simulateur uniquement, non signé)
           EOF
             )
             gh release create "$TAG" release-assets/* \
@@ -344,10 +354,11 @@ jobs:
           Pré-version de développement (**MyBudget Dev**), mise à jour automatiquement à chaque merge sur `develop`.
 
           - **Web Dev :** https://idjibo33.github.io/suivi_budget/dev/
-          - **Android :** téléchargez le fichier `.apk` (`com.mybudget.app.dev`, installable en parallèle de la version stable).
-          - **Linux :** décompressez l'archive `.tar.gz` et lancez `suivi_budget`.
-          - **Windows :** décompressez l'archive `.zip` et lancez `suivi_budget.exe`.
-          - **iOS :** archive `.zip` pour simulateur uniquement (non signée).
+          - **Android (téléphones récents 64 bits — recommandé) :** `mybudget-dev-android-arm64.apk` (`com.mybudget.app.dev`, installable en parallèle de la version stable)
+          - **Android (anciens appareils 32 bits) :** `mybudget-dev-android-armeabi.apk`
+          - **Linux (x64) :** `mybudget-dev-linux-x64.tar.gz` (décompressez et lancez `suivi_budget`)
+          - **Windows (x64) :** `mybudget-dev-windows-x64.zip` (décompressez et lancez `suivi_budget.exe`)
+          - **iOS :** `mybudget-dev-ios-simulator.zip` (simulateur uniquement, non signé)
           EOF
             )
             gh release delete dev --cleanup-tag --yes || true

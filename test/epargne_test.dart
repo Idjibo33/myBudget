@@ -3,11 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/models/helpers/icones_budget.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/epargne/epargne_screen.dart';
+import 'package:suivi_budget/views/epargne/objectif_detail_screen.dart';
+import 'package:suivi_budget/views/transactions/montants_suggeres_widget.dart';
 import 'package:suivi_budget/views/widgets/selecteur_icone.dart';
 import 'package:suivi_budget/views/widgets/solde_widget.dart';
 
@@ -180,4 +183,43 @@ void main() {
 
     expect(selection, 'i-flight');
   });
+
+  testWidgets(
+    'la feuille Alimenter de ObjectifDetailScreen propose les chips rapides',
+    (tester) async {
+      final FakeTransactionDao dao = FakeTransactionDao();
+      addTearDown(dao.close);
+      final DatabaseProvider db = DatabaseProvider(database: dao)
+        ..listenTransactions()
+        ..listenDonneesV2();
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<DatabaseProvider>.value(
+          value: db,
+          child: MaterialApp(
+            theme: AppTheme.clair,
+            home: const ObjectifDetailScreen(objectifId: 1),
+          ),
+        ),
+      );
+
+      await dao.emitObjectifs([
+        ObjectifEpargne(id: 1, nom: 'Vacances', cible: 100000),
+      ]);
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(find.text('Alimenter'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MontantsSuggeresWidget), findsOneWidget);
+      await tester.tap(find.text(FormatMontant.afficher(10000)));
+      await tester.pump();
+
+      final TextField champ = tester.widget<TextField>(
+        find.byType(TextField).first,
+      );
+      expect(champ.controller?.text, FormatMontant.pourSaisie(10000));
+    },
+  );
 }

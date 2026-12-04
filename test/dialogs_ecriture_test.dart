@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/helpers/feuille_modale.dart';
+import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/budgets/widgets/creer_budget_dialog.dart';
 
@@ -98,7 +99,7 @@ void main() {
           )
           .controller!
           .text,
-      '50000',
+      FormatMontant.pourSaisie(50000),
     );
     expect(dao.addedBudgets, isEmpty);
     expect(find.textContaining('Budget créé'), findsNothing);

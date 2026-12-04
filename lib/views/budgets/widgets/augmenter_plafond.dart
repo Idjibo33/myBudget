@@ -4,6 +4,7 @@ import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/helpers/feuille_modale.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/montant_input_formatter.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 
 Future<bool> proposerHaussePlafond(
@@ -24,6 +25,8 @@ Future<bool> proposerHaussePlafond(
         const Gap(16),
         TextFormField(
           keyboardType: TextInputType.number,
+          inputFormatters: const [MontantInputFormatter()],
+          style: Styles.texteMontantCompact,
           autofocus: true,
           decoration: InputDecoration(
             labelText: 'Nouveau plafond',

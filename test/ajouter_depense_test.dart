@@ -138,7 +138,7 @@ void main() {
     expect(dao.added, isEmpty);
     expect(
       tester.widget<TextField>(find.byType(TextField).first).controller!.text,
-      '5000',
+      FormatMontant.pourSaisie(5000),
     );
     expect(
       tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,

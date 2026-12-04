@@ -53,6 +53,12 @@ android {
             // La release est toujours signée avec la clé de production fournie
             // par la CI ; aucun repli sur la clé debug.
             signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }

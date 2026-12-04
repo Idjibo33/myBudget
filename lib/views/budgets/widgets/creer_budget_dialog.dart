@@ -10,6 +10,7 @@ import 'package:suivi_budget/models/etats/validation_transaction.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
 import 'package:suivi_budget/models/helpers/feuille_modale.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/montant_input_formatter.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/widgets/selecteur_icone.dart';
 
@@ -117,8 +118,11 @@ class _CreerBudgetDialogState extends State<CreerBudgetDialog> {
         TextField(
           controller: _alloue,
           keyboardType: TextInputType.number,
+          inputFormatters: const [MontantInputFormatter()],
+          style: Styles.texteMontantCompact,
           decoration: const InputDecoration(
             labelText: 'Plafond de dépenses',
+            hintText: 'Ex : 50 000',
             suffixText: 'F CFA',
           ),
         ),
