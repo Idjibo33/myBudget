@@ -13,6 +13,8 @@ import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/epargne/widgets/creer_objectif_sheet.dart';
+import 'package:suivi_budget/views/transactions/custom_montant_textfield.dart';
+import 'package:suivi_budget/views/transactions/montants_suggeres_widget.dart';
 import 'package:suivi_budget/views/widgets/max_width_container.dart';
 import 'package:suivi_budget/views/widgets/transaction_card.dart';
 
@@ -351,15 +353,13 @@ class _MouvementEpargneSheetState extends State<_MouvementEpargneSheet> {
       children: [
         Text(titre, style: Styles.texteEnTete),
         const Gap(16),
-        TextField(
-          controller: _montant,
-          keyboardType: TextInputType.number,
+        CustomMontantTextfield(
+          montantController: _montant,
+          grandFormat: true,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Montant',
-            suffixText: 'F CFA',
-          ),
         ),
+        const Gap(12),
+        MontantsSuggeresWidget(controleur: _montant),
         const Gap(12),
         TextField(
           controller: _description,

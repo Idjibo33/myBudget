@@ -6,6 +6,8 @@ import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/validation_transaction.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
 import 'package:suivi_budget/models/helpers/feuille_modale.dart';
+import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/montant_input_formatter.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/widgets/selecteur_icone.dart';
@@ -33,7 +35,9 @@ class _CreerObjectifSheetState extends State<CreerObjectifSheet> {
     text: widget.initial?.nom ?? '',
   );
   late final TextEditingController _cible = TextEditingController(
-    text: widget.initial != null ? '${widget.initial!.cible}' : '',
+    text: widget.initial != null
+        ? FormatMontant.pourSaisie(widget.initial!.cible)
+        : '',
   );
   late final TextEditingController _note = TextEditingController(
     text: widget.initial?.note ?? '',
@@ -118,8 +122,11 @@ class _CreerObjectifSheetState extends State<CreerObjectifSheet> {
         TextField(
           controller: _cible,
           keyboardType: TextInputType.number,
+          inputFormatters: const [MontantInputFormatter()],
+          style: Styles.texteMontantCompact,
           decoration: const InputDecoration(
             labelText: 'Montant cible',
+            hintText: 'Ex : 100 000',
             suffixText: 'F CFA',
           ),
         ),

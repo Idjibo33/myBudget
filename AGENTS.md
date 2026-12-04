@@ -6,6 +6,10 @@
 - Les anciennes branches backend (`backend-firebase`, `backend-supabase`, `feature/navigators`) et les branches de travail obsolètes ont été supprimées localement et sur `origin`. Ne pas les recréer : le projet n'a plus de version cloud.
 - Ne pas pusher, merger ou déployer sans accord explicite.
 - **Déploiement :** GitHub Pages, source `gh-pages` (branche poussée séparément). Prod : `https://idjibo33.github.io/suivi_budget/` (push `main`) ; dev : `https://idjibo33.github.io/suivi_budget/dev/` (push `develop`). Déploiement assuré par `.github/workflows/flutter.yml` via `peaceiris/actions-gh-pages@v4` avec `keep_files: true`. Vercel est déconnecté du dépôt (projet conservé mais plus de lien Git).
+- **Convention GitHub Releases (`.github/workflows/flutter.yml`) :**
+  - `develop` → met à jour la **Pre-release** glissante taguée `dev` (`--prerelease`). Les fichiers portent des noms stables (`mybudget-dev-android-arm64.apk`, `mybudget-dev-android-armeabi.apk`, `mybudget-dev-linux-x64.tar.gz`, `mybudget-dev-windows-x64.zip`, `mybudget-dev-ios-simulator.zip`) pour permettre des liens de téléchargement direct stables (`/releases/download/dev/...`). Note : GitHub n'affiche pas les `Pre-release` dans le bloc « Releases » de la barre latérale tant qu'aucune release stable (`Latest`) n'a été publiée depuis `main`.
+  - `main` → publie une **Release officielle** taguée `v<version>+<github.run_number>` (`--latest`), visible directement dans la barre latérale du dépôt, avec des noms d'assets stables (`mybudget-android-arm64.apk`, `mybudget-android-armeabi.apk`, `mybudget-android.aab`, `mybudget-linux-x64.tar.gz`, `mybudget-windows-x64.zip`, `mybudget-ios-simulator.zip`) accessibles via `/releases/latest/download/...`.
+  - Ne jamais inclure de captures d'écran dans `assets/` (elles doivent rester dans `docs/screenshots/`) : `pubspec.yaml` déclare uniquement les assets réellement chargés par l'application.
 - Repo, UI et commentaires en français : répondre en français, commits Conventional Commits en français (cf. historique).
 
 ## Architecture

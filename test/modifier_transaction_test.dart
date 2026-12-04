@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/models/categorie.dart';
+import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/providers/modifier_transaction_view_provider.dart';
@@ -203,7 +204,7 @@ void main() {
     expect(find.byType(ModifierTransaction), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField).at(0)).controller!.text,
-      '2500',
+      FormatMontant.pourSaisie(2500),
     );
     expect(
       tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,

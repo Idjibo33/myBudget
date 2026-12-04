@@ -5,12 +5,12 @@ import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_onglet_transaction.dart';
 import 'package:suivi_budget/models/etats/validation_transaction.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
-import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/models/helpers/icones_budget.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/epargne/widgets/creer_objectif_sheet.dart';
 import 'package:suivi_budget/views/transactions/custom_montant_textfield.dart';
+import 'package:suivi_budget/views/transactions/montants_suggeres_widget.dart';
 import 'package:suivi_budget/views/widgets/custom_filled_button_widget.dart';
 import 'package:suivi_budget/views/widgets/custom_textfield_widget.dart';
 import 'package:suivi_budget/views/widgets/max_width_container.dart';
@@ -25,8 +25,6 @@ class AjouterEpargneView extends StatefulWidget {
 }
 
 class _AjouterEpargneViewState extends State<AjouterEpargneView> {
-  static const List<int> _montantsRapides = [1000, 5000, 10000, 25000];
-
   final TextEditingController _montant = TextEditingController();
   final TextEditingController _description = TextEditingController();
   SensEpargne _sens = SensEpargne.alimenter;
@@ -132,23 +130,7 @@ class _AjouterEpargneViewState extends State<AjouterEpargneView> {
                   grandFormat: true,
                 ),
                 const Gap(12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (final int valeur in _montantsRapides)
-                      ChoiceChip(
-                        label: Text(FormatMontant.afficher(valeur)),
-                        selected: _montant.text.trim() == '$valeur',
-                        showCheckmark: false,
-                        onSelected: (_) => setState(() {
-                          _montant.text = '$valeur';
-                          _erreurMontant = null;
-                        }),
-                      ),
-                  ],
-                ),
+                MontantsSuggeresWidget(controleur: _montant),
                 const Gap(18),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
