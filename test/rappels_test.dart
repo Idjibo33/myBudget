@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -373,6 +374,34 @@ void main() {
 
       expect(provider.etatPermission, isA<PermissionRappelsIndisponible>());
       expect(await provider.basculerRappelSaisie(true), isFalse);
+    });
+
+    test('charger() ne supprime pas les échéances avant l’arrivée des objectifs', () async {
+      final FakeTransactionDao dao = FakeTransactionDao();
+      await dao.ecrireParametre(
+        RappelsProvider.cleParametre,
+        const PreferencesRappels(echeancesEpargneActives: true).toJsonString(),
+      );
+      final _FakeRappelsService service = _FakeRappelsService();
+      final RappelsProvider provider = RappelsProvider(
+        database: dao,
+        service: service,
+        horloge: () => DateTime(2026, 6, 10, 10, 0),
+      );
+
+      await provider.charger();
+
+      expect(provider.preferences.echeancesEpargneActives, isTrue);
+      expect(service.appelsAnnulerEpargne, 0);
+    });
+
+    test('FlutterRappelsService désactive les rappels planifiés sur Linux', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      try {
+        expect(FlutterRappelsService().estSupporte, isFalse);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     });
   });
 

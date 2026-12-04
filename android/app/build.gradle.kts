@@ -11,7 +11,8 @@ val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
 
 android {
     namespace = "com.mybudget.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23+ et androidx.core 1.19+ exigent SDK 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

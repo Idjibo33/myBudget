@@ -226,42 +226,46 @@ class _SectionRappels extends StatelessWidget {
                     rappels.modifierFrequence(selection.first),
               ),
             ),
-            if (prefs.frequence == FrequenceRappel.hebdomadaire) ...[
-              const Gap(12),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final (int jour, String libelle) in _joursCourts)
-                    ChoiceChip(
-                      label: Text(libelle),
-                      selected: prefs.jourSemaine == jour,
-                      onSelected: (_) => rappels.modifierJourSemaine(jour),
-                    ),
-                ],
-              ),
-            ],
-            if (prefs.frequence == FrequenceRappel.mensuel) ...[
-              const Gap(12),
-              DropdownButtonFormField<int>(
-                initialValue: prefs.jourMois,
-                decoration: const InputDecoration(
-                  labelText: 'Jour du mois',
+            ...switch (prefs.frequence) {
+              FrequenceRappel.quotidien => const <Widget>[],
+              FrequenceRappel.hebdomadaire => <Widget>[
+                const Gap(12),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final (int jour, String libelle) in _joursCourts)
+                      ChoiceChip(
+                        label: Text(libelle),
+                        selected: prefs.jourSemaine == jour,
+                        onSelected: (_) => rappels.modifierJourSemaine(jour),
+                      ),
+                  ],
                 ),
-                items: [
-                  for (int jour = 1; jour <= 31; jour++)
-                    DropdownMenuItem<int>(
-                      value: jour,
-                      child: Text(jour == 1 ? '1er du mois' : 'Le $jour'),
-                    ),
-                ],
-                onChanged: (int? jour) {
-                  if (jour != null) {
-                    rappels.modifierJourMois(jour);
-                  }
-                },
-              ),
-            ],
+              ],
+              FrequenceRappel.mensuel => <Widget>[
+                const Gap(12),
+                DropdownButtonFormField<int>(
+                  key: ValueKey<int>(prefs.jourMois),
+                  initialValue: prefs.jourMois,
+                  decoration: const InputDecoration(
+                    labelText: 'Jour du mois',
+                  ),
+                  items: [
+                    for (int jour = 1; jour <= 31; jour++)
+                      DropdownMenuItem<int>(
+                        value: jour,
+                        child: Text(jour == 1 ? '1er du mois' : 'Le $jour'),
+                      ),
+                  ],
+                  onChanged: (int? jour) {
+                    if (jour != null) {
+                      rappels.modifierJourMois(jour);
+                    }
+                  },
+                ),
+              ],
+            },
             const Gap(12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -358,12 +362,18 @@ class _SectionMiseAJour extends StatelessWidget {
 
   Future<void> _ouvrir(String url) async {
     final Uri? uri = Uri.tryParse(url);
-    if (uri == null) return;
-    if (onOuvrirLien != null) {
-      await onOuvrirLien!(uri);
+    if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
       return;
     }
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      if (onOuvrirLien != null) {
+        await onOuvrirLien!(uri);
+        return;
+      }
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // Aucun navigateur disponible sur l'appareil : échec silencieux sans crash.
+    }
   }
 
   @override

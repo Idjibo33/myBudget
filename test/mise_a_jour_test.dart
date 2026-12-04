@@ -31,6 +31,15 @@ void main() {
       expect(VersionSemantique.parser('dev'), isNull);
       expect(VersionSemantique.parser(''), isNull);
     });
+
+    test('VersionApplication.formater tolère un buildNumber vide (web/desktop)', () {
+      expect(VersionApplication.formater('1.0.0', '1'), '1.0.0+1');
+      expect(VersionApplication.formater('1.0.0', ''), '1.0.0');
+      expect(
+        VersionSemantique.parser(VersionApplication.formater('1.0.0', '')),
+        const VersionSemantique(majeure: 1, mineure: 0, correctif: 0),
+      );
+    });
   });
 
   group('MiseAJourService', () {

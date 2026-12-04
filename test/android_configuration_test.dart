@@ -47,12 +47,14 @@ void main() {
     final String proguard =
         File('android/app/proguard-rules.pro').readAsStringSync();
 
+    expect(gradle, contains('compileSdk = 37'));
     expect(gradle, contains('isCoreLibraryDesugaringEnabled = true'));
     expect(gradle, contains('coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:'));
 
     expect(manifeste, contains('android.permission.POST_NOTIFICATIONS'));
     expect(manifeste, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
     expect(manifeste, contains('android.permission.INTERNET'));
+    expect(manifeste, contains('android:scheme="https"'));
     expect(
       manifeste,
       contains('com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver'),

@@ -61,7 +61,12 @@ class FlutterRappelsService implements RappelsService {
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   @override
-  bool get estSupporte => !kIsWeb;
+  bool get estSupporte =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS ||
+          defaultTargetPlatform == TargetPlatform.windows);
 
   @override
   Future<bool> initialiser() async {
@@ -184,7 +189,8 @@ class FlutterRappelsService implements RappelsService {
 
   @override
   Future<void> annulerRappelSaisie() async {
-    if (!estSupporte || !_initialise) return;
+    if (!estSupporte) return;
+    if (!await initialiser()) return;
     try {
       await _plugin.cancel(id: idNotificationRappelSaisie);
     } catch (error) {
@@ -226,7 +232,8 @@ class FlutterRappelsService implements RappelsService {
 
   @override
   Future<void> annulerRappelsEcheances() async {
-    if (!estSupporte || !_initialise) return;
+    if (!estSupporte) return;
+    if (!await initialiser()) return;
 
     final Set<int> aAnnuler = Set<int>.of(_idsEpargnePlanifies);
     try {
@@ -272,15 +279,22 @@ class FlutterRappelsService implements RappelsService {
   void _initialiserFuseauLocal() {
     if (_fuseauxInitialises) return;
     tz_data.initializeTimeZones();
-    final int decalageMs = DateTime.now().timeZoneOffset.inMilliseconds;
-    tz.Location fuseauChoisi = tz.UTC;
+    final DateTime maintenant = DateTime.now();
+    final int decalageMs = maintenant.timeZoneOffset.inMilliseconds;
+    final String nomFuseau = maintenant.timeZoneName;
+    tz.Location? correspondanceDecalage;
+    tz.Location? correspondanceExacte;
     for (final tz.Location location in tz.timeZoneDatabase.locations.values) {
-      if (location.currentTimeZone.offset == decalageMs) {
-        fuseauChoisi = location;
-        break;
+      final tz.TimeZone courant = location.currentTimeZone;
+      if (courant.offset == decalageMs) {
+        correspondanceDecalage ??= location;
+        if (courant.abbreviation == nomFuseau) {
+          correspondanceExacte = location;
+          break;
+        }
       }
     }
-    tz.setLocalLocation(fuseauChoisi);
+    tz.setLocalLocation(correspondanceExacte ?? correspondanceDecalage ?? tz.UTC);
     _fuseauxInitialises = true;
   }
 

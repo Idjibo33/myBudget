@@ -43,9 +43,14 @@ class RappelsProvider extends ChangeNotifier {
     _preferences = PreferencesRappels.depuisJsonBrut(brut);
     _charge = true;
 
-    if (service.estSupporte && _preferences.estAuMoinsUnRappelActif) {
-      await _synchroniserSaisie();
-      await _synchroniserEcheances();
+    if (service.estSupporte) {
+      if (_preferences.saisieActive) {
+        await _synchroniserSaisie();
+      }
+      if (_preferences.echeancesEpargneActives &&
+          _derniersObjectifs.isNotEmpty) {
+        await _synchroniserEcheances();
+      }
     }
     notifyListeners();
   }

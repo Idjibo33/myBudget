@@ -10,9 +10,13 @@ class VersionApplication {
   static const String versionParDefaut = '1.0.0';
   static const String buildParDefaut = '1';
 
-  /// Format attendu : `1.0.0+1` (version + numéro de build).
-  static String formater(String version, String buildNumber) =>
-      '$version+$buildNumber';
+  /// Format attendu : `1.0.0+1` (version + numéro de build), ou `1.0.0` si
+  /// la plateforme ne fournit pas de numéro de build.
+  static String formater(String version, String buildNumber) {
+    final String v = version.trim();
+    final String b = buildNumber.trim();
+    return b.isEmpty ? v : '$v+$b';
+  }
 
   static String get libelleParDefaut =>
       formater(versionParDefaut, buildParDefaut);
