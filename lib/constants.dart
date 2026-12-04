@@ -107,6 +107,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: Styles.police,
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
       textTheme: TextTheme(
@@ -248,9 +249,13 @@ abstract final class AppTheme {
 /// Styles typographiques partagés. Les couleurs ne sont pas figées ici :
 /// elles viennent du [Theme] courant pour fonctionner en clair comme en sombre.
 abstract final class Styles {
-  /// Police embarquée : aucun téléchargement au runtime, rendu identique
-  /// dans les tests, le web et les applications natives.
-  static const String police = 'Poppins';
+  /// Police UI embarquée (titres, corps, contrôles) : supporte nativement
+  /// `tnum`, aucun téléchargement au runtime.
+  static const String police = 'PlusJakartaSans';
+
+  /// Police monospace éditoriale réservée aux montants en F CFA pour un
+  /// alignement chiffré mécanique dans toute l'application.
+  static const String policeMontant = 'IBMPlexMono';
 
   static const TextStyle texteEnTete = TextStyle(
     fontFamily: police,
@@ -272,17 +277,18 @@ abstract final class Styles {
   );
 
   static const TextStyle texteMontant = TextStyle(
-    fontFamily: police,
-    fontSize: 36,
+    fontFamily: policeMontant,
+    fontSize: 34,
     fontWeight: FontWeight.w700,
-    letterSpacing: -1.5,
+    letterSpacing: -1.0,
     fontFeatures: [FontFeature.tabularFigures()],
   );
 
   static const TextStyle texteMontantCompact = TextStyle(
-    fontFamily: police,
-    fontSize: 18,
+    fontFamily: policeMontant,
+    fontSize: 17,
     fontWeight: FontWeight.w700,
+    letterSpacing: -0.3,
     fontFeatures: [FontFeature.tabularFigures()],
   );
 

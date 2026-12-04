@@ -4,10 +4,13 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/providers/auth_provider.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
+import 'package:suivi_budget/providers/mise_a_jour_provider.dart';
 import 'package:suivi_budget/providers/modifier_transaction_view_provider.dart';
+import 'package:suivi_budget/providers/rappels_provider.dart';
 import 'package:suivi_budget/providers/theme_provider.dart';
 import 'package:suivi_budget/services/database/database_factory.dart';
 import 'package:suivi_budget/services/database/transaction_database.dart';
+import 'package:suivi_budget/services/rappels_service.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/views/widgets/responsive_shell.dart';
 
@@ -28,11 +31,28 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider(create: (context) => AuthProvider()),
         ChangeNotifierProvider(create: (context) => ThemeProvider()),
+        ChangeNotifierProvider(create: (context) => MiseAJourProvider()),
         ChangeNotifierProvider(
           create: (context) => DatabaseProvider(database: database)
             ..listenTransactions()
             ..listenDonneesV2()
             ..chargerPlafonds(),
+        ),
+        ChangeNotifierProxyProvider<DatabaseProvider, RappelsProvider>(
+          create: (context) => RappelsProvider(
+            database: database,
+            service: FlutterRappelsService(),
+          )..charger(),
+          update: (context, dbProvider, rappels) {
+            final RappelsProvider instance =
+                rappels ??
+                RappelsProvider(
+                  database: database,
+                  service: FlutterRappelsService(),
+                );
+            instance.synchroniserObjectifs(dbProvider.objectifs);
+            return instance;
+          },
         ),
       ],
       child: const MainApp(),

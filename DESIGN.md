@@ -16,39 +16,39 @@ colors:
   gris-cendre: "#A3A3A3"
 typography:
   display:
-    fontFamily: "Poppins, sans-serif"
-    fontSize: "36px"
+    fontFamily: "IBMPlexMono, monospace"
+    fontSize: "34px"
     fontWeight: 700
     lineHeight: 1.15
-    letterSpacing: "-1.5px"
+    letterSpacing: "-1.0px"
     fontFeature: "tnum"
   headline:
-    fontFamily: "Poppins, sans-serif"
+    fontFamily: "PlusJakartaSans, sans-serif"
     fontSize: "22px"
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.6px"
   amount-compact:
-    fontFamily: "Poppins, sans-serif"
-    fontSize: "18px"
+    fontFamily: "IBMPlexMono, monospace"
+    fontSize: "17px"
     fontWeight: 700
     lineHeight: 1.25
-    letterSpacing: "0px"
+    letterSpacing: "-0.3px"
     fontFeature: "tnum"
   title:
-    fontFamily: "Poppins, sans-serif"
+    fontFamily: "PlusJakartaSans, sans-serif"
     fontSize: "16px"
     fontWeight: 600
     lineHeight: 1.35
     letterSpacing: "-0.2px"
   body:
-    fontFamily: "Poppins, sans-serif"
+    fontFamily: "PlusJakartaSans, sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: 1.45
     letterSpacing: "0px"
   label:
-    fontFamily: "Poppins, sans-serif"
+    fontFamily: "PlusJakartaSans, sans-serif"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.4
@@ -136,7 +136,7 @@ Le système repose sur la retenue chromatique et la générosité tactile. Aucun
 
 **Key Characteristics:**
 - Palette stricte noir, blanc et teal (zéro couleur de statut), calibrée au contraste WCAG AA en modes clair et sombre.
-- Typographie unique **Poppins** embarquée localement, avec chiffres tabulaires (`tnum`) sur tous les montants.
+- Duo typographique embarqué localement : **Plus Jakarta Sans** (UI & titres, `tnum` natif) et **IBM Plex Mono** (montants `F CFA` à alignement mécanique).
 - Architecture entièrement plate (`elevation: 0`) structurée par des aplats tonals et des filets `1px`.
 - Composants tactiles et rassurants : coins arrondis progressifs (`10px` à `24px`), boutons de `52px` de hauteur, champs pleins sans surcharge visuelle.
 - Encodage visuel par la forme et le motif : flèches directionnelles pour les flux, hachures géométriques pour l'état des jauges budgétaires.
@@ -168,15 +168,15 @@ Une palette organique et minérale réduite à un seul accent teal et une gamme 
 
 ## Typography
 
-**Display Font:** Poppins (embarquée localement via `assets/fonts/`, repli `sans-serif`)
-**Body Font:** Poppins (repli `sans-serif`)
+**UI & Titres :** Plus Jakarta Sans (`PlusJakartaSans`, embarquée dans `assets/fonts/`, `tnum` natif)
+**Montants :** IBM Plex Mono (`IBMPlexMono`, embarquée dans `assets/fonts/`, chasse fixe rigoureuse)
 
-**Character:** Une seule famille géométrique aux courbes douces et lisibles qui donne une unité immédiate entre titres, libellés et grands montants en F CFA, sans jamais dépendre d'un téléchargement réseau.
+**Character :** Un duo éditorial pensé pour *Le Carnet d'Encre & Teal* : la chaleur géométrique compacte de Plus Jakarta Sans pour les titres et libellés, associée à la précision mécanique d'IBM Plex Mono pour tous les montants en F CFA, sans jamais dépendre d'un téléchargement réseau.
 
 ### Hierarchy
-- **Display** (Gras `700`, `36px`, approche `-1.5px`, `tnum`): Solde principal dans `SoldeWidget` (`Styles.texteMontant`). Conçu pour dominer visuellement l'écran d'accueil.
-- **Headline** (Gras `700`, `22px`, approche `-0.6px`): En-têtes de sections et écrans de verrouillage (`Styles.texteEnTete`). L'`AppBar` utilise la même graisse à `17px` centré.
-- **Amount Compact** (Gras `700`, `18px`, `tnum`): Montants des lignes de transaction, totaux mensuels de revenus/dépenses et reste disponible des cartes budgétaires (`Styles.texteMontantCompact`).
+- **Display** (`IBMPlexMono`, Gras `700`, `34px`, approche `-1.0px`, `tnum`): Solde principal dans `SoldeWidget` (`Styles.texteMontant`). Conçu pour dominer visuellement l'écran d'accueil.
+- **Headline** (`PlusJakartaSans`, Gras `700`, `22px`, approche `-0.6px`): En-têtes de sections et écrans de verrouillage (`Styles.texteEnTete`). L'`AppBar` utilise la même graisse à `17px` centré.
+- **Amount Compact** (`IBMPlexMono`, Gras `700`, `17px`, approche `-0.3px`, `tnum`): Montants des lignes de transaction, totaux mensuels de revenus/dépenses et reste disponible des cartes budgétaires (`Styles.texteMontantCompact`).
 - **Title** (Semi-gras `600`, `16px`, approche `-0.2px`): Catégories dans les listes de transactions, libellés de boutons primaires et onglets actifs (`Styles.texteTitre`). Les cartes budgétaires compactes l'adaptent à `13px`.
 - **Body** (Régulier `400`, `14px`): Texte courant, champs de saisie, chips de montants rapides et snackbars (`Styles.texteCorps`).
 - **Label** (Régulier `400`, `12px`, variantes `11px` et `10px` sur cartes compactes): Dates formatées (format `jj/MM/aaaa`), périodes budgétaires et légendes secondaires en couleur `onSurfaceVariant`.
@@ -265,5 +265,5 @@ Les composants privilégient un ressenti **tactile et rassurant** : zones de tou
 ### Don't:
 - **Don't** introduire de couleurs de statut (rouge, orange, jaune, vert) pour les dépenses, les dépassements de budget ou les boutons de suppression.
 - **Don't** ajouter d'ombres portées, de dégradés décoratifs ou de `surfaceTintColor` Material 3 sur les cartes, boutons ou barres de navigation.
-- **Don't** charger de police distante au runtime : toute la typographie repose sur la police **Poppins** embarquée dans `assets/fonts/`.
+- **Don't** charger de police distante au runtime : toute la typographie repose sur **Plus Jakarta Sans** et **IBM Plex Mono** embarquées dans `assets/fonts/`.
 - **Don't** descendre sous `52px` de hauteur sur les boutons primaires d'action ou négliger le basculement adaptatif (`600px` / `900px` / `1000px`).

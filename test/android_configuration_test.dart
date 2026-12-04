@@ -39,4 +39,31 @@ void main() {
       reason: 'ancien package laissé sur le disque',
     );
   });
+
+  test('la configuration Android déclare les permissions, récepteurs et R8 pour rappels et mises à jour', () {
+    final String gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    final String manifeste =
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    final String proguard =
+        File('android/app/proguard-rules.pro').readAsStringSync();
+
+    expect(gradle, contains('compileSdk = 37'));
+    expect(gradle, contains('isCoreLibraryDesugaringEnabled = true'));
+    expect(gradle, contains('coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:'));
+
+    expect(manifeste, contains('android.permission.POST_NOTIFICATIONS'));
+    expect(manifeste, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
+    expect(manifeste, contains('android.permission.INTERNET'));
+    expect(manifeste, contains('android:scheme="https"'));
+    expect(
+      manifeste,
+      contains('com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver'),
+    );
+    expect(
+      manifeste,
+      contains('com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver'),
+    );
+
+    expect(proguard, contains('-keep class com.dexterous.**'));
+  });
 }
