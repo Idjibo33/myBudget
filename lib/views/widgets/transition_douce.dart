@@ -40,6 +40,15 @@ class _TransitionDouceState<T> extends State<TransitionDouce<T>>
   );
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AnimationsBudget.animationsReduites(context) &&
+        _controller.isAnimating) {
+      _controller.value = 1.0;
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant TransitionDouce<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.courbe != oldWidget.courbe) {
@@ -52,7 +61,7 @@ class _TransitionDouceState<T> extends State<TransitionDouce<T>>
       context,
       widget.duree,
     );
-    if (duree == Duration.zero) {
+    if (duree <= Duration.zero) {
       _controller.value = 1.0;
       return;
     }
@@ -77,7 +86,8 @@ class _TransitionDouceState<T> extends State<TransitionDouce<T>>
       builder: (_, contenu) {
         final double t = reduit ? 1.0 : _courbe.value;
         final double opacite =
-            widget.opaciteInitiale + (1.0 - widget.opaciteInitiale) * t;
+            (widget.opaciteInitiale + (1.0 - widget.opaciteInitiale) * t)
+                .clamp(0.0, 1.0);
         return Opacity(
           opacity: opacite,
           child: Transform.translate(

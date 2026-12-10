@@ -214,6 +214,72 @@ void main() {
         expect(opaciteCourante().opacity, 1.0);
       },
     );
+
+    testWidgets(
+      'borne l’opacité avec une courbe à dépassement et interrompt le contrôleur si le mouvement réduit s’active en vol',
+      (tester) async {
+        final ValueNotifier<int> valeur = ValueNotifier<int>(0);
+        final ValueNotifier<bool> reduit = ValueNotifier<bool>(false);
+        addTearDown(valeur.dispose);
+        addTearDown(reduit.dispose);
+
+        await tester.pumpWidget(
+          ValueListenableBuilder<bool>(
+            valueListenable: reduit,
+            builder: (_, modeReduit, _) => MediaQuery(
+              data: MediaQueryData(disableAnimations: modeReduit),
+              child: MaterialApp(
+                home: Scaffold(
+                  body: ValueListenableBuilder<int>(
+                    valueListenable: valeur,
+                    builder: (_, v, _) => TransitionDouce<int>(
+                      valeur: v,
+                      courbe: Curves.easeOutBack,
+                      opaciteInitiale: 0.5,
+                      decalageY: 6.0,
+                      child: Text('Contenu $v'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        Opacity opaciteCourante() => tester.widget<Opacity>(
+          find.descendant(
+            of: find.byType(TransitionDouce<int>),
+            matching: find.byType(Opacity),
+          ),
+        );
+
+        // Courbe avec dépassement > 1.0 : ne lève pas d'assertion Opacity.
+        valeur.value = 1;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(opaciteCourante().opacity, inInclusiveRange(0.0, 1.0));
+        await tester.pumpAndSettle();
+        expect(opaciteCourante().opacity, 1.0);
+
+        // Activation du mouvement réduit en plein vol : fige le contrôleur
+        // immédiatement et ne revient pas en arrière si on désactive ensuite.
+        valeur.value = 2;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(opaciteCourante().opacity, lessThan(1.0));
+
+        reduit.value = true;
+        await tester.pump();
+        expect(opaciteCourante().opacity, 1.0);
+        // La frame déjà planifiée au début du tick s'écoule sans en replanifier.
+        await tester.pump();
+        expect(tester.binding.hasScheduledFrame, isFalse);
+
+        reduit.value = false;
+        await tester.pump();
+        expect(opaciteCourante().opacity, 1.0);
+      },
+    );
   });
 
   group('MontantAnime', () {
@@ -566,7 +632,9 @@ void main() {
 
         await tester.pumpWidget(
           ChangeNotifierProvider(
-            create: (_) => DatabaseProvider(database: dao)..listenTransactions(),
+            create: (_) => DatabaseProvider(database: dao)
+              ..listenTransactions()
+              ..listenDonneesV2(),
             child: ValueListenableBuilder<ThemeData>(
               valueListenable: theme,
               builder: (_, themeCourant, _) => ValueListenableBuilder<double>(
@@ -595,13 +663,18 @@ void main() {
         expect(montants(), isNotEmpty);
         expect(montants().every((m) => !m.animer), isTrue);
 
-        // Changement de Theme puis de MediaQuery : `didChangeDependencies` est
-        // rappelé, mais `database.etatListe` n'a pas changé -> ne doit pas avancer.
+        // Changement de Theme, de MediaQuery et notification DatabaseProvider
+        // hors transactions (budgets) : `database.etatListe` n'a pas changé ->
+        // ne doit pas avancer.
         theme.value = AppTheme.sombre;
         await tester.pump();
         expect(montants().every((m) => !m.animer), isTrue);
 
         facteurTexte.value = 1.25;
+        await tester.pump();
+        expect(montants().every((m) => !m.animer), isTrue);
+
+        await dao.emitBudgets([Budget(id: 1, nom: 'Maison', alloue: 50000)]);
         await tester.pump();
         expect(montants().every((m) => !m.animer), isTrue);
 
