@@ -280,6 +280,62 @@ void main() {
         expect(opaciteCourante().opacity, 1.0);
       },
     );
+
+    testWidgets(
+      'poursuit la transition si MediaQuery change sans activer le mouvement réduit',
+      (tester) async {
+        final ValueNotifier<int> valeur = ValueNotifier<int>(0);
+        final ValueNotifier<double> echelleTexte = ValueNotifier<double>(1.0);
+        addTearDown(valeur.dispose);
+        addTearDown(echelleTexte.dispose);
+
+        await tester.pumpWidget(
+          ValueListenableBuilder<double>(
+            valueListenable: echelleTexte,
+            builder: (_, facteur, _) => MediaQuery(
+              data: MediaQueryData(
+                disableAnimations: false,
+                textScaler: TextScaler.linear(facteur),
+              ),
+              child: MaterialApp(
+                home: Scaffold(
+                  body: ValueListenableBuilder<int>(
+                    valueListenable: valeur,
+                    builder: (_, v, _) => TransitionDouce<int>(
+                      valeur: v,
+                      opaciteInitiale: 0.0,
+                      decalageY: 6.0,
+                      child: Text('Contenu $v'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        Opacity opaciteCourante() => tester.widget<Opacity>(
+          find.descendant(
+            of: find.byType(TransitionDouce<int>),
+            matching: find.byType(Opacity),
+          ),
+        );
+
+        valeur.value = 1;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(opaciteCourante().opacity, lessThan(1.0));
+
+        // Changement de MediaQuery (textScaler) avec disableAnimations=false :
+        // la transition en cours ne doit pas être interrompue prématurément.
+        echelleTexte.value = 1.15;
+        await tester.pump();
+        expect(opaciteCourante().opacity, lessThan(1.0));
+
+        await tester.pumpAndSettle();
+        expect(opaciteCourante().opacity, 1.0);
+      },
+    );
   });
 
   group('MontantAnime', () {
@@ -481,17 +537,25 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         expect(find.text(FormatMontant.afficherAvecDevise(50000)), findsNothing);
 
-        // Activation du mouvement réduit en plein vol
+        // Activation du mouvement réduit en plein vol : fige le contrôleur
+        // immédiatement et ne revient pas sur une valeur intermédiaire ensuite.
         reduit.value = true;
         await tester.pump();
         expect(
           find.text(FormatMontant.afficherAvecDevise(50000)),
           findsOneWidget,
         );
+        await tester.pump();
+        expect(tester.binding.hasScheduledFrame, isFalse);
 
-        // Second scénario : désactivation de `animer` en vol
+        // Second scénario : réactiver les animations reste sur la cible,
+        // puis désactivation de `animer` en vol
         reduit.value = false;
-        await tester.pumpAndSettle();
+        await tester.pump();
+        expect(
+          find.text(FormatMontant.afficherAvecDevise(50000)),
+          findsOneWidget,
+        );
         montant.value = 90000;
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));

@@ -40,6 +40,16 @@ class _MontantAnimeState extends State<MontantAnime>
   late int _debut = widget.montant;
   late int _fin = widget.montant;
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AnimationsBudget.animationsReduites(context) &&
+        _controller.isAnimating) {
+      _debut = _fin;
+      _controller.value = 1.0;
+    }
+  }
+
   int _valeurCourante() {
     if (_controller.value >= 1.0 || _debut == _fin) {
       return _fin;
