@@ -50,12 +50,19 @@ class _MontantAnimeState extends State<MontantAnime>
   @override
   void didUpdateWidget(covariant MontantAnime oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!widget.animer) {
+      _debut = widget.montant;
+      _fin = widget.montant;
+      _controller.value = 1.0;
+      return;
+    }
     if (widget.montant == oldWidget.montant) {
       return;
     }
-    final Duration duree = widget.animer
-        ? AnimationsBudget.dureeEffective(context, AnimationsBudget.dureeMesure)
-        : Duration.zero;
+    final Duration duree = AnimationsBudget.dureeEffective(
+      context,
+      AnimationsBudget.dureeMesure,
+    );
     if (duree == Duration.zero) {
       _debut = widget.montant;
       _fin = widget.montant;
@@ -78,11 +85,16 @@ class _MontantAnimeState extends State<MontantAnime>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _courbe,
-      builder: (_, _) => Text(
-        widget.formateur(_valeurCourante()),
-        style: widget.style,
+    final bool reduit = AnimationsBudget.animationsReduites(context);
+    return Semantics(
+      label: widget.formateur(widget.montant),
+      excludeSemantics: true,
+      child: AnimatedBuilder(
+        animation: _courbe,
+        builder: (_, _) => Text(
+          widget.formateur(reduit ? _fin : _valeurCourante()),
+          style: widget.style,
+        ),
       ),
     );
   }

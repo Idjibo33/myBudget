@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/budget.dart';
+import 'package:suivi_budget/models/etats/etat_animation_solde.dart';
+import 'package:suivi_budget/models/etats/etat_liste_transactions.dart';
+import 'package:suivi_budget/models/etats/etat_navigation.dart';
 import 'package:suivi_budget/models/helpers/animations_budget.dart';
 import 'package:suivi_budget/models/helpers/calcul_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
@@ -84,6 +87,48 @@ void main() {
       expect(dureeReduite, Duration.zero);
       expect(reduitActif, isTrue);
     });
+  });
+
+  group('EtatAnimationSolde', () {
+    test(
+      'reste inerte au premier chargement ou après une erreur initiale, anime ensuite et se réinitialise sur rechargement',
+      () {
+        EtatAnimationSolde etat = EtatAnimationSolde.enAttenteInitiale;
+        bool animer;
+
+        (etat, animer) = etat.apresEtatListe(const EtatListeChargement());
+        expect(etat, EtatAnimationSolde.enAttenteInitiale);
+        expect(animer, isFalse);
+
+        // Une erreur avant le premier jeu de données ne déverrouille pas l'animation.
+        (etat, animer) = etat.apresEtatListe(
+          const EtatListeErreur(messageErreurListe),
+        );
+        expect(etat, EtatAnimationSolde.enAttenteInitiale);
+        expect(animer, isFalse);
+
+        // Premier chargement réel : affichage instantané, passage à pretAAnimer.
+        (etat, animer) = etat.apresEtatListe(
+          EtatListePret(transactions: [buildTransaction(id: 1, montant: 5000)]),
+        );
+        expect(etat, EtatAnimationSolde.pretAAnimer);
+        expect(animer, isFalse);
+
+        // Mise à jour suivante : animée.
+        (etat, animer) = etat.apresEtatListe(
+          EtatListePret(
+            transactions: [buildTransaction(id: 1, montant: 12000)],
+          ),
+        );
+        expect(etat, EtatAnimationSolde.pretAAnimer);
+        expect(animer, isTrue);
+
+        // Rechargement ultérieur : réinitialise le cycle.
+        (etat, animer) = etat.apresEtatListe(const EtatListeChargement());
+        expect(etat, EtatAnimationSolde.enAttenteInitiale);
+        expect(animer, isFalse);
+      },
+    );
   });
 
   group('MontantAnime', () {
@@ -209,6 +254,106 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'expose immédiatement le montant cible aux lecteurs d’écran pendant l’animation',
+      (tester) async {
+        final ValueNotifier<int> montant = ValueNotifier<int>(10000);
+        addTearDown(montant.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ValueListenableBuilder<int>(
+                valueListenable: montant,
+                builder: (_, valeur, _) => MontantAnime(
+                  montant: valeur,
+                  formateur: FormatMontant.afficherAvecDevise,
+                  style: Styles.texteMontant,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        montant.value = 50000;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+
+        // Le texte visuel est en cours d'interpolation, mais la sémantique
+        // annonce directement la valeur financière exacte.
+        expect(find.text(FormatMontant.afficherAvecDevise(50000)), findsNothing);
+        expect(
+          find.bySemanticsLabel(FormatMontant.afficherAvecDevise(50000)),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'fige immédiatement sur la cible si le mouvement réduit ou animer=false est activé en vol',
+      (tester) async {
+        final ValueNotifier<int> montant = ValueNotifier<int>(10000);
+        final ValueNotifier<bool> reduit = ValueNotifier<bool>(false);
+        final ValueNotifier<bool> animer = ValueNotifier<bool>(true);
+        addTearDown(montant.dispose);
+        addTearDown(reduit.dispose);
+        addTearDown(animer.dispose);
+
+        await tester.pumpWidget(
+          ValueListenableBuilder<bool>(
+            valueListenable: reduit,
+            builder: (_, modeReduit, _) => MediaQuery(
+              data: MediaQueryData(disableAnimations: modeReduit),
+              child: MaterialApp(
+                home: Scaffold(
+                  body: ValueListenableBuilder<int>(
+                    valueListenable: montant,
+                    builder: (_, valeur, _) => ValueListenableBuilder<bool>(
+                      valueListenable: animer,
+                      builder: (_, estAnime, _) => MontantAnime(
+                        montant: valeur,
+                        animer: estAnime,
+                        formateur: FormatMontant.afficherAvecDevise,
+                        style: Styles.texteMontant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        montant.value = 50000;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text(FormatMontant.afficherAvecDevise(50000)), findsNothing);
+
+        // Activation du mouvement réduit en plein vol
+        reduit.value = true;
+        await tester.pump();
+        expect(
+          find.text(FormatMontant.afficherAvecDevise(50000)),
+          findsOneWidget,
+        );
+
+        // Second scénario : désactivation de `animer` en vol
+        reduit.value = false;
+        await tester.pumpAndSettle();
+        montant.value = 90000;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text(FormatMontant.afficherAvecDevise(90000)), findsNothing);
+
+        animer.value = false;
+        await tester.pump();
+        expect(
+          find.text(FormatMontant.afficherAvecDevise(90000)),
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('SoldeWidget animé', () {
@@ -246,6 +391,78 @@ void main() {
 
         await tester.pumpAndSettle();
         expect(find.text(FormatMontant.afficherAvecDevise(60000)), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'masque immédiatement le solde dès la première frame et respecte le mouvement réduit',
+      (tester) async {
+        final FakeTransactionDao dao = FakeTransactionDao();
+        addTearDown(dao.close);
+        final String aujourdHui = DateTime.now().toIso8601String();
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider(
+            create: (_) => DatabaseProvider(database: dao)..listenTransactions(),
+            child: const MaterialApp(home: Scaffold(body: SoldeWidget())),
+          ),
+        );
+
+        await dao.emit([
+          buildTransaction(id: 1, montant: 80000, type: 'Revenu', date: aujourdHui),
+        ]);
+        await tester.pump();
+        expect(find.text(FormatMontant.afficherAvecDevise(80000)), findsOneWidget);
+
+        // Basculement vers masqué : confidentialité immédiate dès la 1re frame.
+        await tester.tap(find.byTooltip('Masquer le solde'));
+        await tester.pump();
+        expect(find.text(FormatMontant.afficherAvecDevise(80000)), findsNothing);
+        expect(find.text('******'), findsWidgets);
+
+        await tester.pump(const Duration(milliseconds: 80));
+        final Opacity opaciteEnCours = tester.widget<Opacity>(
+          find.ancestor(
+            of: find.text('******').first,
+            matching: find.byType(Opacity),
+          ),
+        );
+        expect(opaciteEnCours.opacity, greaterThan(0.0));
+        expect(opaciteEnCours.opacity, lessThan(1.0));
+
+        await tester.pumpAndSettle();
+        final Opacity opaciteFinale = tester.widget<Opacity>(
+          find.ancestor(
+            of: find.text('******').first,
+            matching: find.byType(Opacity),
+          ),
+        );
+        expect(opaciteFinale.opacity, 1.0);
+      },
+    );
+
+    testWidgets(
+      'n’anime pas artificiellement depuis zéro si le premier flux échoue puis récupère',
+      (tester) async {
+        final FakeTransactionDao dao = FakeTransactionDao();
+        addTearDown(dao.close);
+        final String aujourdHui = DateTime.now().toIso8601String();
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider(
+            create: (_) => DatabaseProvider(database: dao)..listenTransactions(),
+            child: const MaterialApp(home: Scaffold(body: SoldeWidget())),
+          ),
+        );
+
+        await dao.emitError(StateError('lecture interrompue'));
+        await tester.pump();
+
+        await dao.emit([
+          buildTransaction(id: 1, montant: 75000, type: 'Revenu', date: aujourdHui),
+        ]);
+        await tester.pump();
+        expect(find.text(FormatMontant.afficherAvecDevise(75000)), findsOneWidget);
       },
     );
   });
@@ -401,6 +618,26 @@ void main() {
         find.byType(AnimatedContainer),
       );
       expect(conteneur.duration, AnimationsBudget.dureeEtat);
+
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: MaterialApp(
+            theme: AppTheme.clair,
+            home: Scaffold(
+              body: BudgetCard(
+                budget: budget,
+                totaux: totaux,
+                selectionnee: false,
+                onTap: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final AnimatedContainer conteneurReduit = tester
+          .widget<AnimatedContainer>(find.byType(AnimatedContainer));
+      expect(conteneurReduit.duration, Duration.zero);
     });
 
     testWidgets(
@@ -453,6 +690,53 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
         expect(tester.widget<AnimatedScale>(scaleDepense).scale, 1.0);
+      },
+    );
+
+    testWidgets(
+      'AccueilScreen désactive le retour d’échelle des actions rapides en mouvement réduit',
+      (tester) async {
+        final FakeTransactionDao dao = FakeTransactionDao();
+        addTearDown(dao.close);
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: MultiProvider(
+              providers: [
+                ChangeNotifierProvider(
+                  create: (_) =>
+                      DatabaseProvider(database: dao)..listenTransactions(),
+                ),
+                ChangeNotifierProvider(
+                  create: (_) => ModifierTransactionViewProvider(),
+                ),
+                ChangeNotifierProvider(create: (_) => ThemeProvider()),
+              ],
+              child: MaterialApp(
+                theme: AppTheme.clair,
+                home: AccueilScreen(
+                  localAuth: FakeLocalAuth(estDisponible: false),
+                ),
+              ),
+            ),
+          ),
+        );
+        await dao.emit([]);
+        await tester.pump();
+        await tester.pump();
+
+        final Finder actionDepense = find.text('Dépense');
+        final Finder scaleDepense = find.ancestor(
+          of: actionDepense,
+          matching: find.byType(AnimatedScale),
+        );
+        final TestGesture geste = await tester.startGesture(
+          tester.getCenter(actionDepense),
+        );
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(tester.widget<AnimatedScale>(scaleDepense).scale, 1.0);
+        await geste.cancel();
       },
     );
 
@@ -512,6 +796,139 @@ void main() {
           find.descendant(of: transition, matching: find.byType(Opacity)).first,
         );
         expect(opaciteFinale.opacity, 1.0);
+
+        // Vérifie que l'IndexedStack conserve les autres écrans hors écran.
+        final IndexedStack stack = tester.widget<IndexedStack>(
+          find.descendant(of: transition, matching: find.byType(IndexedStack)),
+        );
+        expect(stack.index, 2);
+        expect(
+          find.byKey(const ValueKey('accueil_shell'), skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('accueil_shell'), skipOffstage: true),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'ResponsiveShell anime le changement d’onglet sur tablette (rail) et reste instantané en mouvement réduit',
+      (tester) async {
+        final FakeTransactionDao dao = FakeTransactionDao();
+        addTearDown(dao.close);
+        tester.view.physicalSize = const Size(900, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider(
+                create: (_) =>
+                    DatabaseProvider(database: dao)..listenTransactions(),
+              ),
+              ChangeNotifierProvider(
+                create: (_) => ModifierTransactionViewProvider(),
+              ),
+              ChangeNotifierProvider(create: (_) => ThemeProvider()),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.clair,
+              home: ResponsiveShell(
+                localAuth: FakeLocalAuth(estDisponible: false),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationRail),
+            matching: find.byIcon(EtatNavigation.budgets.icone),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 60));
+
+        final Finder transitionRail = find.byKey(
+          const ValueKey('transition_onglet_rail'),
+        );
+        expect(transitionRail, findsOneWidget);
+        final Opacity opacite = tester.widget<Opacity>(
+          find.descendant(of: transitionRail, matching: find.byType(Opacity)).first,
+        );
+        expect(opacite.opacity, greaterThan(0.85));
+        expect(opacite.opacity, lessThan(1.0));
+
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          tester
+              .widget<Opacity>(
+                find
+                    .descendant(
+                      of: transitionRail,
+                      matching: find.byType(Opacity),
+                    )
+                    .first,
+              )
+              .opacity,
+          1.0,
+        );
+
+        // En mode mouvement réduit, la transition d'onglet est instantanée.
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(900, 800),
+              disableAnimations: true,
+            ),
+            child: MultiProvider(
+              providers: [
+                ChangeNotifierProvider(
+                  create: (_) =>
+                      DatabaseProvider(database: dao)..listenTransactions(),
+                ),
+                ChangeNotifierProvider(
+                  create: (_) => ModifierTransactionViewProvider(),
+                ),
+                ChangeNotifierProvider(create: (_) => ThemeProvider()),
+              ],
+              child: MaterialApp(
+                theme: AppTheme.clair,
+                home: ResponsiveShell(
+                  localAuth: FakeLocalAuth(estDisponible: false),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationRail),
+            matching: find.byIcon(EtatNavigation.epargne.icone),
+          ),
+        );
+        await tester.pump();
+        expect(
+          tester
+              .widget<Opacity>(
+                find
+                    .descendant(
+                      of: transitionRail,
+                      matching: find.byType(Opacity),
+                    )
+                    .first,
+              )
+              .opacity,
+          1.0,
+        );
       },
     );
   });

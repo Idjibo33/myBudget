@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/etats/etat_animation_solde.dart';
 import 'package:suivi_budget/models/etats/etat_visibilite_solde.dart';
 import 'package:suivi_budget/models/helpers/animations_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
@@ -31,7 +32,17 @@ class _SoldeWidgetState extends State<SoldeWidget> {
   ];
 
   EtatVisibiliteSolde _etat = EtatVisibiliteSolde.visible;
-  bool _chargementInitialRecu = false;
+  EtatAnimationSolde _etatAnimation = EtatAnimationSolde.enAttenteInitiale;
+  bool _animerMontants = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final database = context.watch<DatabaseProvider>();
+    final (suivant, animer) = _etatAnimation.apresEtatListe(database.etatListe);
+    _etatAnimation = suivant;
+    _animerMontants = animer;
+  }
 
   Widget _envelopperVisibilite(BuildContext context, {required Widget child}) =>
       _TransitionVisibilite(etat: _etat, child: child);
@@ -45,11 +56,7 @@ class _SoldeWidgetState extends State<SoldeWidget> {
     final int depenses = database.depensesDuMois;
     final int solde = database.soldeTotal();
     final int epargne = database.totalEpargne();
-    final bool animerMontants =
-        _chargementInitialRecu && !database.listChargement;
-    if (!database.listChargement && !_chargementInitialRecu) {
-      _chargementInitialRecu = true;
-    }
+    final bool animerMontants = _animerMontants;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
