@@ -6,6 +6,7 @@ import 'package:suivi_budget/services/local_auth.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_authentification.dart';
 import 'package:suivi_budget/models/etats/saveur_application.dart';
+import 'package:suivi_budget/models/helpers/animations_budget.dart';
 import 'package:suivi_budget/models/navigation/naviguer_ajouter_transaction_page.dart';
 import 'package:suivi_budget/views/accueil/widgets/section_enveloppes.dart';
 import 'package:suivi_budget/views/accueil/widgets/section_objectifs.dart';
@@ -311,7 +312,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
   }
 }
 
-class _ActionCirculaire extends StatelessWidget {
+class _ActionCirculaire extends StatefulWidget {
   final IconData icone;
   final String libelle;
   final Color fond;
@@ -331,44 +332,71 @@ class _ActionCirculaire extends StatelessWidget {
   });
 
   @override
+  State<_ActionCirculaire> createState() => _ActionCirculaireState();
+}
+
+class _ActionCirculaireState extends State<_ActionCirculaire> {
+  bool _appuye = false;
+
+  @override
   Widget build(BuildContext context) {
+    final bool reduit = AnimationsBudget.animationsReduites(context);
     return Semantics(
       button: true,
-      label: libelle,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: fond,
-                  shape: BoxShape.circle,
-                  border: avecBordure
-                      ? Border.all(color: Styles.bordure(context))
-                      : null,
-                ),
-                child: Icon(icone, size: 22, color: couleurIcone),
-              ),
-              const Gap(8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  libelle,
-                  maxLines: 1,
-                  style: Styles.texteCorps.copyWith(
-                    fontSize: 12,
-                    fontWeight: enGras ? FontWeight.w600 : FontWeight.w500,
-                    color: Theme.of(context).colorScheme.onSurface,
+      label: widget.libelle,
+      child: AnimatedScale(
+        scale: _appuye && !reduit ? 0.94 : 1.0,
+        duration: AnimationsBudget.dureeEffective(
+          context,
+          AnimationsBudget.dureeMicro,
+        ),
+        curve: AnimationsBudget.courbeArrivee,
+        child: InkWell(
+          onTap: widget.onTap,
+          onHighlightChanged: (actif) {
+            if (_appuye != actif) {
+              setState(() => _appuye = actif);
+            }
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: widget.fond,
+                    shape: BoxShape.circle,
+                    border: widget.avecBordure
+                        ? Border.all(color: Styles.bordure(context))
+                        : null,
+                  ),
+                  child: Icon(
+                    widget.icone,
+                    size: 22,
+                    color: widget.couleurIcone,
                   ),
                 ),
-              ),
-            ],
+                const Gap(8),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.libelle,
+                    maxLines: 1,
+                    style: Styles.texteCorps.copyWith(
+                      fontSize: 12,
+                      fontWeight: widget.enGras
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

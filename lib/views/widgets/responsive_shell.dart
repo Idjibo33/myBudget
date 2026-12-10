@@ -10,6 +10,7 @@ import 'package:suivi_budget/views/accueil/accueil_screen.dart';
 import 'package:suivi_budget/views/budgets/budgets_screen.dart';
 import 'package:suivi_budget/views/epargne/epargne_screen.dart';
 import 'package:suivi_budget/views/profil/profil_screen.dart';
+import 'package:suivi_budget/views/widgets/transition_douce.dart';
 
 /// Coque adaptative : barre d'onglets sur téléphone, rail compact sur tablette,
 /// rail étendu sur desktop et fenêtres larges.
@@ -85,16 +86,22 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
         }
       },
       child: Scaffold(
-        body: IndexedStack(
-          index: accessible ? _destination.indexMobile : 0,
-          children: [
-            accueil,
-            if (accessible) ...[
-              const BudgetsScreen(),
-              const EpargneScreen(),
-              ProfilScreen(etatAuthentification: etat),
+        body: TransitionDouce<int>(
+          key: const ValueKey('transition_onglet_mobile'),
+          valeur: accessible ? _destination.indexMobile : 0,
+          opaciteInitiale: 0.90,
+          decalageY: 6.0,
+          child: IndexedStack(
+            index: accessible ? _destination.indexMobile : 0,
+            children: [
+              accueil,
+              if (accessible) ...[
+                const BudgetsScreen(),
+                const EpargneScreen(),
+                ProfilScreen(etatAuthentification: etat),
+              ],
             ],
-          ],
+          ),
         ),
         bottomNavigationBar: accessible
             ? SafeArea(
@@ -162,6 +169,15 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
 
             final bool accessible = etat.accueilAccessible;
             final bool etendu = constraints.maxWidth >= Responsive.tableauMax;
+            final int indexRail = !accessible
+                ? 0
+                : switch (_destination) {
+                    EtatNavigation.accueil => 0,
+                    EtatNavigation.budgets => 1,
+                    EtatNavigation.epargne => 2,
+                    EtatNavigation.ajouter => 0,
+                    EtatNavigation.profil => 0,
+                  };
             return Row(
               children: [
                 if (accessible) ...[
@@ -191,23 +207,21 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
                 ],
                 Expanded(
                   key: const ValueKey('contenu_navigation'),
-                  child: IndexedStack(
-                    index: !accessible
-                        ? 0
-                        : switch (_destination) {
-                            EtatNavigation.accueil => 0,
-                            EtatNavigation.budgets => 1,
-                            EtatNavigation.epargne => 2,
-                            EtatNavigation.ajouter => 0,
-                            EtatNavigation.profil => 0,
-                          },
-                    children: [
-                      accueil!,
-                      if (accessible) ...[
-                        const BudgetsScreen(),
-                        const EpargneScreen(),
+                  child: TransitionDouce<int>(
+                    key: const ValueKey('transition_onglet_rail'),
+                    valeur: indexRail,
+                    opaciteInitiale: 0.90,
+                    decalageY: 6.0,
+                    child: IndexedStack(
+                      index: indexRail,
+                      children: [
+                        accueil!,
+                        if (accessible) ...[
+                          const BudgetsScreen(),
+                          const EpargneScreen(),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ],

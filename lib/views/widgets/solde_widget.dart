@@ -1,11 +1,13 @@
-import 'dart:ui' show FontFeature;
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/etats/etat_animation_solde.dart';
+import 'package:suivi_budget/models/etats/etat_liste_transactions.dart';
 import 'package:suivi_budget/models/etats/etat_visibilite_solde.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
+import 'package:suivi_budget/views/widgets/montant_anime.dart';
+import 'package:suivi_budget/views/widgets/transition_douce.dart';
 
 class SoldeWidget extends StatefulWidget {
   const SoldeWidget({super.key});
@@ -31,6 +33,28 @@ class _SoldeWidgetState extends State<SoldeWidget> {
   ];
 
   EtatVisibiliteSolde _etat = EtatVisibiliteSolde.visible;
+  EtatAnimationSolde _etatAnimation = EtatAnimationSolde.enAttenteInitiale;
+  EtatListeTransactions? _dernierEtatListe;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final EtatListeTransactions etatListe = context
+        .watch<DatabaseProvider>()
+        .etatListe;
+    if (!identical(etatListe, _dernierEtatListe)) {
+      _dernierEtatListe = etatListe;
+      _etatAnimation = _etatAnimation.apresEtatListe(etatListe);
+    }
+  }
+
+  Widget _envelopperVisibilite({required Widget child}) =>
+      TransitionDouce<EtatVisibiliteSolde>(
+        valeur: _etat,
+        opaciteInitiale: 0.0,
+        decalageY: 4.0,
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +63,9 @@ class _SoldeWidgetState extends State<SoldeWidget> {
     final maintenant = DateTime.now();
     final int revenus = database.revenusDuMois;
     final int depenses = database.depensesDuMois;
+    final int solde = database.soldeTotal();
+    final int epargne = database.totalEpargne();
+    final bool animerMontants = _etatAnimation.doitAnimer;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -99,30 +126,55 @@ class _SoldeWidgetState extends State<SoldeWidget> {
         const SizedBox(height: 8),
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
-            _etat.estMasque
-                ? '******'
-                : FormatMontant.afficherAvecDevise(database.soldeTotal()),
-            style: Styles.texteMontant.copyWith(
-              fontSize: 44,
-              letterSpacing: -1.8,
-              color: couleurs.onSurface,
-              fontFeatures: [const FontFeature.tabularFigures()],
-            ),
+          child: _envelopperVisibilite(
+            child: _etat.estMasque
+                ? Text(
+                    '******',
+                    style: Styles.texteMontant.copyWith(
+                      fontSize: 44,
+                      letterSpacing: -1.8,
+                      color: couleurs.onSurface,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  )
+                : MontantAnime(
+                    montant: solde,
+                    animer: animerMontants,
+                    formateur: FormatMontant.afficherAvecDevise,
+                    style: Styles.texteMontant.copyWith(
+                      fontSize: 44,
+                      letterSpacing: -1.8,
+                      color: couleurs.onSurface,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
           ),
         ),
-        if (database.totalEpargne() > 0) ...[
+        if (epargne > 0) ...[
           const SizedBox(height: 4),
-          Text(
-            _etat.estMasque
-                ? 'dont ****** épargnés'
-                : 'dont ${FormatMontant.afficherAvecDevise(database.totalEpargne())} épargnés',
-            style: Styles.texteCorps.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: couleurs.primary,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+          _envelopperVisibilite(
+            child: _etat.estMasque
+                ? Text(
+                    'dont ****** épargnés',
+                    style: Styles.texteCorps.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: couleurs.primary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  )
+                : MontantAnime(
+                    montant: epargne,
+                    animer: animerMontants,
+                    formateur: (valeur) =>
+                        'dont ${FormatMontant.afficherAvecDevise(valeur)} épargnés',
+                    style: Styles.texteCorps.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: couleurs.primary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
           ),
         ],
         const SizedBox(height: 16),
@@ -145,6 +197,7 @@ class _SoldeWidgetState extends State<SoldeWidget> {
                       revenus,
                       true,
                       couleurs.primary,
+                      animerMontants: animerMontants,
                     ),
                   ),
                   VerticalDivider(
@@ -159,6 +212,7 @@ class _SoldeWidgetState extends State<SoldeWidget> {
                       depenses,
                       false,
                       couleurs.onSurface,
+                      animerMontants: animerMontants,
                     ),
                   ),
                 ],
@@ -175,8 +229,16 @@ class _SoldeWidgetState extends State<SoldeWidget> {
     String libelle,
     int montant,
     bool estRevenu,
-    Color couleur,
-  ) {
+    Color couleur, {
+    required bool animerMontants,
+  }) {
+    final TextStyle styleMontant = Styles.texteMontantCompact.copyWith(
+      fontSize: 16,
+      color: !estRevenu && !_etat.estMasque && montant > 0
+          ? Styles.couleurMontantDepense(context)
+          : couleur,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -207,19 +269,20 @@ class _SoldeWidgetState extends State<SoldeWidget> {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(
-            _etat.estMasque
-                ? '******'
-                : montant == 0
-                ? FormatMontant.afficherAvecDevise(0)
-                : FormatMontant.afficherAvecSigne(montant, estRevenu: estRevenu),
-            style: Styles.texteMontantCompact.copyWith(
-              fontSize: 16,
-              color: !estRevenu && !_etat.estMasque && montant > 0
-                  ? Styles.couleurMontantDepense(context)
-                  : couleur,
-              fontFeatures: [const FontFeature.tabularFigures()],
-            ),
+          child: _envelopperVisibilite(
+            child: _etat.estMasque
+                ? Text('******', style: styleMontant)
+                : MontantAnime(
+                    montant: montant,
+                    animer: animerMontants,
+                    formateur: (valeur) => valeur == 0
+                        ? FormatMontant.afficherAvecDevise(0)
+                        : FormatMontant.afficherAvecSigne(
+                            valeur,
+                            estRevenu: estRevenu,
+                          ),
+                    style: styleMontant,
+                  ),
           ),
         ),
       ],
