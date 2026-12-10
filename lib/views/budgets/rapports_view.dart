@@ -155,10 +155,15 @@ class _RapportsViewState extends State<RapportsView> {
         ),
         const SizedBox(height: 16),
         Text('${format.format(debut)} – ${format.format(dernierJour)}'),
-        const Text('Total dépensé'),
-        Text(
-          FormatMontant.afficherAvecDevise(total),
-          style: Styles.texteMontant,
+        const Center(child: Text('Total dépensé')),
+        Center(
+          child: Text(
+            FormatMontant.afficherAvecDevise(total),
+            textAlign: TextAlign.center,
+            style: Styles.texteMontant.copyWith(
+              color: total > 0 ? Styles.couleurMontantDepense(context) : null,
+            ),
+          ),
         ),
         const SizedBox(height: 20),
         if (database.listChargement)
@@ -175,7 +180,12 @@ class _RapportsViewState extends State<RapportsView> {
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(FormatMontant.afficherAvecDevise(montant(entree.value))),
+                  Text(
+                    FormatMontant.afficherAvecDevise(montant(entree.value)),
+                    style: TextStyle(
+                      color: Styles.couleurMontantDepense(context),
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   LinearProgressIndicator(
                     value: total > 0

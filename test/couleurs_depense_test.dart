@@ -51,7 +51,7 @@ void main() {
 
   for (final Brightness brightness in Brightness.values) {
     testWidgets(
-      'TransactionCard colore montant et icône de dépense en ${brightness.name}',
+      'TransactionCard colore seulement le montant de la dépense en ${brightness.name}',
       (tester) async {
         final String montant = FormatMontant.afficherAvecSigne(
           500,
@@ -74,7 +74,19 @@ void main() {
 
         expect(find.text(montant), findsOneWidget);
         final Text texte = tester.widget<Text>(find.text(montant));
-        expect(texte.style?.color, _theme(brightness).colorScheme.onSurface);
+        expect(
+          texte.style?.color,
+          brightness == Brightness.dark
+              ? AppCouleurs.montantDepenseSurSombre
+              : AppCouleurs.montantDepenseSurClair,
+        );
+        expect(
+          _contraste(
+            texte.style!.color!,
+            _theme(brightness).colorScheme.surface,
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
         final Icon icone = tester.widget<Icon>(
           find.byIcon(Icons.arrow_downward_rounded),
         );

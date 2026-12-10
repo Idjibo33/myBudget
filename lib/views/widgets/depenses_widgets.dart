@@ -37,7 +37,9 @@ class DepensesWidgets extends StatelessWidget {
                     devise: false,
                   ),
             style: Styles.texteMontantCompact.copyWith(
-              color: Styles.couleurDepense(context),
+              color: !masque && totalDepenses > 0
+                  ? Styles.couleurMontantDepense(context)
+                  : Styles.couleurDepense(context),
             ),
           ),
         ),

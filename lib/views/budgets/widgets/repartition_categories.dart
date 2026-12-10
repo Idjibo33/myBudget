@@ -59,7 +59,7 @@ class RepartitionCategories extends StatelessWidget {
                             FormatMontant.afficher(total),
                             style: Styles.texteTitre.copyWith(
                               fontSize: 13,
-                              color: Styles.couleurDepense(context),
+                              color: Styles.couleurMontantDepense(context),
                             ),
                           ),
                           Text(
@@ -107,7 +107,7 @@ class RepartitionCategories extends StatelessWidget {
                             style: Styles.texteCorps.copyWith(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: Styles.couleurDepense(context),
+                              color: Styles.couleurMontantDepense(context),
                             ),
                           ),
                         ],

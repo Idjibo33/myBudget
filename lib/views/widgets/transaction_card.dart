@@ -51,9 +51,12 @@ class TransactionCard extends StatelessWidget {
       TypeCategorie.revenu || TypeCategorie.epargneAjout => true,
       TypeCategorie.depense || TypeCategorie.epargneRetrait => false,
     };
-    final Color couleurMontant = estPositif
+    final Color couleurIcone = estPositif
         ? Styles.couleurRevenu(context)
         : Styles.couleurDepense(context);
+    final Color couleurMontant = estPositif
+        ? couleurIcone
+        : Styles.couleurMontantDepense(context);
     final IconData icone = iconeTypeTransaction(typeCategorie);
     final String description = transaction.description.trim();
     final bool aDescription =
@@ -63,7 +66,7 @@ class TransactionCard extends StatelessWidget {
     return InkWell(
       onTap: () => ouvrirDetails(context),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(color: Styles.bordure(context), width: 1),
@@ -81,11 +84,12 @@ class TransactionCard extends StatelessWidget {
               child: Icon(
                 icone,
                 size: 19,
-                color: couleurMontant,
+                color: couleurIcone,
               ),
             ),
-            const Gap(14),
+            const Gap(12),
             Expanded(
+              flex: 2,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -111,9 +115,9 @@ class TransactionCard extends StatelessWidget {
               ),
             ),
             const Gap(8),
-            Flexible(
+            Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,

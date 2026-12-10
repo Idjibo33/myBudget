@@ -6,7 +6,7 @@ enum EtatNavigation {
   budgets('Budgets', Icons.pie_chart_outline, Icons.pie_chart_rounded),
   epargne('Épargne', Icons.savings_outlined, Icons.savings_rounded),
   ajouter('Ajouter', Icons.add_circle_outline, Icons.add_circle_rounded),
-  profil('Profil', Icons.person_outline, Icons.person_rounded);
+  profil('Réglages', Icons.settings_outlined, Icons.settings_rounded);
 
   const EtatNavigation(this.libelle, this.icone, this.iconeActive);
 

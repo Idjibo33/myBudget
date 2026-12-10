@@ -159,9 +159,22 @@ class BudgetCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      '${FormatMontant.afficher(totaux.depense)} / '
-                      '${FormatMontant.afficherAvecDevise(totaux.alloue)}',
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: FormatMontant.afficher(totaux.depense),
+                            style: totaux.depense > 0
+                                ? TextStyle(
+                                    color: Styles.couleurMontantDepense(context),
+                                  )
+                                : null,
+                          ),
+                          TextSpan(
+                            text: ' / ${FormatMontant.afficherAvecDevise(totaux.alloue)}',
+                          ),
+                        ],
+                      ),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Styles.texteSecondaire(context),
                       ),

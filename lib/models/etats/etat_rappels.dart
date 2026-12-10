@@ -44,23 +44,23 @@ class PreferencesRappels {
 
   /// Résumé lisible affiché sous le réglage de rappel de saisie.
   String resumeSaisie() => switch (frequence) {
-        FrequenceRappel.quotidien => 'Tous les jours à $heureFormatee',
-        FrequenceRappel.hebdomadaire =>
-          'Chaque ${nomJourSemaine(jourSemaine).toLowerCase()} à $heureFormatee',
-        FrequenceRappel.mensuel =>
-          'Le ${jourMois == 1 ? '1er' : '$jourMois'} du mois à $heureFormatee',
-      };
+    FrequenceRappel.quotidien => 'Tous les jours à $heureFormatee',
+    FrequenceRappel.hebdomadaire =>
+      'Chaque ${nomJourSemaine(jourSemaine).toLowerCase()} à $heureFormatee',
+    FrequenceRappel.mensuel =>
+      'Le ${jourMois == 1 ? '1er' : '$jourMois'} du mois à $heureFormatee',
+  };
 
   static String nomJourSemaine(int jour) => switch (jour) {
-        DateTime.monday => 'Lundi',
-        DateTime.tuesday => 'Mardi',
-        DateTime.wednesday => 'Mercredi',
-        DateTime.thursday => 'Jeudi',
-        DateTime.friday => 'Vendredi',
-        DateTime.saturday => 'Samedi',
-        DateTime.sunday => 'Dimanche',
-        _ => 'Dimanche',
-      };
+    DateTime.monday => 'Lundi',
+    DateTime.tuesday => 'Mardi',
+    DateTime.wednesday => 'Mercredi',
+    DateTime.thursday => 'Jeudi',
+    DateTime.friday => 'Vendredi',
+    DateTime.saturday => 'Samedi',
+    DateTime.sunday => 'Dimanche',
+    _ => 'Dimanche',
+  };
 
   PreferencesRappels copyWith({
     bool? saisieActive,
@@ -84,25 +84,31 @@ class PreferencesRappels {
   }
 
   Map<String, Object?> toJson() => {
-        'saisieActive': saisieActive,
-        'frequence': frequence.code,
-        'heure': heure,
-        'minute': minute,
-        'jourSemaine': jourSemaine,
-        'jourMois': jourMois,
-        'echeancesEpargneActives': echeancesEpargneActives,
-      };
+    'saisieActive': saisieActive,
+    'frequence': frequence.code,
+    'heure': heure,
+    'minute': minute,
+    'jourSemaine': jourSemaine,
+    'jourMois': jourMois,
+    'echeancesEpargneActives': echeancesEpargneActives,
+  };
 
   String toJsonString() => jsonEncode(toJson());
 
   factory PreferencesRappels.fromJson(Map<String, dynamic> json) {
     final int heure = _lireEntier(json['heure'], heureParDefaut).clamp(0, 23);
-    final int minute =
-        _lireEntier(json['minute'], minuteParDefaut).clamp(0, 59);
-    final int jourSemaine =
-        _lireEntier(json['jourSemaine'], jourSemaineParDefaut).clamp(1, 7);
-    final int jourMois =
-        _lireEntier(json['jourMois'], jourMoisParDefaut).clamp(1, 31);
+    final int minute = _lireEntier(
+      json['minute'],
+      minuteParDefaut,
+    ).clamp(0, 59);
+    final int jourSemaine = _lireEntier(
+      json['jourSemaine'],
+      jourSemaineParDefaut,
+    ).clamp(1, 7);
+    final int jourMois = _lireEntier(
+      json['jourMois'],
+      jourMoisParDefaut,
+    ).clamp(1, 31);
 
     return PreferencesRappels(
       saisieActive: json['saisieActive'] == true,
@@ -150,14 +156,14 @@ class PreferencesRappels {
 
   @override
   int get hashCode => Object.hash(
-        saisieActive,
-        frequence,
-        heure,
-        minute,
-        jourSemaine,
-        jourMois,
-        echeancesEpargneActives,
-      );
+    saisieActive,
+    frequence,
+    heure,
+    minute,
+    jourSemaine,
+    jourMois,
+    echeancesEpargneActives,
+  );
 }
 
 /// État explicite de la permission de notifications locales.
@@ -175,9 +181,16 @@ final class PermissionRappelsAccordee extends EtatPermissionRappels {
   const PermissionRappelsAccordee();
 }
 
+enum TypeRappel { saisie, epargne }
+
 /// Permission refusée lors d'une tentative d'activation.
 final class PermissionRappelsRefusee extends EtatPermissionRappels {
-  const PermissionRappelsRefusee();
+  const PermissionRappelsRefusee([this.activationsEnAttente = const {}]);
+
+  final Set<TypeRappel> activationsEnAttente;
+
+  PermissionRappelsRefusee demanderActivation(TypeRappel type) =>
+      PermissionRappelsRefusee({...activationsEnAttente, type});
 }
 
 /// Plateforme ne prenant pas en charge les notifications locales planifiées

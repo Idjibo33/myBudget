@@ -125,6 +125,10 @@ void main() {
     expect(find.text('Vacances'), findsOneWidget);
     expect(find.text('40 %'), findsWidgets);
     expect(find.byIcon(Icons.flight_rounded), findsOneWidget);
+    expect(
+      tester.getCenter(find.text(FormatMontant.afficherAvecDevise(40000))).dx,
+      closeTo(tester.getCenter(find.byType(Scaffold)).dx, 0.5),
+    );
   });
 
   testWidgets('SoldeWidget mentionne le total épargné lorsqu’il est positif', (

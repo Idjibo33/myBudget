@@ -1,6 +1,8 @@
 import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:suivi_budget/models/etats/frequence_rappel.dart';
 import 'package:suivi_budget/models/helpers/planification_rappels.dart';
@@ -18,8 +20,14 @@ abstract class RappelsService {
   /// Demande explicitement la permission système d'afficher des notifications.
   Future<bool> demanderPermission();
 
+  Future<bool?> lirePermission();
+
+  bool get peutOuvrirReglages;
+
+  Future<bool> ouvrirReglages();
+
   /// Planifie (ou remplace) le rappel récurrent de saisie des transactions.
-  Future<void> planifierRappelSaisie({
+  Future<bool> planifierRappelSaisie({
     required DateTime prochaineDate,
     required FrequenceRappel frequence,
     required String titre,
@@ -40,6 +48,9 @@ abstract class RappelsService {
 
 /// Implémentation basée sur `flutter_local_notifications` et `timezone`.
 class FlutterRappelsService implements RappelsService {
+  static const _canalReglagesAndroid = MethodChannel(
+    'mybudget/reglages_notifications',
+  );
   static const String _canalSaisieId = 'mybudget_rappel_saisie';
   static const String _canalSaisieNom = 'Rappels de saisie';
   static const String _canalSaisieDesc =
@@ -54,7 +65,7 @@ class FlutterRappelsService implements RappelsService {
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialise = false;
-  bool _fuseauxInitialises = false;
+  late final tz.Location _fuseauDeRepli = _deduireFuseauDepuisDart();
   final Set<int> _idsEpargnePlanifies = <int>{};
 
   FlutterRappelsService({FlutterLocalNotificationsPlugin? plugin})
@@ -74,7 +85,6 @@ class FlutterRappelsService implements RappelsService {
     if (_initialise) return true;
 
     try {
-      _initialiserFuseauLocal();
       const InitializationSettings settings = InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         iOS: DarwinInitializationSettings(
@@ -151,16 +161,74 @@ class FlutterRappelsService implements RappelsService {
   }
 
   @override
-  Future<void> planifierRappelSaisie({
+  Future<bool?> lirePermission() async {
+    if (!estSupporte || !await initialiser()) return null;
+
+    try {
+      switch (defaultTargetPlatform) {
+        case TargetPlatform.android:
+          return await _plugin
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >()
+              ?.areNotificationsEnabled();
+        case TargetPlatform.iOS:
+          final options = await _plugin
+              .resolvePlatformSpecificImplementation<
+                IOSFlutterLocalNotificationsPlugin
+              >()
+              ?.checkPermissions();
+          return options != null &&
+              (options.isEnabled || options.isProvisionalEnabled);
+        case TargetPlatform.macOS:
+          final options = await _plugin
+              .resolvePlatformSpecificImplementation<
+                MacOSFlutterLocalNotificationsPlugin
+              >()
+              ?.checkPermissions();
+          return options != null &&
+              (options.isEnabled || options.isProvisionalEnabled);
+        default:
+          return null;
+      }
+    } catch (error) {
+      log('Lecture de la permission de notifications impossible : $error');
+      return null;
+    }
+  }
+
+  @override
+  bool get peutOuvrirReglages =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  @override
+  Future<bool> ouvrirReglages() async {
+    if (!peutOuvrirReglages) return false;
+    try {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        return await _canalReglagesAndroid.invokeMethod<bool>('ouvrir') ??
+            false;
+      }
+      return await launchUrl(
+        Uri.parse('app-settings:'),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (error) {
+      log('Ouverture des réglages de notifications impossible : $error');
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> planifierRappelSaisie({
     required DateTime prochaineDate,
     required FrequenceRappel frequence,
     required String titre,
     required String corps,
   }) async {
-    if (!estSupporte) return;
-    if (!await initialiser()) return;
-
-    await annulerRappelSaisie();
+    if (!estSupporte || !await initialiser()) return false;
 
     final DateTimeComponents? composants = switch (frequence) {
       FrequenceRappel.quotidien => DateTimeComponents.time,
@@ -169,11 +237,13 @@ class FlutterRappelsService implements RappelsService {
     };
 
     try {
+      final fuseau = await _lireFuseauSysteme();
+      await annulerRappelSaisie();
       await _plugin.zonedSchedule(
         id: idNotificationRappelSaisie,
         title: titre,
         body: corps,
-        scheduledDate: _versTzDateTime(prochaineDate),
+        scheduledDate: _versTzDateTime(prochaineDate, fuseau),
         notificationDetails: _detailsNotification(
           canalId: _canalSaisieId,
           canalNom: _canalSaisieNom,
@@ -182,8 +252,10 @@ class FlutterRappelsService implements RappelsService {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: composants,
       );
+      return true;
     } catch (error) {
       log('Planification rappel de saisie impossible : $error');
+      return false;
     }
   }
 
@@ -205,6 +277,13 @@ class FlutterRappelsService implements RappelsService {
     if (!estSupporte) return;
     if (!await initialiser()) return;
 
+    final tz.Location fuseau;
+    try {
+      fuseau = await _lireFuseauSysteme();
+    } catch (error) {
+      log('Lecture du fuseau des rappels d’épargne impossible : $error');
+      return;
+    }
     await annulerRappelsEcheances();
 
     final NotificationDetails details = _detailsNotification(
@@ -219,7 +298,7 @@ class FlutterRappelsService implements RappelsService {
           id: rappel.id,
           title: rappel.titre,
           body: rappel.corps,
-          scheduledDate: _versTzDateTime(rappel.dateEnvoi),
+          scheduledDate: _versTzDateTime(rappel.dateEnvoi, fuseau),
           notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
@@ -276,15 +355,33 @@ class FlutterRappelsService implements RappelsService {
     );
   }
 
-  void _initialiserFuseauLocal() {
-    if (_fuseauxInitialises) return;
+  static final tz.LocationDatabase _baseFuseaux = _chargerBaseFuseaux();
+
+  static tz.LocationDatabase _chargerBaseFuseaux() {
     tz_data.initializeTimeZones();
+    return tz.timeZoneDatabase;
+  }
+
+  Future<tz.Location> _lireFuseauSysteme() async {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      final identifiant = await _canalReglagesAndroid.invokeMethod<String>(
+        'fuseauHoraire',
+      );
+      if (identifiant == null) {
+        throw StateError('Fuseau horaire Android indisponible.');
+      }
+      return _baseFuseaux.get(identifiant);
+    }
+    return _fuseauDeRepli;
+  }
+
+  tz.Location _deduireFuseauDepuisDart() {
     final DateTime maintenant = DateTime.now();
     final int decalageMs = maintenant.timeZoneOffset.inMilliseconds;
     final String nomFuseau = maintenant.timeZoneName;
     tz.Location? correspondanceDecalage;
     tz.Location? correspondanceExacte;
-    for (final tz.Location location in tz.timeZoneDatabase.locations.values) {
+    for (final tz.Location location in _baseFuseaux.locations.values) {
       final tz.TimeZone courant = location.currentTimeZone;
       if (courant.offset == decalageMs) {
         correspondanceDecalage ??= location;
@@ -294,14 +391,12 @@ class FlutterRappelsService implements RappelsService {
         }
       }
     }
-    tz.setLocalLocation(correspondanceExacte ?? correspondanceDecalage ?? tz.UTC);
-    _fuseauxInitialises = true;
+    return correspondanceExacte ?? correspondanceDecalage ?? tz.UTC;
   }
 
-  tz.TZDateTime _versTzDateTime(DateTime date) {
-    _initialiserFuseauLocal();
+  tz.TZDateTime _versTzDateTime(DateTime date, tz.Location fuseau) {
     return tz.TZDateTime(
-      tz.local,
+      fuseau,
       date.year,
       date.month,
       date.day,

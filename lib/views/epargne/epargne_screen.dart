@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_filtre_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
-import 'package:suivi_budget/models/helpers/responsive.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/epargne/objectif_detail_screen.dart';
@@ -59,25 +58,18 @@ class _EpargneScreenState extends State<EpargneScreen> {
           totalCibles,
         );
 
-        final bool sousBarreFlottante =
-            MediaQuery.sizeOf(context).width < Responsive.mobileMax &&
-            ModalRoute.of(context)?.canPop != true;
-
         return Scaffold(
           appBar: AppBar(title: const Text('Épargne')),
-          floatingActionButton: Padding(
-            padding: EdgeInsets.only(bottom: sousBarreFlottante ? 84 : 0),
-            child: FloatingActionButton(
-              heroTag: 'fab_epargne',
-              tooltip: 'Nouvel objectif',
-              onPressed: () => CreerObjectifSheet.afficher(context),
-              child: const Icon(Icons.add_rounded),
-            ),
+          floatingActionButton: FloatingActionButton(
+            heroTag: 'fab_epargne',
+            tooltip: 'Nouvel objectif',
+            onPressed: () => CreerObjectifSheet.afficher(context),
+            child: const Icon(Icons.add_rounded),
           ),
           body: SafeArea(
             child: MaxWidthContainer(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 108),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -90,7 +82,7 @@ class _EpargneScreenState extends State<EpargneScreen> {
                         border: Border.all(color: Styles.bordure(context)),
                       ),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
                             'TOTAL ÉPARGNÉ',
@@ -104,7 +96,6 @@ class _EpargneScreenState extends State<EpargneScreen> {
                           const Gap(4),
                           FittedBox(
                             fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
                             child: Text(
                               FormatMontant.afficherAvecDevise(totalEpargne),
                               style: Styles.texteMontant.copyWith(
@@ -170,7 +161,10 @@ class _EpargneScreenState extends State<EpargneScreen> {
                     SegmentedButton<EtatFiltreBudget>(
                       segments: [
                         for (final value in EtatFiltreBudget.values)
-                          ButtonSegment(value: value, label: Text(value.libelle)),
+                          ButtonSegment(
+                            value: value,
+                            label: Text(value.libelle),
+                          ),
                       ],
                       selected: {_filtre},
                       onSelectionChanged: (selection) =>

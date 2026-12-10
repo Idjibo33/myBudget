@@ -338,6 +338,7 @@ void main() {
     }
 
     expect(find.text('SOLDE GLOBAL'), findsOneWidget);
+    expect(tester.getCenter(find.text('-5\u202f000 F CFA')).dx, closeTo(195, 0.5));
     for (final onglet in OngletAnalyse.values) {
       expect(find.text(onglet.libelle), findsOneWidget);
     }
