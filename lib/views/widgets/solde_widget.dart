@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_animation_solde.dart';
+import 'package:suivi_budget/models/etats/etat_liste_transactions.dart';
 import 'package:suivi_budget/models/etats/etat_visibilite_solde.dart';
-import 'package:suivi_budget/models/helpers/animations_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/widgets/montant_anime.dart';
+import 'package:suivi_budget/views/widgets/transition_douce.dart';
 
 class SoldeWidget extends StatefulWidget {
   const SoldeWidget({super.key});
@@ -33,19 +34,27 @@ class _SoldeWidgetState extends State<SoldeWidget> {
 
   EtatVisibiliteSolde _etat = EtatVisibiliteSolde.visible;
   EtatAnimationSolde _etatAnimation = EtatAnimationSolde.enAttenteInitiale;
-  bool _animerMontants = false;
+  EtatListeTransactions? _dernierEtatListe;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final database = context.watch<DatabaseProvider>();
-    final (suivant, animer) = _etatAnimation.apresEtatListe(database.etatListe);
-    _etatAnimation = suivant;
-    _animerMontants = animer;
+    final EtatListeTransactions etatListe = context
+        .watch<DatabaseProvider>()
+        .etatListe;
+    if (!identical(etatListe, _dernierEtatListe)) {
+      _dernierEtatListe = etatListe;
+      _etatAnimation = _etatAnimation.apresEtatListe(etatListe);
+    }
   }
 
-  Widget _envelopperVisibilite(BuildContext context, {required Widget child}) =>
-      _TransitionVisibilite(etat: _etat, child: child);
+  Widget _envelopperVisibilite({required Widget child}) =>
+      TransitionDouce<EtatVisibiliteSolde>(
+        valeur: _etat,
+        opaciteInitiale: 0.0,
+        decalageY: 4.0,
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +65,7 @@ class _SoldeWidgetState extends State<SoldeWidget> {
     final int depenses = database.depensesDuMois;
     final int solde = database.soldeTotal();
     final int epargne = database.totalEpargne();
-    final bool animerMontants = _animerMontants;
+    final bool animerMontants = _etatAnimation.doitAnimer;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -118,7 +127,6 @@ class _SoldeWidgetState extends State<SoldeWidget> {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: _envelopperVisibilite(
-            context,
             child: _etat.estMasque
                 ? Text(
                     '******',
@@ -145,7 +153,6 @@ class _SoldeWidgetState extends State<SoldeWidget> {
         if (epargne > 0) ...[
           const SizedBox(height: 4),
           _envelopperVisibilite(
-            context,
             child: _etat.estMasque
                 ? Text(
                     'dont ****** épargnés',
@@ -263,7 +270,6 @@ class _SoldeWidgetState extends State<SoldeWidget> {
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: _envelopperVisibilite(
-            context,
             child: _etat.estMasque
                 ? Text('******', style: styleMontant)
                 : MontantAnime(
@@ -280,77 +286,6 @@ class _SoldeWidgetState extends State<SoldeWidget> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Révélation discrète (fondu + micro-glissement de 4 px) déclenchée uniquement
-/// lors d'un basculement de visibilité du solde, tout en masquant immédiatement
-/// l'ancienne valeur dès la première frame.
-class _TransitionVisibilite extends StatefulWidget {
-  final EtatVisibiliteSolde etat;
-  final Widget child;
-
-  const _TransitionVisibilite({required this.etat, required this.child});
-
-  @override
-  State<_TransitionVisibilite> createState() => _TransitionVisibiliteState();
-}
-
-class _TransitionVisibiliteState extends State<_TransitionVisibilite>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: AnimationsBudget.dureeEtat,
-    value: 1.0,
-  );
-  late final CurvedAnimation _courbe = CurvedAnimation(
-    parent: _controller,
-    curve: AnimationsBudget.courbeArrivee,
-  );
-
-  @override
-  void didUpdateWidget(covariant _TransitionVisibilite oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.etat == oldWidget.etat) {
-      return;
-    }
-    final Duration duree = AnimationsBudget.dureeEffective(
-      context,
-      AnimationsBudget.dureeEtat,
-    );
-    if (duree == Duration.zero) {
-      _controller.value = 1.0;
-      return;
-    }
-    _controller
-      ..duration = duree
-      ..forward(from: 0.0);
-  }
-
-  @override
-  void dispose() {
-    _courbe.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bool reduit = AnimationsBudget.animationsReduites(context);
-    return AnimatedBuilder(
-      animation: _courbe,
-      child: widget.child,
-      builder: (_, contenu) {
-        final double t = reduit ? 1.0 : _courbe.value;
-        return Opacity(
-          opacity: t,
-          child: Transform.translate(
-            offset: Offset(0, (1.0 - t) * 4.0),
-            child: contenu,
-          ),
-        );
-      },
     );
   }
 }

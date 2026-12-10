@@ -7,23 +7,34 @@ import 'package:suivi_budget/models/etats/etat_liste_transactions.dart';
 /// variations financières ultérieures.
 enum EtatAnimationSolde {
   enAttenteInitiale,
-  pretAAnimer;
+  premierAffichage,
+  variationsAnimees;
 
-  /// Calcule l'état suivant et indique si la mise à jour courante doit être
-  /// animée, en fonction de l'[EtatListeTransactions] exposé par le provider.
-  (EtatAnimationSolde, bool) apresEtatListe(EtatListeTransactions etatListe) =>
+  /// Indique si les montants du solde doivent être animés dans cet état.
+  bool get doitAnimer => switch (this) {
+    EtatAnimationSolde.enAttenteInitiale => false,
+    EtatAnimationSolde.premierAffichage => false,
+    EtatAnimationSolde.variationsAnimees => true,
+  };
+
+  /// Calcule l'état suivant en fonction de l'[EtatListeTransactions] exposé
+  /// par le provider.
+  EtatAnimationSolde apresEtatListe(EtatListeTransactions etatListe) =>
       switch (etatListe) {
-        EtatListeChargement() => (EtatAnimationSolde.enAttenteInitiale, false),
-        EtatListeErreur() => (this, false),
+        EtatListeChargement() => EtatAnimationSolde.enAttenteInitiale,
+        EtatListeErreur() => switch (this) {
+          EtatAnimationSolde.enAttenteInitiale =>
+            EtatAnimationSolde.enAttenteInitiale,
+          EtatAnimationSolde.premierAffichage ||
+          EtatAnimationSolde.variationsAnimees =>
+            EtatAnimationSolde.premierAffichage,
+        },
         EtatListeVide() || EtatListePret() => switch (this) {
-          EtatAnimationSolde.enAttenteInitiale => (
-            EtatAnimationSolde.pretAAnimer,
-            false,
-          ),
-          EtatAnimationSolde.pretAAnimer => (
-            EtatAnimationSolde.pretAAnimer,
-            true,
-          ),
+          EtatAnimationSolde.enAttenteInitiale =>
+            EtatAnimationSolde.premierAffichage,
+          EtatAnimationSolde.premierAffichage ||
+          EtatAnimationSolde.variationsAnimees =>
+            EtatAnimationSolde.variationsAnimees,
         },
       };
 }

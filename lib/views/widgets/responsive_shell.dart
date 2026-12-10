@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_authentification.dart';
 import 'package:suivi_budget/models/etats/etat_navigation.dart';
-import 'package:suivi_budget/models/helpers/animations_budget.dart';
 import 'package:suivi_budget/models/helpers/responsive.dart';
 import 'package:suivi_budget/models/navigation/naviguer_ajouter_transaction_page.dart';
 import 'package:suivi_budget/services/local_auth.dart';
@@ -11,6 +10,7 @@ import 'package:suivi_budget/views/accueil/accueil_screen.dart';
 import 'package:suivi_budget/views/budgets/budgets_screen.dart';
 import 'package:suivi_budget/views/epargne/epargne_screen.dart';
 import 'package:suivi_budget/views/profil/profil_screen.dart';
+import 'package:suivi_budget/views/widgets/transition_douce.dart';
 
 /// Coque adaptative : barre d'onglets sur téléphone, rail compact sur tablette,
 /// rail étendu sur desktop et fenêtres larges.
@@ -86,9 +86,11 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
         }
       },
       child: Scaffold(
-        body: _TransitionOnglet(
+        body: TransitionDouce<int>(
           key: const ValueKey('transition_onglet_mobile'),
-          indexActif: accessible ? _destination.indexMobile : 0,
+          valeur: accessible ? _destination.indexMobile : 0,
+          opaciteInitiale: 0.90,
+          decalageY: 6.0,
           child: IndexedStack(
             index: accessible ? _destination.indexMobile : 0,
             children: [
@@ -205,9 +207,11 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
                 ],
                 Expanded(
                   key: const ValueKey('contenu_navigation'),
-                  child: _TransitionOnglet(
+                  child: TransitionDouce<int>(
                     key: const ValueKey('transition_onglet_rail'),
-                    indexActif: indexRail,
+                    valeur: indexRail,
+                    opaciteInitiale: 0.90,
+                    decalageY: 6.0,
                     child: IndexedStack(
                       index: indexRail,
                       children: [
@@ -225,79 +229,4 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
           },
         ),
       );
-}
-
-/// Transition discrète (fondu léger + glissement vertical de 6 px) lors du
-/// changement d'onglet, tout en préservant l'[IndexedStack] et ses écrans
-/// inactifs hors écran.
-class _TransitionOnglet extends StatefulWidget {
-  final int indexActif;
-  final Widget child;
-
-  const _TransitionOnglet({
-    super.key,
-    required this.indexActif,
-    required this.child,
-  });
-
-  @override
-  State<_TransitionOnglet> createState() => _TransitionOngletState();
-}
-
-class _TransitionOngletState extends State<_TransitionOnglet>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: AnimationsBudget.dureeEtat,
-    value: 1.0,
-  );
-  late final CurvedAnimation _courbe = CurvedAnimation(
-    parent: _controller,
-    curve: AnimationsBudget.courbeArrivee,
-  );
-
-  @override
-  void didUpdateWidget(covariant _TransitionOnglet oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.indexActif == oldWidget.indexActif) {
-      return;
-    }
-    final Duration duree = AnimationsBudget.dureeEffective(
-      context,
-      AnimationsBudget.dureeEtat,
-    );
-    if (duree == Duration.zero) {
-      _controller.value = 1.0;
-      return;
-    }
-    _controller
-      ..duration = duree
-      ..forward(from: 0.0);
-  }
-
-  @override
-  void dispose() {
-    _courbe.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bool reduit = AnimationsBudget.animationsReduites(context);
-    return AnimatedBuilder(
-      animation: _courbe,
-      child: widget.child,
-      builder: (_, contenu) {
-        final double t = reduit ? 1.0 : _courbe.value;
-        return Opacity(
-          opacity: 0.90 + 0.10 * t,
-          child: Transform.translate(
-            offset: Offset(0, (1.0 - t) * 6.0),
-            child: contenu,
-          ),
-        );
-      },
-    );
-  }
 }

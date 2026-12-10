@@ -20,6 +20,7 @@ import 'package:suivi_budget/views/epargne/widgets/objectif_card.dart';
 import 'package:suivi_budget/views/widgets/montant_anime.dart';
 import 'package:suivi_budget/views/widgets/responsive_shell.dart';
 import 'package:suivi_budget/views/widgets/solde_widget.dart';
+import 'package:suivi_budget/views/widgets/transition_douce.dart';
 
 import 'fixtures/fakes.dart';
 
@@ -94,39 +95,123 @@ void main() {
       'reste inerte au premier chargement ou après une erreur initiale, anime ensuite et se réinitialise sur rechargement',
       () {
         EtatAnimationSolde etat = EtatAnimationSolde.enAttenteInitiale;
-        bool animer;
+        expect(etat.doitAnimer, isFalse);
 
-        (etat, animer) = etat.apresEtatListe(const EtatListeChargement());
+        etat = etat.apresEtatListe(const EtatListeChargement());
         expect(etat, EtatAnimationSolde.enAttenteInitiale);
-        expect(animer, isFalse);
+        expect(etat.doitAnimer, isFalse);
 
         // Une erreur avant le premier jeu de données ne déverrouille pas l'animation.
-        (etat, animer) = etat.apresEtatListe(
-          const EtatListeErreur(messageErreurListe),
-        );
+        etat = etat.apresEtatListe(const EtatListeErreur(messageErreurListe));
         expect(etat, EtatAnimationSolde.enAttenteInitiale);
-        expect(animer, isFalse);
+        expect(etat.doitAnimer, isFalse);
 
-        // Premier chargement réel : affichage instantané, passage à pretAAnimer.
-        (etat, animer) = etat.apresEtatListe(
+        // Premier chargement réel : affichage instantané, passage à premierAffichage.
+        etat = etat.apresEtatListe(
           EtatListePret(transactions: [buildTransaction(id: 1, montant: 5000)]),
         );
-        expect(etat, EtatAnimationSolde.pretAAnimer);
-        expect(animer, isFalse);
+        expect(etat, EtatAnimationSolde.premierAffichage);
+        expect(etat.doitAnimer, isFalse);
 
-        // Mise à jour suivante : animée.
-        (etat, animer) = etat.apresEtatListe(
+        // Mise à jour suivante : passage à variationsAnimees.
+        etat = etat.apresEtatListe(
           EtatListePret(
             transactions: [buildTransaction(id: 1, montant: 12000)],
           ),
         );
-        expect(etat, EtatAnimationSolde.pretAAnimer);
-        expect(animer, isTrue);
+        expect(etat, EtatAnimationSolde.variationsAnimees);
+        expect(etat.doitAnimer, isTrue);
+
+        // Une erreur en cours de vie suspend l'animation mais conserve la
+        // capacité à animer la prochaine variation réelle.
+        etat = etat.apresEtatListe(const EtatListeErreur(messageErreurListe));
+        expect(etat, EtatAnimationSolde.premierAffichage);
+        expect(etat.doitAnimer, isFalse);
+
+        etat = etat.apresEtatListe(
+          EtatListePret(
+            transactions: [buildTransaction(id: 1, montant: 15000)],
+          ),
+        );
+        expect(etat, EtatAnimationSolde.variationsAnimees);
+        expect(etat.doitAnimer, isTrue);
 
         // Rechargement ultérieur : réinitialise le cycle.
-        (etat, animer) = etat.apresEtatListe(const EtatListeChargement());
+        etat = etat.apresEtatListe(const EtatListeChargement());
         expect(etat, EtatAnimationSolde.enAttenteInitiale);
-        expect(animer, isFalse);
+        expect(etat.doitAnimer, isFalse);
+      },
+    );
+  });
+
+  group('TransitionDouce', () {
+    testWidgets(
+      'déclenche la transition uniquement sur changement de valeur et respecte le mouvement réduit',
+      (tester) async {
+        final ValueNotifier<int> valeur = ValueNotifier<int>(0);
+        final ValueNotifier<int> compteurRebuild = ValueNotifier<int>(0);
+        final ValueNotifier<bool> reduit = ValueNotifier<bool>(false);
+        addTearDown(valeur.dispose);
+        addTearDown(compteurRebuild.dispose);
+        addTearDown(reduit.dispose);
+
+        await tester.pumpWidget(
+          ValueListenableBuilder<bool>(
+            valueListenable: reduit,
+            builder: (_, modeReduit, _) => MediaQuery(
+              data: MediaQueryData(disableAnimations: modeReduit),
+              child: MaterialApp(
+                home: Scaffold(
+                  body: ValueListenableBuilder<int>(
+                    valueListenable: valeur,
+                    builder: (_, v, _) => ValueListenableBuilder<int>(
+                      valueListenable: compteurRebuild,
+                      builder: (_, c, _) => TransitionDouce<int>(
+                        valeur: v,
+                        opaciteInitiale: 0.5,
+                        decalageY: 6.0,
+                        child: Text('Contenu $v-$c'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        Opacity opaciteCourante() => tester.widget<Opacity>(
+          find.descendant(
+            of: find.byType(TransitionDouce<int>),
+            matching: find.byType(Opacity),
+          ),
+        );
+
+        // État initial stable : opacité 1.0
+        expect(opaciteCourante().opacity, 1.0);
+
+        // Rebuild sans changement de `valeur` : aucune transition déclenchée.
+        compteurRebuild.value = 1;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(opaciteCourante().opacity, 1.0);
+
+        // Changement de `valeur` : transition douce en cours.
+        valeur.value = 1;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 60));
+        expect(opaciteCourante().opacity, greaterThan(0.5));
+        expect(opaciteCourante().opacity, lessThan(1.0));
+
+        await tester.pumpAndSettle();
+        expect(opaciteCourante().opacity, 1.0);
+
+        // En mouvement réduit : aucune animation intermédiaire.
+        reduit.value = true;
+        await tester.pump();
+        valeur.value = 2;
+        await tester.pump();
+        expect(opaciteCourante().opacity, 1.0);
       },
     );
   });
@@ -463,6 +548,77 @@ void main() {
         ]);
         await tester.pump();
         expect(find.text(FormatMontant.afficherAvecDevise(75000)), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'un changement de Theme ou de MediaQuery ne fait pas avancer prématurément l’état d’animation du solde',
+      (tester) async {
+        final FakeTransactionDao dao = FakeTransactionDao();
+        addTearDown(dao.close);
+        final ValueNotifier<ThemeData> theme = ValueNotifier<ThemeData>(
+          AppTheme.clair,
+        );
+        final ValueNotifier<double> facteurTexte = ValueNotifier<double>(1.0);
+        addTearDown(theme.dispose);
+        addTearDown(facteurTexte.dispose);
+        final String aujourdHui = DateTime.now().toIso8601String();
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider(
+            create: (_) => DatabaseProvider(database: dao)..listenTransactions(),
+            child: ValueListenableBuilder<ThemeData>(
+              valueListenable: theme,
+              builder: (_, themeCourant, _) => ValueListenableBuilder<double>(
+                valueListenable: facteurTexte,
+                builder: (_, facteur, _) => MediaQuery(
+                  data: MediaQueryData(textScaler: TextScaler.linear(facteur)),
+                  child: MaterialApp(
+                    theme: themeCourant,
+                    home: const Scaffold(body: SoldeWidget()),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        // Premier chargement réel : état `premierAffichage` -> `doitAnimer == false`.
+        await dao.emit([
+          buildTransaction(id: 1, montant: 90000, type: 'Revenu', date: aujourdHui),
+        ]);
+        await tester.pump();
+
+        List<MontantAnime> montants() =>
+            tester.widgetList<MontantAnime>(find.byType(MontantAnime)).toList();
+
+        expect(montants(), isNotEmpty);
+        expect(montants().every((m) => !m.animer), isTrue);
+
+        // Changement de Theme puis de MediaQuery : `didChangeDependencies` est
+        // rappelé, mais `database.etatListe` n'a pas changé -> ne doit pas avancer.
+        theme.value = AppTheme.sombre;
+        await tester.pump();
+        expect(montants().every((m) => !m.animer), isTrue);
+
+        facteurTexte.value = 1.25;
+        await tester.pump();
+        expect(montants().every((m) => !m.animer), isTrue);
+
+        // Changement réel de données : passe à `variationsAnimees` -> `animer == true`.
+        await dao.emit([
+          buildTransaction(id: 1, montant: 90000, type: 'Revenu', date: aujourdHui),
+          buildTransaction(id: 2, montant: 30000, type: 'Depense', date: aujourdHui),
+        ]);
+        await tester.pump();
+        expect(montants().every((m) => m.animer), isTrue);
+
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(find.text(FormatMontant.afficherAvecDevise(90000)), findsNothing);
+        expect(find.text(FormatMontant.afficherAvecDevise(60000)), findsNothing);
+
+        await tester.pumpAndSettle();
+        expect(find.text(FormatMontant.afficherAvecDevise(60000)), findsOneWidget);
       },
     );
   });
