@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:suivi_budget/models/etats/etat_jauge_budget.dart';
+import 'package:suivi_budget/models/helpers/animations_budget.dart';
 import 'package:suivi_budget/models/helpers/calcul_budget.dart';
 
 /// Jauge dont l'état est porté par la forme et le motif, jamais par une
@@ -18,17 +19,26 @@ class JaugeBudget extends StatelessWidget {
         : (totaux.depense / totaux.alloue).clamp(0.0, 1.0);
 
     final int pourcentage = (progression * 100).round();
+    final Duration duree = AnimationsBudget.dureeEffective(
+      context,
+      AnimationsBudget.dureeMesure,
+    );
 
     return Semantics(
       label: 'Jauge ${etat.libelle}, $pourcentage %',
       child: SizedBox(
         width: double.infinity,
         height: 10,
-        child: CustomPaint(
-          painter: _JaugePainter(
-            etat: etat,
-            progression: progression,
-            couleurs: couleurs,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: progression),
+          duration: duree,
+          curve: AnimationsBudget.courbeArrivee,
+          builder: (_, progressionAnimee, _) => CustomPaint(
+            painter: _JaugePainter(
+              etat: etat,
+              progression: progressionAnimee,
+              couleurs: couleurs,
+            ),
           ),
         ),
       ),

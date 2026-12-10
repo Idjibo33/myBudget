@@ -5,6 +5,7 @@ import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/etats/etat_jauge_budget.dart';
 import 'package:suivi_budget/models/etats/periode_budget.dart';
+import 'package:suivi_budget/models/helpers/animations_budget.dart';
 import 'package:suivi_budget/models/helpers/calcul_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/models/helpers/icones_budget.dart';
@@ -74,7 +75,12 @@ class BudgetCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
-        child: Container(
+        child: AnimatedContainer(
+          duration: AnimationsBudget.dureeEffective(
+            context,
+            AnimationsBudget.dureeEtat,
+          ),
+          curve: AnimationsBudget.courbeArrivee,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: couleurs.surface,

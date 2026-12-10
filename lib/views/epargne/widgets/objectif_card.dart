@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/helpers/animations_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/models/helpers/icones_budget.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
@@ -127,11 +128,21 @@ class ObjectifCard extends StatelessWidget {
                 label: 'Progression $pourcentage %',
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: progression,
-                    minHeight: 10,
-                    backgroundColor: couleurs.surfaceContainerHighest,
-                    valueColor: AlwaysStoppedAnimation<Color>(couleurs.primary),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(end: progression),
+                    duration: AnimationsBudget.dureeEffective(
+                      context,
+                      AnimationsBudget.dureeMesure,
+                    ),
+                    curve: AnimationsBudget.courbeArrivee,
+                    builder: (_, valeur, _) => LinearProgressIndicator(
+                      value: valeur,
+                      minHeight: 10,
+                      backgroundColor: couleurs.surfaceContainerHighest,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        couleurs.primary,
+                      ),
+                    ),
                   ),
                 ),
               ),
