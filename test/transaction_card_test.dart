@@ -22,7 +22,10 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: TransactionCard(
-            transaction: buildTransaction(category: categorie),
+            transaction: buildTransaction(
+              category: categorie,
+              date: '2026-10-19 08:00:00.000',
+            ),
           ),
         ),
       ),
@@ -32,6 +35,7 @@ void main() {
 
     expect(categoryText.maxLines, 1);
     expect(categoryText.overflow, TextOverflow.ellipsis);
+    expect(tester.getTopRight(find.text('19/10/2026')).dx, closeTo(308, 0.5));
     expect(tester.takeException(), isNull);
   });
 

@@ -1,4 +1,7 @@
-/// Saveur de l'application, pilotée par le `--dart-define=APP_FLAVOR=...`.
+import 'package:flutter/services.dart' show appFlavor;
+
+/// Saveur de l'application, pilotée par le `--dart-define=APP_FLAVOR=...`
+/// ou par le flavor Flutter si aucun code explicite n'est fourni.
 ///
 /// Le code inconnu retombe volontairement sur la production : une release
 /// publiée ne doit jamais afficher « Dev » à cause d'une simple faute de frappe.
@@ -13,12 +16,12 @@ enum SaveurApplication {
   final String identifiant;
 
   static SaveurApplication depuisCode(String code) => switch (code) {
-        'dev' => dev,
-        _ => prod,
-      };
+    'dev' => dev,
+    _ => prod,
+  };
 }
 
 /// Saveur effective de l'application pour cette compilation.
 final SaveurApplication saveurApplication = SaveurApplication.depuisCode(
-  const String.fromEnvironment('APP_FLAVOR', defaultValue: 'prod'),
+  const String.fromEnvironment('APP_FLAVOR', defaultValue: appFlavor ?? 'prod'),
 );

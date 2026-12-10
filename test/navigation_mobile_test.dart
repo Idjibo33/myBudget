@@ -65,6 +65,91 @@ void main() {
     await initializeDateFormatting('fr_FR');
   });
 
+  for (final largeur in [390.0, 820.0]) {
+    testWidgets('verrouille toute la navigation à largeur $largeur', (
+      tester,
+    ) async {
+      final dao = FakeTransactionDao();
+      addTearDown(dao.close);
+      final auth = FakeLocalAuth(estDisponible: true, result: false);
+      await pomperNavigationMobile(
+        tester,
+        dao: dao,
+        auth: auth,
+        taille: Size(largeur, 844),
+      );
+
+      expect(find.text('Authentification requise'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byType(BudgetsScreen, skipOffstage: false), findsNothing);
+
+      auth.result = true;
+      await tester.tap(find.text('Réessayer'));
+      await pumpTransition(tester);
+      expect(find.byKey(const ValueKey('home_content')), findsOneWidget);
+      expect(find.text('Budgets'), findsOneWidget);
+    });
+  }
+
+  testWidgets('Retour Android ramène de Budgets à Accueil', (tester) async {
+    final dao = FakeTransactionDao();
+    addTearDown(dao.close);
+    await pomperNavigationMobile(
+      tester,
+      dao: dao,
+      auth: FakeLocalAuth(estDisponible: false),
+    );
+    await tester.tap(onglet('Budgets'));
+    await pumpTransition(tester);
+
+    await tester.binding.handlePopRoute();
+    await pumpTransition(tester);
+
+    expect(find.byKey(const ValueKey('home_content')), findsOneWidget);
+    expect(find.byType(BudgetsScreen), findsNothing);
+  });
+
+  testWidgets('contient les libellés à 320 px avec le texte à 200 %', (
+    tester,
+  ) async {
+    final dao = FakeTransactionDao();
+    addTearDown(dao.close);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pomperNavigationMobile(
+      tester,
+      dao: dao,
+      auth: FakeLocalAuth(estDisponible: false),
+      taille: const Size(320, 640),
+    );
+
+    final barre = tester.getRect(find.byType(NavigationBar));
+    for (final destination in EtatNavigation.destinationsMobile) {
+      final libelle = tester.getRect(onglet(destination.libelle));
+      expect(libelle.top, greaterThanOrEqualTo(barre.top));
+      expect(libelle.bottom, lessThanOrEqualTo(barre.bottom));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('le profil indique la protection appliquée à l’ouverture', (
+    tester,
+  ) async {
+    final dao = FakeTransactionDao();
+    addTearDown(dao.close);
+    await pomperNavigationMobile(
+      tester,
+      dao: dao,
+      auth: FakeLocalAuth(estDisponible: true, result: true),
+    );
+
+    await tester.tap(onglet('Réglages'));
+    await pumpTransition(tester);
+    await tester.ensureVisible(find.text('Sécurité'));
+    expect(find.text('Protection biométrique active'), findsOneWidget);
+  });
+
   testWidgets('le mobile affiche une barre à quatre destinations sans rail', (
     tester,
   ) async {
@@ -83,7 +168,7 @@ void main() {
     expect(onglet('Accueil'), findsOneWidget);
     expect(onglet('Budgets'), findsOneWidget);
     expect(onglet('Épargne'), findsOneWidget);
-    expect(onglet('Profil'), findsOneWidget);
+    expect(onglet('Réglages'), findsOneWidget);
     expect(
       tester.getSize(find.byKey(const ValueKey('home_content'))).width,
       390,
@@ -94,15 +179,23 @@ void main() {
     ('Dépense', EtatOngletTransaction.depense),
     ('Revenu', EtatOngletTransaction.revenu),
   ]) {
-    testWidgets('$libelle est visible et ouvre le bon formulaire', (tester) async {
+    testWidgets('$libelle est visible et ouvre le bon formulaire', (
+      tester,
+    ) async {
       final dao = FakeTransactionDao();
       addTearDown(dao.close);
-      await pomperNavigationMobile(tester, dao: dao, auth: FakeLocalAuth(estDisponible: false));
+      await pomperNavigationMobile(
+        tester,
+        dao: dao,
+        auth: FakeLocalAuth(estDisponible: false),
+      );
       final action = find.text(libelle).hitTestable();
       expect(action, findsOneWidget);
       await tester.tap(action);
       await pumpTransition(tester);
-      final formulaire = tester.widget<AjouterTransaction>(find.byType(AjouterTransaction));
+      final formulaire = tester.widget<AjouterTransaction>(
+        find.byType(AjouterTransaction),
+      );
       expect(formulaire.ongletInitial, onglet);
     });
   }
@@ -125,14 +218,15 @@ void main() {
     expect(find.text('Budgets & analyses'), findsOneWidget);
     expect(find.byKey(const ValueKey('home_content')), findsNothing);
 
-    await tester.tap(onglet('Profil'));
+    await tester.tap(onglet('Réglages'));
     await pumpTransition(tester);
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(BudgetsScreen), findsNothing);
     expect(find.text('Apparence'), findsOneWidget);
 
-    await tester.tap(bouton('Fermer'));
+    expect(bouton('Fermer'), findsNothing);
+    await tester.tap(onglet('Accueil'));
     await pumpTransition(tester);
 
     expect(find.byKey(const ValueKey('home_content')), findsOneWidget);
@@ -157,7 +251,7 @@ void main() {
       auth: FakeLocalAuth(estDisponible: false),
     );
 
-    await tester.tap(onglet('Profil'));
+    await tester.tap(onglet('Réglages'));
     await pumpTransition(tester);
     expect(find.text('Apparence'), findsOneWidget);
 
@@ -181,13 +275,14 @@ void main() {
         auth: FakeLocalAuth(estDisponible: false),
       );
 
-      expect(bouton('Profil'), findsNothing);
+      expect(bouton('Réglages'), findsNothing);
       expect(bouton('Budgets'), findsNothing);
-      await tester.tap(onglet('Profil'));
+      await tester.tap(onglet('Réglages'));
       await pumpTransition(tester);
       expect(find.text('Apparence'), findsOneWidget);
 
-      await tester.tap(bouton('Fermer'));
+      expect(bouton('Fermer'), findsNothing);
+      await tester.tap(onglet('Accueil'));
       await pumpTransition(tester);
 
       expect(find.byType(Drawer), findsNothing);
@@ -225,7 +320,7 @@ void main() {
     expect(EtatNavigation.depuisIndexMobile(-1), EtatNavigation.accueil);
   });
 
-  testWidgets('le profil en onglet appelle onFermer sans chercher de tiroir', (
+  testWidgets('les réglages exécutent l’action de fermeture fournie', (
     tester,
   ) async {
     int fermetures = 0;

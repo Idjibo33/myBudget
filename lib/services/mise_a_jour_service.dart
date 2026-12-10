@@ -4,30 +4,53 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:suivi_budget/models/etats/etat_mise_a_jour.dart';
+import 'package:suivi_budget/models/etats/saveur_application.dart';
 import 'package:suivi_budget/models/version_application.dart';
+import 'package:suivi_budget/services/navigation_mise_a_jour.dart';
 
-/// Service de vérification manuelle des mises à jour via GitHub Releases.
+/// Vérifie la version publiée sur le site Web ou dans GitHub Releases.
 ///
 /// Aucune requête n'est lancée automatiquement : seule l'action explicite de
-/// l'utilisateur dans l'écran Profil déclenche [verifier].
+/// l'utilisateur dans l'écran Réglages déclenche [verifier].
 class MiseAJourService {
   static final Uri endpointParDefaut = Uri.parse(
     'https://api.github.com/repos/Idjibo33/suivi_budget/releases/latest',
+  );
+  static final Uri _endpointDev = Uri.parse(
+    'https://api.github.com/repos/Idjibo33/suivi_budget/releases/tags/dev',
+  );
+  static final RegExp _titreDev = RegExp(
+    r'^MyBudget Dev \((\d+\.\d+\.\d+\+\d+)\)$',
   );
 
   static const Duration delaiExpiration = Duration(seconds: 10);
 
   final http.Client _client;
   final Uri _endpoint;
+  final Uri? _baseWeb;
+  final SaveurApplication _saveur;
   final Future<String> Function() _lireVersionLocale;
 
   MiseAJourService({
     http.Client? client,
     Uri? endpoint,
+    Uri? baseWeb,
+    SaveurApplication? saveur,
     Future<String> Function()? lireVersionLocale,
   }) : _client = client ?? http.Client(),
-       _endpoint = endpoint ?? endpointParDefaut,
-       _lireVersionLocale = lireVersionLocale ?? _versionDepuisPlateforme;
+       _saveur = saveur ?? saveurApplication,
+       _baseWeb = baseWeb ?? baseApplicationWeb,
+       _endpoint =
+           endpoint ??
+           switch (saveur ?? saveurApplication) {
+             SaveurApplication.dev => _endpointDev,
+             SaveurApplication.prod => endpointParDefaut,
+           },
+       _lireVersionLocale =
+           lireVersionLocale ??
+           ((baseWeb ?? baseApplicationWeb) == null
+               ? _versionDepuisPlateforme
+               : () async => VersionApplication.versionWebChargee);
 
   static Future<String> _versionDepuisPlateforme() async {
     try {
@@ -38,26 +61,36 @@ class MiseAJourService {
     }
   }
 
-  /// Interroge GitHub Releases une seule fois et compare à la version locale.
+  /// Interroge le canal de la plateforme et compare à la version chargée.
   Future<EtatMiseAJour> verifier() async {
     final String versionLocaleBrute = await _lireVersionLocale();
     final VersionSemantique? versionLocale = VersionSemantique.parser(
       versionLocaleBrute,
     );
 
+    final manifeste = _baseWeb
+        ?.resolve('version.json')
+        .replace(
+          queryParameters: {
+            'v': DateTime.now().microsecondsSinceEpoch.toString(),
+          },
+        );
     final http.Response reponse;
     try {
       reponse = await _client
           .get(
-            _endpoint,
-            headers: const <String, String>{
-              'Accept': 'application/vnd.github+json',
+            manifeste ?? _endpoint,
+            headers: <String, String>{
+              'Accept': manifeste == null
+                  ? 'application/vnd.github+json'
+                  : 'application/json',
             },
           )
           .timeout(delaiExpiration);
     } on TimeoutException {
       return const MiseAJourErreur(
-        message: 'Le serveur met trop de temps à répondre. Réessayez plus tard.',
+        message:
+            'Le serveur met trop de temps à répondre. Réessayez plus tard.',
       );
     } catch (_) {
       return const MiseAJourErreur(
@@ -67,8 +100,18 @@ class MiseAJourService {
     }
 
     if (reponse.statusCode == 404) {
-      return const MiseAJourErreur(
-        message: 'Aucune version officielle n’est encore publiée.',
+      if (manifeste != null) {
+        return const MiseAJourErreur(
+          message: 'La version publiée sur ce site est introuvable.',
+        );
+      }
+      return MiseAJourErreur(
+        message: switch (_saveur) {
+          SaveurApplication.dev =>
+            'Aucune préversion Dev n’est encore publiée.',
+          SaveurApplication.prod =>
+            'Aucune version officielle n’est encore publiée.',
+        },
       );
     }
 
@@ -94,23 +137,38 @@ class MiseAJourService {
       );
     }
 
-    final String? tag = donnees['tag_name'] as String?;
-    final String? url = donnees['html_url'] as String?;
-    if (tag == null || tag.trim().isEmpty || url == null || url.trim().isEmpty) {
+    if (manifeste != null) {
+      return _comparerVersionWeb(versionLocale, donnees);
+    }
+
+    final tag = donnees['tag_name'];
+    final url = donnees['html_url'];
+    if (tag is! String ||
+        tag.trim().isEmpty ||
+        url is! String ||
+        url.trim().isEmpty) {
       return const MiseAJourErreur(
         message: 'Informations de version incomplètes sur GitHub Releases.',
       );
     }
 
-    final VersionSemantique? versionDistante = VersionSemantique.parser(tag);
+    final titre = donnees['name'];
+    final String? numeroDistant = switch (_saveur) {
+      SaveurApplication.prod => tag,
+      SaveurApplication.dev when tag == 'dev' && titre is String =>
+        _titreDev.firstMatch(titre.trim())?.group(1),
+      SaveurApplication.dev => null,
+    };
+    final VersionSemantique? versionDistante = numeroDistant == null
+        ? null
+        : VersionSemantique.parser(numeroDistant);
     if (versionLocale == null || versionDistante == null) {
-      return const MiseAJourErreur(
-        message: 'Format de version non reconnu.',
-      );
+      return const MiseAJourErreur(message: 'Format de version non reconnu.');
     }
 
     if (versionDistante.estPlusRecenteQue(versionLocale)) {
-      final String? corps = (donnees['body'] as String?)?.trim();
+      final corpsBrut = donnees['body'];
+      final String? corps = corpsBrut is String ? corpsBrut.trim() : null;
       return MiseAJourDisponible(
         versionLocale: versionLocale.libelle,
         versionDistante: versionDistante.libelle,
@@ -120,5 +178,27 @@ class MiseAJourService {
     }
 
     return MiseAJourAJour(versionLocale: versionLocale.libelle);
+  }
+
+  EtatMiseAJour _comparerVersionWeb(
+    VersionSemantique? versionLocale,
+    Map<String, dynamic> manifeste,
+  ) {
+    final version = manifeste['version'];
+    final build = manifeste['build_number'];
+    final versionDistante =
+        version is String && (build is String || build is int)
+        ? VersionSemantique.parser(
+            VersionApplication.formater(version, '$build'),
+          )
+        : null;
+    if (versionLocale == null || versionDistante == null) {
+      return const MiseAJourErreur(
+        message: 'Format de version Web non reconnu.',
+      );
+    }
+    return versionDistante.estPlusRecenteQue(versionLocale)
+        ? MiseAJourWebDisponible(versionDistante: versionDistante.libelle)
+        : MiseAJourAJour(versionLocale: versionLocale.libelle);
   }
 }

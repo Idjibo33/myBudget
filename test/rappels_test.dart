@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/models/etats/etat_rappels.dart';
@@ -18,6 +20,18 @@ class _FakeRappelsService implements RappelsService {
   final bool estSupporte;
 
   bool permissionAccordee;
+  bool reglagesOuverts = false;
+  @override
+  bool get peutOuvrirReglages => true;
+
+  @override
+  Future<bool> ouvrirReglages() async {
+    reglagesOuverts = true;
+    return true;
+  }
+
+  @override
+  Future<bool?> lirePermission() async => permissionAccordee;
   int appelsInitialiser = 0;
   int appelsDemanderPermission = 0;
   int appelsAnnulerSaisie = 0;
@@ -45,7 +59,7 @@ class _FakeRappelsService implements RappelsService {
   }
 
   @override
-  Future<void> planifierRappelSaisie({
+  Future<bool> planifierRappelSaisie({
     required DateTime prochaineDate,
     required FrequenceRappel frequence,
     required String titre,
@@ -53,6 +67,7 @@ class _FakeRappelsService implements RappelsService {
   }) async {
     derniereDateSaisie = prochaineDate;
     derniereFrequenceSaisie = frequence;
+    return true;
   }
 
   @override
@@ -271,52 +286,58 @@ void main() {
   });
 
   group('RappelsProvider', () {
-    test('charger() ne demande jamais la permission si désactivé par défaut', () async {
-      final FakeTransactionDao dao = FakeTransactionDao();
-      final _FakeRappelsService service = _FakeRappelsService();
-      final RappelsProvider provider = RappelsProvider(
-        database: dao,
-        service: service,
-        horloge: () => DateTime(2026, 6, 10, 10, 0),
-      );
+    test(
+      'charger() ne demande jamais la permission si désactivé par défaut',
+      () async {
+        final FakeTransactionDao dao = FakeTransactionDao();
+        final _FakeRappelsService service = _FakeRappelsService();
+        final RappelsProvider provider = RappelsProvider(
+          database: dao,
+          service: service,
+          horloge: () => DateTime(2026, 6, 10, 10, 0),
+        );
 
-      await provider.charger();
+        await provider.charger();
 
-      expect(provider.preferences.saisieActive, isFalse);
-      expect(provider.preferences.echeancesEpargneActives, isFalse);
-      expect(service.appelsDemanderPermission, 0);
-      expect(provider.etatPermission, isA<PermissionRappelsInconnue>());
-    });
+        expect(provider.preferences.saisieActive, isFalse);
+        expect(provider.preferences.echeancesEpargneActives, isFalse);
+        expect(service.appelsDemanderPermission, 0);
+        expect(provider.etatPermission, isA<PermissionRappelsInconnue>());
+      },
+    );
 
-    test('activer le rappel de saisie demande la permission puis planifie', () async {
-      final FakeTransactionDao dao = FakeTransactionDao();
-      final _FakeRappelsService service = _FakeRappelsService();
-      final RappelsProvider provider = RappelsProvider(
-        database: dao,
-        service: service,
-        horloge: () => DateTime(2026, 6, 10, 10, 0),
-      );
+    test(
+      'activer le rappel de saisie demande la permission puis planifie',
+      () async {
+        final FakeTransactionDao dao = FakeTransactionDao();
+        final _FakeRappelsService service = _FakeRappelsService();
+        final RappelsProvider provider = RappelsProvider(
+          database: dao,
+          service: service,
+          horloge: () => DateTime(2026, 6, 10, 10, 0),
+        );
 
-      final bool ok = await provider.basculerRappelSaisie(true);
+        final bool ok = await provider.basculerRappelSaisie(true);
 
-      expect(ok, isTrue);
-      expect(service.appelsDemanderPermission, 1);
-      expect(provider.etatPermission, isA<PermissionRappelsAccordee>());
-      expect(provider.preferences.saisieActive, isTrue);
-      expect(service.derniereDateSaisie, DateTime(2026, 6, 10, 20, 0));
-      expect(dao.parametres[RappelsProvider.cleParametre], isNotNull);
+        expect(ok, isTrue);
+        expect(service.appelsDemanderPermission, 1);
+        expect(provider.etatPermission, isA<PermissionRappelsAccordee>());
+        expect(provider.preferences.saisieActive, isTrue);
+        expect(service.derniereDateSaisie, DateTime(2026, 6, 10, 20, 0));
+        expect(dao.parametres[RappelsProvider.cleParametre], isNotNull);
 
-      await provider.modifierFrequence(FrequenceRappel.hebdomadaire);
-      await provider.modifierJourSemaine(DateTime.friday);
-      await provider.modifierHeure(const TimeOfDay(hour: 19, minute: 30));
+        await provider.modifierFrequence(FrequenceRappel.hebdomadaire);
+        await provider.modifierJourSemaine(DateTime.friday);
+        await provider.modifierHeure(const TimeOfDay(hour: 19, minute: 30));
 
-      expect(service.derniereFrequenceSaisie, FrequenceRappel.hebdomadaire);
-      expect(service.derniereDateSaisie, DateTime(2026, 6, 12, 19, 30));
+        expect(service.derniereFrequenceSaisie, FrequenceRappel.hebdomadaire);
+        expect(service.derniereDateSaisie, DateTime(2026, 6, 12, 19, 30));
 
-      await provider.basculerRappelSaisie(false);
-      expect(provider.preferences.saisieActive, isFalse);
-      expect(service.appelsAnnulerSaisie, 1);
-    });
+        await provider.basculerRappelSaisie(false);
+        expect(provider.preferences.saisieActive, isFalse);
+        expect(service.appelsAnnulerSaisie, 1);
+      },
+    );
 
     test('refus de permission conserve le rappel désactivé', () async {
       final FakeTransactionDao dao = FakeTransactionDao();
@@ -362,38 +383,46 @@ void main() {
       expect(service.derniersRappelsEpargne, isEmpty);
     });
 
-    test('plateforme non supportée expose PermissionRappelsIndisponible', () async {
-      final FakeTransactionDao dao = FakeTransactionDao();
-      final _FakeRappelsService service = _FakeRappelsService(
-        estSupporte: false,
-      );
-      final RappelsProvider provider = RappelsProvider(
-        database: dao,
-        service: service,
-      );
+    test(
+      'plateforme non supportée expose PermissionRappelsIndisponible',
+      () async {
+        final FakeTransactionDao dao = FakeTransactionDao();
+        final _FakeRappelsService service = _FakeRappelsService(
+          estSupporte: false,
+        );
+        final RappelsProvider provider = RappelsProvider(
+          database: dao,
+          service: service,
+        );
 
-      expect(provider.etatPermission, isA<PermissionRappelsIndisponible>());
-      expect(await provider.basculerRappelSaisie(true), isFalse);
-    });
+        expect(provider.etatPermission, isA<PermissionRappelsIndisponible>());
+        expect(await provider.basculerRappelSaisie(true), isFalse);
+      },
+    );
 
-    test('charger() ne supprime pas les échéances avant l’arrivée des objectifs', () async {
-      final FakeTransactionDao dao = FakeTransactionDao();
-      await dao.ecrireParametre(
-        RappelsProvider.cleParametre,
-        const PreferencesRappels(echeancesEpargneActives: true).toJsonString(),
-      );
-      final _FakeRappelsService service = _FakeRappelsService();
-      final RappelsProvider provider = RappelsProvider(
-        database: dao,
-        service: service,
-        horloge: () => DateTime(2026, 6, 10, 10, 0),
-      );
+    test(
+      'charger() ne supprime pas les échéances avant l’arrivée des objectifs',
+      () async {
+        final FakeTransactionDao dao = FakeTransactionDao();
+        await dao.ecrireParametre(
+          RappelsProvider.cleParametre,
+          const PreferencesRappels(
+            echeancesEpargneActives: true,
+          ).toJsonString(),
+        );
+        final _FakeRappelsService service = _FakeRappelsService();
+        final RappelsProvider provider = RappelsProvider(
+          database: dao,
+          service: service,
+          horloge: () => DateTime(2026, 6, 10, 10, 0),
+        );
 
-      await provider.charger();
+        await provider.charger();
 
-      expect(provider.preferences.echeancesEpargneActives, isTrue);
-      expect(service.appelsAnnulerEpargne, 0);
-    });
+        expect(provider.preferences.echeancesEpargneActives, isTrue);
+        expect(service.appelsAnnulerEpargne, 0);
+      },
+    );
 
     test('FlutterRappelsService désactive les rappels planifiés sur Linux', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.linux;
@@ -406,48 +435,156 @@ void main() {
   });
 
   group('ProfilScreen — section Rappels', () {
-    testWidgets('affiche les interrupteurs désactivés par défaut et les options après activation', (
-      tester,
-    ) async {
-      final FakeTransactionDao dao = FakeTransactionDao();
-      final _FakeRappelsService service = _FakeRappelsService();
-      final RappelsProvider rappels = RappelsProvider(
-        database: dao,
-        service: service,
-        horloge: () => DateTime(2026, 6, 10, 10, 0),
-      );
+    testWidgets(
+      'le rappel réactivé à 18 h 31 à Niamey est planifié à 17 h 31 UTC',
+      (tester) async {
+        final messenger = tester.binding.defaultBinaryMessenger;
+        const android = MethodChannel('mybudget/reglages_notifications');
+        const notifications = MethodChannel(
+          'dexterous.com/flutter/local_notifications',
+        );
+        bool autorise = false;
+        Map<Object?, Object?>? alarme;
 
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider(create: (_) => ThemeProvider()),
-            ChangeNotifierProvider<RappelsProvider>.value(value: rappels),
-          ],
-          child: const MaterialApp(home: Scaffold(body: ProfilScreen())),
-        ),
-      );
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        AndroidFlutterLocalNotificationsPlugin.registerWith();
+        addTearDown(() {
+          messenger.setMockMethodCallHandler(android, null);
+          messenger.setMockMethodCallHandler(notifications, null);
+          debugDefaultTargetPlatformOverride = null;
+        });
+        messenger.setMockMethodCallHandler(android, (appel) async {
+          if (appel.method == 'fuseauHoraire') return 'Africa/Niamey';
+          return true;
+        });
+        messenger.setMockMethodCallHandler(notifications, (appel) async {
+          switch (appel.method) {
+            case 'initialize':
+              return true;
+            case 'requestNotificationsPermission':
+            case 'areNotificationsEnabled':
+              return autorise;
+            case 'zonedSchedule':
+              alarme = appel.arguments as Map<Object?, Object?>;
+          }
+          return null;
+        });
 
-      expect(find.text('Rappels'), findsOneWidget);
-      expect(find.text('Rappel de saisie'), findsOneWidget);
-      expect(find.text('Échéances d’épargne'), findsOneWidget);
-      expect(find.text('Quotidien'), findsNothing);
+        final dao = FakeTransactionDao();
+        addTearDown(dao.close);
+        final rappels = RappelsProvider(
+          database: dao,
+          service: FlutterRappelsService(),
+          horloge: () => DateTime(2030, 12, 10, 18),
+        );
+        addTearDown(rappels.dispose);
+        await rappels.modifierHeure(const TimeOfDay(hour: 18, minute: 31));
+        expect(await rappels.basculerRappelSaisie(true), isFalse);
+        expect(await rappels.ouvrirReglages(), isTrue);
+        autorise = true;
+        await rappels.actualiserPermission();
 
-      await tester.ensureVisible(find.text('Rappel de saisie'));
-      await tester.tap(find.text('Rappel de saisie'));
-      await tester.pumpAndSettle();
+        expect(alarme, isNotNull);
+        expect(alarme!['timeZoneName'], 'Africa/Niamey');
+        expect(
+          DateTime.parse(alarme!['scheduledDateTimeISO8601'] as String).toUtc(),
+          DateTime.utc(2030, 12, 10, 17, 31),
+        );
+      },
+    );
 
-      expect(rappels.preferences.saisieActive, isTrue);
-      expect(find.text('Quotidien'), findsOneWidget);
-      expect(find.text('Hebdomadaire'), findsOneWidget);
-      expect(find.text('Mensuel'), findsOneWidget);
-      expect(find.text('20:00'), findsOneWidget);
+    testWidgets(
+      'rétablit le rappel de saisie après le retour des réglages système',
+      (tester) async {
+        final dao = FakeTransactionDao();
+        addTearDown(dao.close);
+        final service = _FakeRappelsService(permissionAccordee: false);
+        final rappels = RappelsProvider(
+          database: dao,
+          service: service,
+          horloge: () => DateTime(2026, 6, 10, 10),
+        );
+        addTearDown(rappels.dispose);
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider(create: (_) => ThemeProvider()),
+              ChangeNotifierProvider<RappelsProvider>.value(value: rappels),
+            ],
+            child: const MaterialApp(home: Scaffold(body: ProfilScreen())),
+          ),
+        );
 
-      await tester.ensureVisible(find.text('Hebdomadaire'));
-      await tester.tap(find.text('Hebdomadaire'));
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Rappel de saisie'));
+        await tester.tap(find.text('Rappel de saisie'));
+        await tester.pumpAndSettle();
+        final reglages = find.text('Ouvrir les réglages');
+        expect(reglages, findsOneWidget);
+        await tester.ensureVisible(reglages);
+        await tester.tap(reglages);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Lun'), findsOneWidget);
-      expect(find.text('Dim'), findsOneWidget);
-    });
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        expect(service.reglagesOuverts, isTrue);
+        service.permissionAccordee = true;
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+
+        expect(reglages, findsNothing);
+        expect(
+          find.text('Prochain rappel le 10/06/2026 à 20:00'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'affiche les interrupteurs désactivés par défaut et les options après activation',
+      (tester) async {
+        final FakeTransactionDao dao = FakeTransactionDao();
+        final _FakeRappelsService service = _FakeRappelsService();
+        final RappelsProvider rappels = RappelsProvider(
+          database: dao,
+          service: service,
+          horloge: () => DateTime(2026, 6, 10, 10, 0),
+        );
+
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider(create: (_) => ThemeProvider()),
+              ChangeNotifierProvider<RappelsProvider>.value(value: rappels),
+            ],
+            child: const MaterialApp(home: Scaffold(body: ProfilScreen())),
+          ),
+        );
+
+        expect(find.text('Rappels'), findsOneWidget);
+        expect(find.text('Rappel de saisie'), findsOneWidget);
+        expect(find.text('Échéances d’épargne'), findsOneWidget);
+        expect(find.text('Quotidien'), findsNothing);
+
+        await tester.ensureVisible(find.text('Rappel de saisie'));
+        await tester.tap(find.text('Rappel de saisie'));
+        await tester.pumpAndSettle();
+
+        expect(rappels.preferences.saisieActive, isTrue);
+        expect(find.text('Quotidien'), findsOneWidget);
+        expect(find.text('Hebdomadaire'), findsOneWidget);
+        expect(find.text('Mensuel'), findsOneWidget);
+        expect(find.text('20:00'), findsOneWidget);
+
+        await tester.ensureVisible(find.text('Hebdomadaire'));
+        await tester.tap(find.text('Hebdomadaire'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Lun'), findsOneWidget);
+        expect(find.text('Dim'), findsOneWidget);
+      },
+    );
   });
 }

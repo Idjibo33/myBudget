@@ -67,9 +67,12 @@ class _DetailsBody extends StatelessWidget {
       TypeCategorie.epargneAjout => 'Versement épargne',
       TypeCategorie.epargneRetrait => 'Retrait épargne',
     };
-    final Color couleurMontant = estPositif
+    final Color couleurType = estPositif
         ? Styles.couleurRevenu(context)
         : Styles.couleurDepense(context);
+    final Color couleurMontant = estPositif
+        ? couleurType
+        : Styles.couleurMontantDepense(context);
 
     return SafeArea(
       child: Padding(
@@ -103,11 +106,13 @@ class _DetailsBody extends StatelessWidget {
                   transaction.montant,
                   estRevenu: estPositif,
                 ),
+                textAlign: TextAlign.center,
                 style: Styles.texteMontant.copyWith(color: couleurMontant),
               ),
               const Gap(4),
               Text(
                 transaction.category,
+                textAlign: TextAlign.center,
                 style: Styles.texteTitre.copyWith(
                   color: Styles.texteSecondaire(context),
                 ),
@@ -117,12 +122,12 @@ class _DetailsBody extends StatelessWidget {
               // En édition, le formulaire affiche le type issu de la
               // catégorie choisie : ne pas afficher ici l'ancien type.
               if (!enEdition) ...[
-                _ligne(context, 'Type', libelleType, couleurMontant),
+                _ligne(context, 'Type', libelleType, couleurType),
                 _ligne(
                   context,
                   typeCategorie.estEpargne ? 'Objectif' : 'Catégorie',
                   transaction.category,
-                  couleurMontant,
+                  couleurType,
                 ),
               ],
               if (transaction.description.isNotEmpty)

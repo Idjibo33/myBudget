@@ -10,7 +10,7 @@ final class MiseAJourInconnue extends EtatMiseAJour {
   const MiseAJourInconnue();
 }
 
-/// Requête en cours vers GitHub Releases.
+/// Recherche en cours sur le canal de la plateforme.
 final class MiseAJourVerificationEnCours extends EtatMiseAJour {
   const MiseAJourVerificationEnCours();
 }
@@ -35,6 +35,13 @@ final class MiseAJourDisponible extends EtatMiseAJour {
     required this.urlTelechargement,
     this.notes,
   });
+}
+
+/// Une version plus récente du site peut être chargée dans l'onglet courant.
+final class MiseAJourWebDisponible extends EtatMiseAJour {
+  final String versionDistante;
+
+  const MiseAJourWebDisponible({required this.versionDistante});
 }
 
 /// Impossible de vérifier les mises à jour (hors ligne, délai dépassé, etc.).

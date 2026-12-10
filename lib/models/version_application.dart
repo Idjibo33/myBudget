@@ -20,6 +20,12 @@ class VersionApplication {
 
   static String get libelleParDefaut =>
       formater(versionParDefaut, buildParDefaut);
+
+  /// Version embarquée dans le code Web déjà chargé dans l'onglet.
+  static String get versionWebChargee =>
+      const bool.hasEnvironment('APP_VERSION')
+      ? const String.fromEnvironment('APP_VERSION')
+      : libelleParDefaut;
 }
 
 /// Représentation sémantique d'une version (`v1.2.3+45` ou `1.2.3`).
@@ -71,8 +77,9 @@ class VersionSemantique implements Comparable<VersionSemantique> {
     return 0;
   }
 
-  String get libelle =>
-      build == null ? '$majeure.$mineure.$correctif' : '$majeure.$mineure.$correctif+$build';
+  String get libelle => build == null
+      ? '$majeure.$mineure.$correctif'
+      : '$majeure.$mineure.$correctif+$build';
 
   @override
   bool operator ==(Object other) =>

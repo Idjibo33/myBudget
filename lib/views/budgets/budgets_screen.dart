@@ -103,20 +103,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
           ),
           floatingActionButton: _section == VueBudgets.rapports
               ? null
-              : Padding(
-                  padding: EdgeInsets.only(
-                    bottom:
-                        MediaQuery.sizeOf(context).width <
-                                Responsive.mobileMax &&
-                            ModalRoute.of(context)?.canPop != true
-                        ? 84
-                        : 0,
-                  ),
-                  child: FloatingActionButton(
-                    onPressed: ouvrirCreationBudget,
-                    tooltip: 'Nouveau budget',
-                    child: const Icon(Icons.add),
-                  ),
+              : FloatingActionButton(
+                  onPressed: ouvrirCreationBudget,
+                  tooltip: 'Nouveau budget',
+                  child: const Icon(Icons.add),
                 ),
           body: switch (_section) {
             VueBudgets.rapports => const RapportsView(),
@@ -168,7 +158,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     categories: contenuCategories,
                   );
                   return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 108),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -346,19 +336,25 @@ class _Hero extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'SOLDE GLOBAL',
-          style: Styles.texteCorps.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.6,
-            color: Styles.texteSecondaire(context),
+        Center(
+          child: Text(
+            'SOLDE GLOBAL',
+            textAlign: TextAlign.center,
+            style: Styles.texteCorps.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.6,
+              color: Styles.texteSecondaire(context),
+            ),
           ),
         ),
         const Gap(4),
-        Text(
-          FormatMontant.afficherAvecDevise(database.soldeTotal()),
-          style: Styles.texteMontant,
+        Center(
+          child: Text(
+            FormatMontant.afficherAvecDevise(database.soldeTotal()),
+            textAlign: TextAlign.center,
+            style: Styles.texteMontant,
+          ),
         ),
         if (budget != null) ...[
           const Gap(16),
@@ -382,17 +378,23 @@ class _Hero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Reste à dépenser · ${budget!.nom}',
-                      style: Styles.texteCorps.copyWith(
-                        fontSize: 12,
-                        color: Styles.texteSecondaire(context),
+                    Center(
+                      child: Text(
+                        'Reste à dépenser · ${budget!.nom}',
+                        textAlign: TextAlign.center,
+                        style: Styles.texteCorps.copyWith(
+                          fontSize: 12,
+                          color: Styles.texteSecondaire(context),
+                        ),
                       ),
                     ),
                     const Gap(4),
-                    Text(
-                      FormatMontant.afficherAvecDevise(totaux.disponible),
-                      style: Styles.texteMontant.copyWith(fontSize: 26),
+                    Center(
+                      child: Text(
+                        FormatMontant.afficherAvecDevise(totaux.disponible),
+                        textAlign: TextAlign.center,
+                        style: Styles.texteMontant.copyWith(fontSize: 26),
+                      ),
                     ),
                     const Gap(10),
                     JaugeBudget(totaux: totaux),
@@ -681,7 +683,7 @@ class _Transactions extends StatelessWidget {
                 fontWeight: FontWeight.w600,
                 color: transaction.estRevenu
                     ? Styles.couleurRevenu(context)
-                    : Styles.couleurDepense(context),
+                    : Styles.couleurMontantDepense(context),
               ),
             ),
           ),

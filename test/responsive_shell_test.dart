@@ -83,12 +83,12 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
       expect(find.text('Accueil'), findsOneWidget);
       expect(find.text('Ajouter'), findsOneWidget);
-      expect(find.text('Profil'), findsOneWidget);
+      expect(find.text('Réglages'), findsOneWidget);
       expect(
         find.byWidgetPredicate(
           (w) =>
               w is IconButton &&
-              (w.tooltip == 'Budgets' || w.tooltip == 'Profil'),
+              (w.tooltip == 'Budgets' || w.tooltip == 'Réglages'),
         ),
         findsNothing,
       );

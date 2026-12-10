@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// Palette noir, blanc et teal. Les gris sont des nuances neutres.
+/// Palette noir, blanc et teal, avec un accent réservé aux montants de dépense.
 /// Le signe du montant et la direction de la flèche distinguent les dépenses.
 abstract final class AppCouleurs {
   static const Color teal = Color(0xFF00796B);
   static const Color tealClair = Color(0xFF2DD4BF);
   static const Color tealTresClair = Color(0xFFE6F4F1);
   static const Color tealFonce = Color(0xFF0E3B36);
+  static const Color montantDepenseSurClair = Color(0xFF9B5158);
+  static const Color montantDepenseSurSombre = Color(0xFFD49297);
 
   static const Color blanc = Color(0xFFFFFFFF);
   static const Color noir = Color(0xFF0A0A0A);
@@ -15,6 +17,7 @@ abstract final class AppCouleurs {
   static const Color bordureClaire = Color(0xFFE6E6E6);
   static const Color bordureSombre = Color(0xFF2B2B2B);
   static const Color grisClair = Color(0xFF767676);
+  static const Color grisNavigationSurClair = Color(0xFF686868);
   static const Color grisSombre = Color(0xFFA3A3A3);
 
   /// Nuances utilisées uniquement pour distinguer les parts d'un graphique.
@@ -222,7 +225,11 @@ abstract final class AppTheme {
           return Styles.texteCorps.copyWith(
             fontSize: 12,
             fontWeight: actif ? FontWeight.w600 : FontWeight.w400,
-            color: actif ? scheme.primary : scheme.onSurfaceVariant,
+            color: actif
+                ? scheme.primary
+                : scheme.brightness == Brightness.light
+                ? AppCouleurs.grisNavigationSurClair
+                : scheme.onSurfaceVariant,
           );
         }),
       ),
@@ -298,6 +305,11 @@ abstract final class Styles {
 
   static Color couleurDepense(BuildContext context) =>
       Theme.of(context).colorScheme.onSurface;
+
+  static Color couleurMontantDepense(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? AppCouleurs.montantDepenseSurSombre
+      : AppCouleurs.montantDepenseSurClair;
 
   /// Actions neutres, dont « Supprimer ».
   static Color couleurNeutreAction(BuildContext context) =>

@@ -215,7 +215,9 @@ class _SoldeWidgetState extends State<SoldeWidget> {
                 : FormatMontant.afficherAvecSigne(montant, estRevenu: estRevenu),
             style: Styles.texteMontantCompact.copyWith(
               fontSize: 16,
-              color: couleur,
+              color: !estRevenu && !_etat.estMasque && montant > 0
+                  ? Styles.couleurMontantDepense(context)
+                  : couleur,
               fontFeatures: [const FontFeature.tabularFigures()],
             ),
           ),

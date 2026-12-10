@@ -7,7 +7,7 @@ import 'package:suivi_budget/providers/theme_provider.dart';
 import 'package:suivi_budget/views/profil/profil_screen.dart';
 
 void main() {
-  testWidgets('la page profil propose les trois modes de thème', (tester) async {
+  testWidgets('la page Réglages propose les trois modes de thème', (tester) async {
     final ThemeProvider theme = ThemeProvider();
 
     await tester.pumpWidget(
@@ -17,7 +17,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Profil'), findsOneWidget);
+    expect(find.text('Réglages'), findsOneWidget);
     expect(find.text('MyBudget'), findsOneWidget);
     expect(find.text('Apparence'), findsOneWidget);
     expect(find.text('Système'), findsOneWidget);
@@ -33,7 +33,7 @@ void main() {
     expect(theme.themeMode, ThemeMode.dark);
   });
 
-  testWidgets('la page profil affiche la version de l’application', (tester) async {
+  testWidgets('la page Réglages affiche la version de l’application', (tester) async {
     final ThemeProvider theme = ThemeProvider();
 
     await tester.pumpWidget(

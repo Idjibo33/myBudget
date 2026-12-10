@@ -26,6 +26,7 @@ jobs:
       # la version de sqlite3 résolue : on régénère des binaires cohérents.
       - run: python3 scripts/setup_web_sqlite.py
       - run: flutter build web --release
+      - run: python3 scripts/versionner_build_web.py build/web
 
   # La saveur est déduite de la branche poussée : main → prod, develop → dev.
   # Les jobs de release ne tournent que sur push (jamais sur PR).
@@ -165,14 +166,19 @@ jobs:
       - name: Build Web
         shell: bash
         run: |
+          VERSION_WEB=$(awk '/^version:/ {print $2; exit}' pubspec.yaml | cut -d'+' -f1)
+          VERSION_WEB="$VERSION_WEB+$GITHUB_RUN_NUMBER"
           if [ "$FLAVOR" = "prod" ]; then
             flutter build web --release --base-href=/suivi_budget/ \
-              --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=prod
+              --build-number "$GITHUB_RUN_NUMBER" --dart-define=APP_FLAVOR=prod \
+              --dart-define="APP_VERSION=$VERSION_WEB"
           else
             flutter build web --release --base-href=/suivi_budget/dev/ \
-              --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=dev
+              --build-number "$GITHUB_RUN_NUMBER" --dart-define=APP_FLAVOR=dev \
+              --dart-define="APP_VERSION=$VERSION_WEB"
             python3 scripts/patch_web_dev.py build/web
           fi
+          python3 scripts/versionner_build_web.py build/web
           cp PRIVACY.md build/web/PRIVACY.md
           # Flutter copie toujours canvaskit/ dans build/web, mais avec le CDN
           # actif (défaut) l'app charge ces fichiers depuis gstatic.com. On les

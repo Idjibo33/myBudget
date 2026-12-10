@@ -38,28 +38,38 @@ MyBudget est une application open-source Flutter conçue pour la confidentialit�
 
 ## Aperçu de l'application
 
+Captures réalisées sur un émulateur Pixel 7 avec des données fictives en F CFA.
+
 ### Thème clair
 
-| Accueil | Budgets & analyses | Nouvelle dépense | Historique |
+| Accueil | Budgets | Rapports | Épargne |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/Accueil.png" width="200" alt="Écran d'accueil en thème clair"> | <img src="docs/screenshots/Budgets.png" width="200" alt="Écran Budgets et analyses en thème clair"> | <img src="docs/screenshots/Depense.png" width="200" alt="Formulaire d'ajout de dépense en thème clair"> | <img src="docs/screenshots/Historique.png" width="200" alt="Feuille d'historique groupé par journée en thème clair"> |
+| <img src="docs/screenshots/Accueil.png" width="200" alt="Solde du mois et enveloppes sur l’écran d’accueil"> | <img src="docs/screenshots/Budgets.png" width="200" alt="Solde global et suivi des enveloppes budgétaires"> | <img src="docs/screenshots/Rapports.png" width="200" alt="Total des dépenses et répartition par catégorie"> | <img src="docs/screenshots/Epargne.png" width="200" alt="Total épargné et progression des objectifs"> |
+
+| Nouvelle dépense | Historique | Détail d’un objectif |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/Depense.png" width="230" alt="Dépense de 5 000 F CFA affectée au budget Courses"> | <img src="docs/screenshots/Historique.png" width="230" alt="Historique des transactions groupées par journée"> | <img src="docs/screenshots/Objectif.png" width="230" alt="Progression et opérations de l’objectif Voyage à Dakar"> |
 
 ### Thème sombre
 
-| Accueil | Nouveau revenu | Profil & apparence |
+| Accueil | Nouveau revenu | Réglages |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/Accueil_sombre.png" width="230" alt="Écran d'accueil en thème sombre"> | <img src="docs/screenshots/Ajouter_sombre.png" width="230" alt="Formulaire d'ajout de revenu en thème sombre"> | <img src="docs/screenshots/Profil_sombre.png" width="230" alt="Écran Profil et choix du thème en mode sombre"> |
+| <img src="docs/screenshots/Accueil_sombre.png" width="230" alt="Solde et enveloppes sur l’accueil en thème sombre"> | <img src="docs/screenshots/Ajouter_sombre.png" width="230" alt="Formulaire d’ajout de revenu en thème sombre"> | <img src="docs/screenshots/Reglages_sombre.png" width="230" alt="Options d’apparence, rappels et protection biométrique en thème sombre"> |
 
 ---
 
 ## Fonctionnalités
+
+### Mises à jour
+
+Dans **Réglages → Mises à jour**, les applications installées consultent leur canal GitHub Releases. MyBudget Dev consulte la préversion `dev` et MyBudget consulte la dernière version officielle. Sur le Web, la vérification compare la version de l’onglet à celle publiée sur le site. Si une version plus récente est disponible, **Actualiser l’application** charge le nouveau déploiement.
 
 ### Tableau de bord clair et instantané
 
 - **Solde centré grand format :** lecture immédiate en `F CFA` avec chiffres tabulaires, montant épargné et mois courant.
 - **Synthèse mensuelle :** total des revenus et des dépenses du mois en un coup d'œil.
 - **Mode discret :** masquez ou révélez simultanément le solde, les revenus et les dépenses en un geste.
-- **Actions rapides :** accès direct (`Dépense`, `Revenu`, `Budget`, `Historique`) et barre de navigation flottante (`Accueil · Budgets · Épargne · Profil`).
+- **Actions rapides :** accès direct (`Dépense`, `Revenu`, `Budget`, `Historique`) et barre de navigation flottante (`Accueil · Budgets · Épargne · Réglages`).
 
 ### Saisie rapide de transactions
 

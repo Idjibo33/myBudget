@@ -21,10 +21,17 @@ class AccueilScreen extends StatefulWidget {
   /// Injectable pour les tests ; l'application utilise la biométrie réelle.
   final LocalAuth? localAuth;
 
-  /// Clé optionnelle pour ouvrir le profil depuis la navigation responsive.
+  /// Clé optionnelle pour ouvrir les réglages depuis la navigation responsive.
   final GlobalKey<ScaffoldState>? scaffoldKey;
 
-  const AccueilScreen({super.key, this.localAuth, this.scaffoldKey});
+  final ValueNotifier<EtatAuthentification>? etatAuthentification;
+
+  const AccueilScreen({
+    super.key,
+    this.localAuth,
+    this.scaffoldKey,
+    this.etatAuthentification,
+  });
 
   @override
   State<AccueilScreen> createState() => _AccueilScreenState();
@@ -33,9 +40,21 @@ class AccueilScreen extends StatefulWidget {
 class _AccueilScreenState extends State<AccueilScreen> {
   late final LocalAuth localAuth = widget.localAuth ?? LocalAuth();
 
-  EtatAuthentification _etat = demarrerAuthentification(
-    contournerVerification: kIsWeb,
-  );
+  late final ValueNotifier<EtatAuthentification> _authentification =
+      widget.etatAuthentification ??
+      ValueNotifier(demarrerAuthentification(contournerVerification: kIsWeb));
+
+  EtatAuthentification get _etat => _authentification.value;
+
+  void _changerEtat(EtatAuthentification etat) {
+    setState(() => _authentification.value = etat);
+  }
+
+  @override
+  void dispose() {
+    if (widget.etatAuthentification == null) _authentification.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -53,14 +72,14 @@ class _AccueilScreenState extends State<AccueilScreen> {
       return;
     }
     if (!disponible) {
-      setState(() => _etat = resultatDisponibiliteBiometrie(false));
+      _changerEtat(resultatDisponibiliteBiometrie(false));
       return;
     }
     await authentifier();
   }
 
   Future<void> authentifier() async {
-    setState(() => _etat = const EtatAuthentificationVerification());
+    _changerEtat(const EtatAuthentificationVerification());
     final bool resultat = await localAuth.authenticated(
       description: "Authentifiez-vous pour continuer",
       verifierDisponibilite: false,
@@ -68,7 +87,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
     if (!mounted) {
       return;
     }
-    setState(() => _etat = resultatAuthentification(resultat));
+    _changerEtat(resultatAuthentification(resultat));
   }
 
   void reessayer() => verifierDisponibilite();
@@ -115,9 +134,14 @@ class _AccueilScreenState extends State<AccueilScreen> {
       key: widget.scaffoldKey,
       drawer: Drawer(
         width: largeurEcran < 600 ? double.infinity : 420.0,
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.0),
-          child: ProfilScreen(),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12.0),
+          child: Builder(
+            builder: (context) => ProfilScreen(
+              etatAuthentification: _etat,
+              onFermer: Scaffold.of(context).closeDrawer,
+            ),
+          ),
         ),
       ),
       body: SafeArea(
@@ -150,7 +174,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
               ),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.only(bottom: 108),
+                  padding: const EdgeInsets.only(bottom: 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -170,8 +194,9 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                 icone: Icons.arrow_downward_rounded,
                                 libelle: 'Dépense',
                                 fond: Theme.of(context).colorScheme.primary,
-                                couleurIcone:
-                                    Theme.of(context).colorScheme.onPrimary,
+                                couleurIcone: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimary,
                                 enGras: true,
                                 onTap: () => naviguerAjouterTransactionPage(
                                   context,
@@ -186,8 +211,9 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                 fond: Theme.of(
                                   context,
                                 ).colorScheme.primaryContainer,
-                                couleurIcone:
-                                    Theme.of(context).colorScheme.primary,
+                                couleurIcone: Theme.of(
+                                  context,
+                                ).colorScheme.primary,
                                 onTap: () => naviguerAjouterTransactionPage(
                                   context,
                                   initial: EtatOngletTransaction.revenu,
@@ -199,8 +225,9 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                 icone: Icons.add_rounded,
                                 libelle: 'Budget',
                                 fond: Styles.surfaceSecondaire(context),
-                                couleurIcone:
-                                    Theme.of(context).colorScheme.onSurface,
+                                couleurIcone: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface,
                                 avecBordure: true,
                                 onTap: () =>
                                     CreerBudgetDialog.afficher(context),
@@ -211,8 +238,9 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                 icone: Icons.receipt_long_outlined,
                                 libelle: 'Historique',
                                 fond: Styles.surfaceSecondaire(context),
-                                couleurIcone:
-                                    Theme.of(context).colorScheme.onSurface,
+                                couleurIcone: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface,
                                 avecBordure: true,
                                 onTap: () =>
                                     ListeTransactionsSheet.afficher(context),

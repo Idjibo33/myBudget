@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart';
+import 'package:flutter/foundation.dart';
+import 'package:suivi_budget/models/etats/etat_authentification.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -12,31 +15,34 @@ import 'package:suivi_budget/models/version_application.dart';
 import 'package:suivi_budget/providers/mise_a_jour_provider.dart';
 import 'package:suivi_budget/providers/rappels_provider.dart';
 import 'package:suivi_budget/providers/theme_provider.dart';
+import 'package:suivi_budget/services/navigation_mise_a_jour.dart';
 import 'package:suivi_budget/views/widgets/head_text_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Page de profil affichée dans le tiroir de l'accueil ou comme onglet de la
+/// Page Réglages affichée dans le tiroir de l'accueil ou comme onglet de la
 /// navigation mobile.
 ///
-/// Elle rassemble l'identité locale, le choix d'apparence, les rappels locaux,
+/// Elle rassemble le choix d’apparence, les rappels locaux,
 /// la vérification manuelle de mise à jour et les informations de confidentialité.
 class ProfilScreen extends StatelessWidget {
   /// Valeur injectable pour les tests : lorsqu'elle est fournie, aucune
   /// dépendance à la plateforme n'est requise.
   final String? version;
 
-  /// Fermeture propre à l'usage en onglet mobile. Sans callback, le bouton
-  /// ferme le tiroir qui contient l'écran.
+  /// Action de fermeture lorsque les réglages sont présentés dans un tiroir.
   final VoidCallback? onFermer;
 
   /// Ouverture de lien injectable pour les tests de mise à jour.
   final Future<bool> Function(Uri uri)? onOuvrirLien;
+
+  final EtatAuthentification? etatAuthentification;
 
   const ProfilScreen({
     super.key,
     this.version,
     this.onFermer,
     this.onOuvrirLien,
+    this.etatAuthentification,
   });
 
   static T? _providerOptionnel<T>(BuildContext context) {
@@ -57,115 +63,125 @@ class ProfilScreen extends StatelessWidget {
       context,
     );
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 108),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                headTextWidget(texte: "Profil"),
-                IconButton(
-                  tooltip: 'Fermer',
-                  onPressed:
-                      onFermer ?? () => Scaffold.of(context).closeDrawer(),
-                  icon: const Icon(Icons.close),
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: headTextWidget(texte: 'Réglages'),
+                    ),
+                  ),
+                  if (onFermer != null)
+                    IconButton(
+                      tooltip: 'Fermer',
+                      onPressed: onFermer,
+                      icon: const Icon(Icons.close),
+                    ),
+                ],
+              ),
+              Text(
+                'Vos données restent sur cet appareil.',
+                style: Styles.texteCorps.copyWith(
+                  color: Styles.texteSecondaire(context),
                 ),
+              ),
+              const Gap(24),
+              _Section(
+                titre: 'Apparence',
+                icone: Icons.palette_outlined,
+                enfant: _ChoixReglage<ModeTheme>(
+                  options: ModeTheme.values,
+                  valeur: theme.mode,
+                  libelle: (mode) => mode.libelle,
+                  icone: (mode) => mode.icone,
+                  choisir: theme.choisir,
+                ),
+              ),
+              if (rappels != null) ...[
+                const Gap(16),
+                _SectionRappels(rappels: rappels),
               ],
-            ),
-            const Gap(24),
-            const _CarteIdentite(),
-            const Gap(24),
-            _Section(
-              titre: 'Apparence',
-              icone: Icons.palette_outlined,
-              enfant: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Choisissez l’apparence de l’application.',
-                    style: Styles.texteCorps.copyWith(
-                      color: Styles.texteSecondaire(context),
-                    ),
-                  ),
-                  const Gap(12),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: SegmentedButton<ModeTheme>(
-                      segments: [
-                        for (final ModeTheme mode in ModeTheme.values)
-                          ButtonSegment<ModeTheme>(
-                            value: mode,
-                            label: Text(mode.libelle),
-                            icon: Icon(mode.icone, size: 18),
-                          ),
-                      ],
-                      selected: {theme.mode},
-                      onSelectionChanged: (Set<ModeTheme> selection) =>
-                          theme.choisir(selection.first),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (rappels != null) ...[
               const Gap(16),
-              _SectionRappels(rappels: rappels),
-            ],
-            const Gap(16),
-            _Section(
-              titre: 'Sécurité',
-              icone: Icons.fingerprint,
-              enfant: _LigneInfo(
-                icone: Icons.lock_outline,
-                titre: 'Verrouillage par empreinte',
-                description:
-                    'Utilisé uniquement si l’appareil prend en charge la biométrie.',
+              _Section(
+                titre: 'Sécurité',
+                icone: Icons.fingerprint,
+                enfant: _LigneInfo(
+                  icone: Icons.lock_outline,
+                  titre: switch (etatAuthentification) {
+                    EtatAuthentificationAccordee() ||
+                    EtatAuthentificationRefusee() =>
+                      'Protection biométrique active',
+                    EtatAuthentificationVerification() =>
+                      'Vérification en cours…',
+                    EtatAuthentificationIgnoree() ||
+                    null => 'Protection biométrique indisponible',
+                  },
+                  description: switch (etatAuthentification) {
+                    EtatAuthentificationAccordee() ||
+                    EtatAuthentificationRefusee() =>
+                      'L’accès à l’accueil requiert une authentification sur cet appareil.',
+                    EtatAuthentificationVerification() =>
+                      'MyBudget vérifie la protection à l’ouverture.',
+                    EtatAuthentificationIgnoree() || null =>
+                      kIsWeb
+                          ? 'La version web s’ouvre sans vérification biométrique.'
+                          : 'MyBudget s’ouvre sans vérification biométrique si aucune biométrie utilisable n’est configurée.',
+                  },
+                ),
               ),
-            ),
-            if (miseAJour != null) ...[
               const Gap(16),
-              _SectionMiseAJour(
-                miseAJour: miseAJour,
-                onOuvrirLien: onOuvrirLien,
-              ),
+              if (miseAJour != null)
+                _SectionMiseAJour(
+                  miseAJour: miseAJour,
+                  onOuvrirLien: onOuvrirLien,
+                  version: version,
+                )
+              else
+                _VersionApplication(version: version),
             ],
-            const Gap(16),
-            _Section(
-              titre: 'À propos',
-              icone: Icons.info_outline,
-              enfant: Column(
-                children: [
-                  _LigneInfo(
-                    icone: Icons.save_outlined,
-                    titre: 'Stockage local',
-                    description: 'Vos données restent sur cet appareil.',
-                  ),
-                  const Gap(12),
-                  _LigneInfo(
-                    icone: Icons.brightness_auto,
-                    titre: 'Thèmes',
-                    description: 'Clair, sombre ou selon le système.',
-                  ),
-                ],
-              ),
-            ),
-            const Gap(24),
-            _VersionApplication(version: version),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _SectionRappels extends StatelessWidget {
+class _SectionRappels extends StatefulWidget {
   final RappelsProvider rappels;
 
   const _SectionRappels({required this.rappels});
+
+  @override
+  State<_SectionRappels> createState() => _SectionRappelsState();
+}
+
+class _SectionRappelsState extends State<_SectionRappels> {
+  RappelsProvider get rappels => widget.rappels;
+
+  late final AppLifecycleListener _cycleDeVie;
+
+  @override
+  void initState() {
+    super.initState();
+    _cycleDeVie = AppLifecycleListener(
+      onResume: () => rappels.actualiserPermission(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _cycleDeVie.dispose();
+    super.dispose();
+  }
 
   static const List<(int, String)> _joursCourts = <(int, String)>[
     (DateTime.monday, 'Lun'),
@@ -181,6 +197,7 @@ class _SectionRappels extends StatelessWidget {
   Widget build(BuildContext context) {
     final PreferencesRappels prefs = rappels.preferences;
     final bool supporte = rappels.estSupporte;
+    final DateTime? prochainRappel = rappels.prochainRappelSaisie;
 
     return _Section(
       titre: 'Rappels',
@@ -196,8 +213,12 @@ class _SectionRappels extends StatelessWidget {
             ),
             subtitle: Text(
               prefs.saisieActive
-                  ? prefs.resumeSaisie()
-                  : 'Désactivé par défaut. Pensez à noter vos transactions.',
+                  ? prochainRappel == null
+                        ? prefs.resumeSaisie()
+                        : 'Prochain rappel le '
+                              '${DateFormat('dd/MM/yyyy').format(prochainRappel)}'
+                              ' à ${prefs.heureFormatee}'
+                  : 'Vous rappelle de noter vos dépenses et revenus.',
               style: Styles.texteCorps.copyWith(
                 fontSize: 12,
                 color: Styles.texteSecondaire(context),
@@ -208,23 +229,15 @@ class _SectionRappels extends StatelessWidget {
                 ? (bool valeur) => rappels.basculerRappelSaisie(valeur)
                 : null,
           ),
+          if (rappels.rappelBloque(TypeRappel.saisie))
+            _messagePermission(context),
           if (prefs.saisieActive) ...[
             const Gap(8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: SegmentedButton<FrequenceRappel>(
-                segments: [
-                  for (final FrequenceRappel freq in FrequenceRappel.values)
-                    ButtonSegment<FrequenceRappel>(
-                      value: freq,
-                      label: Text(freq.libelle),
-                    ),
-                ],
-                selected: {prefs.frequence},
-                onSelectionChanged: (Set<FrequenceRappel> selection) =>
-                    rappels.modifierFrequence(selection.first),
-              ),
+            _ChoixReglage<FrequenceRappel>(
+              options: FrequenceRappel.values,
+              valeur: prefs.frequence,
+              libelle: (frequence) => frequence.libelle,
+              choisir: rappels.modifierFrequence,
             ),
             ...switch (prefs.frequence) {
               FrequenceRappel.quotidien => const <Widget>[],
@@ -246,11 +259,10 @@ class _SectionRappels extends StatelessWidget {
               FrequenceRappel.mensuel => <Widget>[
                 const Gap(12),
                 DropdownButtonFormField<int>(
+                  isExpanded: true,
                   key: ValueKey<int>(prefs.jourMois),
                   initialValue: prefs.jourMois,
-                  decoration: const InputDecoration(
-                    labelText: 'Jour du mois',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Jour du mois'),
                   items: [
                     for (int jour = 1; jour <= 31; jour++)
                       DropdownMenuItem<int>(
@@ -264,11 +276,17 @@ class _SectionRappels extends StatelessWidget {
                     }
                   },
                 ),
+                const Gap(6),
+                const Text(
+                  'Si le jour choisi manque ce mois-ci, la prochaine échéance tombe le dernier jour du mois.',
+                ),
               ],
             },
             const Gap(12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
               children: [
                 Text(
                   'Heure du rappel',
@@ -305,7 +323,7 @@ class _SectionRappels extends StatelessWidget {
               style: Styles.texteTitre.copyWith(fontSize: 14),
             ),
             subtitle: Text(
-              'Rappel automatique à J-7 et J-1 avant chaque date cible.',
+              'Un rappel 7 jours puis 1 jour avant la date cible.',
               style: Styles.texteCorps.copyWith(
                 fontSize: 12,
                 color: Styles.texteSecondaire(context),
@@ -316,41 +334,44 @@ class _SectionRappels extends StatelessWidget {
                 ? (bool valeur) => rappels.basculerRappelsEpargne(valeur)
                 : null,
           ),
-          ..._messagePermission(context, rappels.etatPermission),
+          if (rappels.rappelBloque(TypeRappel.epargne) &&
+              !rappels.rappelBloque(TypeRappel.saisie))
+            _messagePermission(context),
+          if (!supporte)
+            const Text('Les rappels ne sont pas disponibles sur cet appareil.'),
         ],
       ),
     );
   }
 
-  List<Widget> _messagePermission(
-    BuildContext context,
-    EtatPermissionRappels etat,
-  ) {
-    final String? message = switch (etat) {
-      PermissionRappelsInconnue() || PermissionRappelsAccordee() => null,
-      PermissionRappelsRefusee() =>
-        'Autorisation refusée. Activez les notifications dans les réglages de l’appareil.',
-      PermissionRappelsIndisponible() =>
-        'Les rappels locaux ne sont pas disponibles sur cette plateforme.',
-    };
-    if (message == null) return const <Widget>[];
-    return <Widget>[
-      const Gap(8),
-      Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Styles.surfaceSecondaire(context),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          message,
-          style: Styles.texteCorps.copyWith(
-            fontSize: 12,
-            color: Styles.texteSecondaire(context),
+  Widget _messagePermission(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: const Text(
+            'Notifications bloquées dans les réglages de l’appareil.',
           ),
         ),
-      ),
-    ];
+        if (rappels.peutOuvrirReglages)
+          TextButton(
+            onPressed: () async {
+              final ouvert = await rappels.ouvrirReglages();
+              if (!ouvert && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Ouvrez les réglages de l’appareil et autorisez les notifications de MyBudget.',
+                    ),
+                  ),
+                );
+              }
+            },
+            child: const Text('Ouvrir les réglages'),
+          ),
+      ],
+    );
   }
 }
 
@@ -358,21 +379,26 @@ class _SectionMiseAJour extends StatelessWidget {
   final MiseAJourProvider miseAJour;
   final Future<bool> Function(Uri uri)? onOuvrirLien;
 
-  const _SectionMiseAJour({required this.miseAJour, this.onOuvrirLien});
+  final String? version;
 
-  Future<void> _ouvrir(String url) async {
+  const _SectionMiseAJour({
+    required this.miseAJour,
+    this.onOuvrirLien,
+    this.version,
+  });
+
+  Future<bool> _ouvrir(String url) async {
     final Uri? uri = Uri.tryParse(url);
     if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
-      return;
+      return false;
     }
     try {
-      if (onOuvrirLien != null) {
-        await onOuvrirLien!(uri);
-        return;
-      }
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final ouvrir = onOuvrirLien;
+      return ouvrir != null
+          ? await ouvrir(uri)
+          : await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
-      // Aucun navigateur disponible sur l'appareil : échec silencieux sans crash.
+      return false;
     }
   }
 
@@ -386,6 +412,8 @@ class _SectionMiseAJour extends StatelessWidget {
       enfant: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _VersionApplication(version: version),
+          const Gap(8),
           OutlinedButton.icon(
             onPressed: etat.enCours ? null : () => miseAJour.verifier(),
             icon: etat.enCours
@@ -404,25 +432,49 @@ class _SectionMiseAJour extends StatelessWidget {
           const Gap(12),
           switch (etat) {
             MiseAJourInconnue() => Text(
-                'Vérification manuelle via GitHub Releases. Aucune requête automatique.',
-                style: Styles.texteCorps.copyWith(
-                  fontSize: 12,
-                  color: Styles.texteSecondaire(context),
-                ),
+              kIsWeb
+                  ? 'Vérifie si une version plus récente est disponible sur ce site.'
+                  : switch (saveurApplication) {
+                      SaveurApplication.dev =>
+                        'Recherche la dernière préversion Dev sur GitHub à votre demande.',
+                      SaveurApplication.prod =>
+                        'Recherche la dernière version officielle sur GitHub à votre demande.',
+                    },
+              style: Styles.texteCorps.copyWith(
+                fontSize: 12,
+                color: Styles.texteSecondaire(context),
               ),
+            ),
             MiseAJourVerificationEnCours() => Text(
-                'Consultation de GitHub Releases…',
-                style: Styles.texteCorps.copyWith(
-                  fontSize: 12,
-                  color: Styles.texteSecondaire(context),
-                ),
+              'Recherche d’une nouvelle version…',
+              style: Styles.texteCorps.copyWith(
+                fontSize: 12,
+                color: Styles.texteSecondaire(context),
               ),
+            ),
             MiseAJourAJour(:final String versionLocale) => _LigneInfo(
-                icone: Icons.check_circle_outline,
-                titre: 'Application à jour',
-                description:
-                    'Vous utilisez déjà la dernière version (v$versionLocale).',
-              ),
+              icone: Icons.check_circle_outline,
+              titre: 'Application à jour',
+              description:
+                  'Vous utilisez déjà la dernière version (v$versionLocale).',
+            ),
+            MiseAJourWebDisponible(:final versionDistante) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _LigneInfo(
+                  icone: Icons.new_releases_outlined,
+                  titre: 'Version v$versionDistante disponible',
+                  description:
+                      'Actualisez la page pour charger la nouvelle version.',
+                ),
+                const Gap(12),
+                FilledButton.icon(
+                  onPressed: actualiserApplicationWeb,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Actualiser l’application'),
+                ),
+              ],
+            ),
             MiseAJourDisponible(
               :final String versionDistante,
               :final String urlTelechargement,
@@ -434,24 +486,40 @@ class _SectionMiseAJour extends StatelessWidget {
                   _LigneInfo(
                     icone: Icons.new_releases_outlined,
                     titre: 'Version v$versionDistante disponible',
-                    description: notes ??
-                        'Une nouvelle version est prête au téléchargement sur GitHub Releases.',
+                    description: 'Les fichiers d’installation sont sur GitHub.',
                   ),
                   const Gap(12),
                   FilledButton.icon(
-                    onPressed: () => _ouvrir(urlTelechargement),
+                    onPressed: () async {
+                      final ouvert = await _ouvrir(urlTelechargement);
+                      if (!ouvert && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Impossible d’ouvrir GitHub. Réessayez.',
+                            ),
+                          ),
+                        );
+                      }
+                    },
                     icon: const Icon(Icons.open_in_new, size: 18),
-                    label: Text('Télécharger v$versionDistante'),
+                    label: const Text('Voir la version sur GitHub'),
                   ),
+                  if (notes != null)
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: const Text('Notes de version'),
+                      children: [SelectableText(notes)],
+                    ),
                 ],
               ),
             MiseAJourErreur(:final String message) => Text(
-                message,
-                style: Styles.texteCorps.copyWith(
-                  fontSize: 12,
-                  color: Styles.texteSecondaire(context),
-                ),
+              message,
+              style: Styles.texteCorps.copyWith(
+                fontSize: 12,
+                color: Styles.texteSecondaire(context),
               ),
+            ),
           },
         ],
       ),
@@ -474,12 +542,16 @@ class _VersionApplication extends StatefulWidget {
 }
 
 class _VersionApplicationState extends State<_VersionApplication> {
-  late String _libelle = widget.version ?? VersionApplication.libelleParDefaut;
+  late String _libelle =
+      widget.version ??
+      (kIsWeb
+          ? VersionApplication.versionWebChargee
+          : VersionApplication.libelleParDefaut);
 
   @override
   void initState() {
     super.initState();
-    if (widget.version == null) {
+    if (!kIsWeb && widget.version == null) {
       _chargerVersionPlateforme();
     }
   }
@@ -504,61 +576,56 @@ class _VersionApplicationState extends State<_VersionApplication> {
     final TextStyle style = Styles.texteCorps.copyWith(
       color: Styles.texteSecondaire(context),
     );
-    return Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(saveurApplication.nomAffiche, style: style),
-          const Gap(4),
-          Text('· v$_libelle', style: style),
-        ],
-      ),
+    return Wrap(
+      spacing: 4,
+      children: [
+        Text(saveurApplication.nomAffiche, style: style),
+        Text('· v$_libelle', style: style),
+      ],
     );
   }
 }
 
-class _CarteIdentite extends StatelessWidget {
-  const _CarteIdentite();
+class _ChoixReglage<T> extends StatelessWidget {
+  final List<T> options;
+  final T valeur;
+  final String Function(T) libelle;
+  final IconData Function(T)? icone;
+  final ValueChanged<T> choisir;
+
+  const _ChoixReglage({
+    required this.options,
+    required this.valeur,
+    required this.libelle,
+    this.icone,
+    required this.choisir,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    final ColorScheme couleurs = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-      decoration: BoxDecoration(
-        color: Styles.surfaceSecondaire(context),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          CircleAvatar(
-            radius: 40,
-            backgroundColor: couleurs.primaryContainer,
-            child: Icon(
-              Icons.person_outline,
-              size: 38,
-              color: couleurs.onPrimaryContainer,
-            ),
-          ),
-          const Gap(14),
-          Text(
-            'Utilisateur local',
-            style: Styles.texteEnTete.copyWith(fontSize: 18),
-            textAlign: TextAlign.center,
-          ),
-          const Gap(4),
-          Text(
-            'Données conservées sur cet appareil',
-            style: Styles.texteCorps.copyWith(
-              color: Styles.texteSecondaire(context),
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 4,
+    children: [
+      for (final option in options)
+        ChoiceChip(
+          label: icone == null
+              ? Text(libelle(option))
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ExcludeSemantics(child: Icon(icone!(option), size: 18)),
+                    const Gap(6),
+                    Flexible(child: Text(libelle(option))),
+                  ],
+                ),
+          materialTapTargetSize: MaterialTapTargetSize.padded,
+          selected: option == valeur,
+          onSelected: (selectionne) {
+            if (selectionne) choisir(option);
+          },
+        ),
+    ],
+  );
 }
 
 class _Section extends StatelessWidget {
@@ -576,26 +643,24 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme couleurs = Theme.of(context).colorScheme;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(color: Styles.bordure(context)),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 1),
+        const Gap(16),
+        Semantics(
+          header: true,
+          child: Row(
             children: [
               Icon(icone, size: 20, color: couleurs.primary),
               const Gap(10),
-              Text(titre, style: Styles.texteTitre),
+              Expanded(child: Text(titre, style: Styles.texteTitre)),
             ],
           ),
-          const Gap(14),
-          enfant,
-        ],
-      ),
+        ),
+        const Gap(8),
+        enfant,
+      ],
     );
   }
 }
