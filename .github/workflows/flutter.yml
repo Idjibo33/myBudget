@@ -26,6 +26,7 @@ jobs:
       # la version de sqlite3 résolue : on régénère des binaires cohérents.
       - run: python3 scripts/setup_web_sqlite.py
       - run: flutter build web --release
+      - run: python3 scripts/versionner_build_web.py build/web
 
   # La saveur est déduite de la branche poussée : main → prod, develop → dev.
   # Les jobs de release ne tournent que sur push (jamais sur PR).
