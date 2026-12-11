@@ -101,38 +101,6 @@ Dans **Réglages → Mises à jour**, les applications installées consultent le
 
 ---
 
-## Développement local
-
-### Prérequis
-
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (canal `stable`, Dart `^3.10.0`)
-- Sur Linux : `libsqlite3-dev` est requis pour les tests DAO (`sqflite_common_ffi`)
-
-### Lancer le projet
-
-```sh
-git clone https://github.com/Idjibo33/myBudget.git
-cd suivi_budget
-flutter pub get
-flutter run
-```
-
-### Vérifier le projet (même ordre que la CI)
-
-```sh
-flutter analyze --no-fatal-infos
-flutter test
-flutter build web --release
-```
-
-Après une modification du schéma Floor (`@Entity`, `@dao`, `@Database`), régénérez le code :
-
-```sh
-dart run build_runner build --delete-conflicting-outputs
-```
-
----
-
 ## Architecture & CI/CD
 
 - **Stack :** Flutter · Floor / Sqflite (`sqflite_common_ffi` desktop, `sqflite_common_ffi_web` WebAssembly) · Provider · `local_auth` · `package_info_plus`.
