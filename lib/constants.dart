@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// Palette volontairement réduite à trois teintes : noir, blanc et teal.
-/// Les gris sont des neutres (shades de noir/blanc), pas des couleurs
-/// supplémentaires. Aucune couleur de statut verte ou rouge n'est utilisée :
-/// le signe du montant et l'icône portent l'information.
+/// Palette noir, blanc et teal, avec un accent réservé aux montants de dépense.
+/// Le signe du montant et la direction de la flèche distinguent les dépenses.
 abstract final class AppCouleurs {
   static const Color teal = Color(0xFF00796B);
   static const Color tealClair = Color(0xFF2DD4BF);
   static const Color tealTresClair = Color(0xFFE6F4F1);
   static const Color tealFonce = Color(0xFF0E3B36);
+  static const Color montantDepenseSurClair = Color(0xFF9B5158);
+  static const Color montantDepenseSurSombre = Color(0xFFD49297);
 
   static const Color blanc = Color(0xFFFFFFFF);
   static const Color noir = Color(0xFF0A0A0A);
@@ -17,7 +17,18 @@ abstract final class AppCouleurs {
   static const Color bordureClaire = Color(0xFFE6E6E6);
   static const Color bordureSombre = Color(0xFF2B2B2B);
   static const Color grisClair = Color(0xFF767676);
+  static const Color grisNavigationSurClair = Color(0xFF686868);
   static const Color grisSombre = Color(0xFFA3A3A3);
+
+  /// Nuances utilisées uniquement pour distinguer les parts d'un graphique.
+  /// Elles restent dérivées du thème : aucune couleur de statut n'est ajoutée.
+  static List<Color> paletteRepartition(ColorScheme couleurs) => [
+        couleurs.primary,
+        Color.lerp(couleurs.primary, couleurs.onSurface, 0.3)!,
+        couleurs.onSurface,
+        Color.lerp(couleurs.primary, couleurs.onSurfaceVariant, 0.4)!,
+        Color.lerp(couleurs.primary, couleurs.onSurface, 0.6)!,
+      ];
 }
 
 /// Thème unique de l'application, dérivé d'un [ColorScheme] explicite.
@@ -99,6 +110,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: Styles.police,
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
       textTheme: TextTheme(
@@ -159,6 +171,17 @@ abstract final class AppTheme {
           textStyle: Styles.texteTitre,
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.primary,
+          minimumSize: const Size(64, 52),
+          side: BorderSide(color: scheme.outlineVariant),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: Styles.texteTitre,
+        ),
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
@@ -180,6 +203,35 @@ abstract final class AppTheme {
         indicatorColor: scheme.primary,
         labelStyle: Styles.texteTitre,
         unselectedLabelStyle: Styles.texteCorps,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 68,
+        indicatorColor: scheme.primaryContainer,
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final bool actif = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 23,
+            color: actif ? scheme.primary : scheme.onSurfaceVariant,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final bool actif = states.contains(WidgetState.selected);
+          return Styles.texteCorps.copyWith(
+            fontSize: 12,
+            fontWeight: actif ? FontWeight.w600 : FontWeight.w400,
+            color: actif
+                ? scheme.primary
+                : scheme.brightness == Brightness.light
+                ? AppCouleurs.grisNavigationSurClair
+                : scheme.onSurfaceVariant,
+          );
+        }),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,
@@ -204,9 +256,13 @@ abstract final class AppTheme {
 /// Styles typographiques partagés. Les couleurs ne sont pas figées ici :
 /// elles viennent du [Theme] courant pour fonctionner en clair comme en sombre.
 abstract final class Styles {
-  /// Police embarquée : aucun téléchargement au runtime, rendu identique
-  /// dans les tests, le web et les applications natives.
-  static const String police = 'Poppins';
+  /// Police UI embarquée (titres, corps, contrôles) : supporte nativement
+  /// `tnum`, aucun téléchargement au runtime.
+  static const String police = 'PlusJakartaSans';
+
+  /// Police monospace éditoriale réservée aux montants en F CFA pour un
+  /// alignement chiffré mécanique dans toute l'application.
+  static const String policeMontant = 'IBMPlexMono';
 
   static const TextStyle texteEnTete = TextStyle(
     fontFamily: police,
@@ -228,25 +284,35 @@ abstract final class Styles {
   );
 
   static const TextStyle texteMontant = TextStyle(
-    fontFamily: police,
-    fontSize: 36,
+    fontFamily: policeMontant,
+    fontSize: 34,
     fontWeight: FontWeight.w700,
-    letterSpacing: -1.5,
+    letterSpacing: -1.0,
     fontFeatures: [FontFeature.tabularFigures()],
   );
 
   static const TextStyle texteMontantCompact = TextStyle(
-    fontFamily: police,
-    fontSize: 18,
+    fontFamily: policeMontant,
+    fontSize: 17,
     fontWeight: FontWeight.w700,
+    letterSpacing: -0.3,
     fontFeatures: [FontFeature.tabularFigures()],
   );
 
-  /// Revenu : seul accent coloré. Dépense : couleur de texte neutre.
+  /// Revenu en teal, dépense dans la couleur du texte courant.
   static Color couleurRevenu(BuildContext context) =>
       Theme.of(context).colorScheme.primary;
 
   static Color couleurDepense(BuildContext context) =>
+      Theme.of(context).colorScheme.onSurface;
+
+  static Color couleurMontantDepense(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? AppCouleurs.montantDepenseSurSombre
+      : AppCouleurs.montantDepenseSurClair;
+
+  /// Actions neutres, dont « Supprimer ».
+  static Color couleurNeutreAction(BuildContext context) =>
       Theme.of(context).colorScheme.onSurface;
 
   static Color surfaceSecondaire(BuildContext context) =>

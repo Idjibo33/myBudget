@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:suivi_budget/models/etats/etat_onglet_transaction.dart';
 import 'package:suivi_budget/views/transactions/depenses/ajouter_depense_view.dart';
+import 'package:suivi_budget/views/transactions/epargne/ajouter_epargne_view.dart';
 import 'package:suivi_budget/views/transactions/revenus/ajouter_revenu_view.dart';
 
 /// Formulaire d'ajout avec deux onglets explicites.
@@ -10,14 +11,19 @@ import 'package:suivi_budget/views/transactions/revenus/ajouter_revenu_view.dart
 /// thème pendant la reconstruction du `TabBarView`. Un état simple et un
 /// `switch` exhaustif évitent toute animation de contrôleur.
 class AjouterTransaction extends StatefulWidget {
-  const AjouterTransaction({super.key});
+  const AjouterTransaction({
+    super.key,
+    this.ongletInitial = EtatOngletTransaction.revenu,
+  });
+
+  final EtatOngletTransaction ongletInitial;
 
   @override
   State<AjouterTransaction> createState() => _AjouterTransactionState();
 }
 
 class _AjouterTransactionState extends State<AjouterTransaction> {
-  EtatOngletTransaction _onglet = EtatOngletTransaction.revenu;
+  late EtatOngletTransaction _onglet = widget.ongletInitial;
 
   /// Transition nommée : un choix identique ne reconstruit pas l'écran.
   void choisirOnglet(EtatOngletTransaction nouvelOnglet) {
@@ -30,6 +36,7 @@ class _AjouterTransactionState extends State<AjouterTransaction> {
   Widget vueSelectionnee() => switch (_onglet) {
     EtatOngletTransaction.revenu => const AjouterRevenuView(),
     EtatOngletTransaction.depense => const AjouterDepenseView(),
+    EtatOngletTransaction.epargne => const AjouterEpargneView(),
   };
 
   @override

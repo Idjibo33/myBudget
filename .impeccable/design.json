@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T01:57:00+01:00",
+  "title": "Design System: MyBudget",
+  "extensions": {
+    "colorMeta": {
+      "teal-profond": {
+        "role": "primary",
+        "displayName": "Teal Profond",
+        "canonical": "#00796B",
+        "tonalRamp": [
+          "oklch(22% 0.04 180)",
+          "oklch(32% 0.06 180)",
+          "oklch(42% 0.08 180)",
+          "oklch(52% 0.09 180)",
+          "oklch(64% 0.09 180)",
+          "oklch(76% 0.07 180)",
+          "oklch(88% 0.04 180)",
+          "oklch(95% 0.02 180)"
+        ]
+      },
+      "menthe-lumineuse": {
+        "role": "primary",
+        "displayName": "Menthe Lumineuse",
+        "canonical": "#2DD4BF",
+        "tonalRamp": [
+          "oklch(24% 0.05 178)",
+          "oklch(36% 0.08 178)",
+          "oklch(48% 0.10 178)",
+          "oklch(60% 0.12 178)",
+          "oklch(72% 0.13 178)",
+          "oklch(80% 0.12 178)",
+          "oklch(89% 0.06 178)",
+          "oklch(96% 0.02 178)"
+        ]
+      },
+      "brume-teal": {
+        "role": "primary",
+        "displayName": "Brume Teal",
+        "canonical": "#E6F4F1",
+        "tonalRamp": [
+          "oklch(22% 0.03 176)",
+          "oklch(34% 0.04 176)",
+          "oklch(48% 0.04 176)",
+          "oklch(62% 0.04 176)",
+          "oklch(74% 0.03 176)",
+          "oklch(84% 0.03 176)",
+          "oklch(92% 0.02 176)",
+          "oklch(96% 0.015 176)"
+        ]
+      },
+      "teal-nuit": {
+        "role": "primary",
+        "displayName": "Teal Nuit",
+        "canonical": "#0E3B36",
+        "tonalRamp": [
+          "oklch(18% 0.03 178)",
+          "oklch(26% 0.04 178)",
+          "oklch(34% 0.05 178)",
+          "oklch(46% 0.06 178)",
+          "oklch(58% 0.06 178)",
+          "oklch(72% 0.05 178)",
+          "oklch(86% 0.03 178)",
+          "oklch(94% 0.015 178)"
+        ]
+      },
+      "blanc-pur": {
+        "role": "neutral",
+        "displayName": "Blanc Pur",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0A0A0A",
+          "#141414",
+          "#2B2B2B",
+          "#525252",
+          "#767676",
+          "#A3A3A3",
+          "#E6E6E6",
+          "#FFFFFF"
+        ]
+      },
+      "encre-noire": {
+        "role": "neutral",
+        "displayName": "Encre Noire",
+        "canonical": "#0A0A0A",
+        "tonalRamp": [
+          "#0A0A0A",
+          "#141414",
+          "#2B2B2B",
+          "#525252",
+          "#767676",
+          "#A3A3A3",
+          "#E6E6E6",
+          "#F5F5F5"
+        ]
+      },
+      "papier-neutre": {
+        "role": "neutral",
+        "displayName": "Papier Neutre",
+        "canonical": "#F5F5F5",
+        "tonalRamp": [
+          "#141414",
+          "#2B2B2B",
+          "#4A4A4A",
+          "#767676",
+          "#A3A3A3",
+          "#CCCCCC",
+          "#E6E6E6",
+          "#F5F5F5"
+        ]
+      },
+      "ardoise-sombre": {
+        "role": "neutral",
+        "displayName": "Ardoise Sombre",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "#0A0A0A",
+          "#141414",
+          "#2B2B2B",
+          "#4A4A4A",
+          "#767676",
+          "#A3A3A3",
+          "#D4D4D4",
+          "#F5F5F5"
+        ]
+      },
+      "filet-clair": {
+        "role": "neutral",
+        "displayName": "Filet Clair",
+        "canonical": "#E6E6E6",
+        "tonalRamp": [
+          "#141414",
+          "#2B2B2B",
+          "#525252",
+          "#767676",
+          "#A3A3A3",
+          "#C8C8C8",
+          "#E6E6E6",
+          "#F5F5F5"
+        ]
+      },
+      "filet-sombre": {
+        "role": "neutral",
+        "displayName": "Filet Sombre",
+        "canonical": "#2B2B2B",
+        "tonalRamp": [
+          "#0A0A0A",
+          "#141414",
+          "#2B2B2B",
+          "#4A4A4A",
+          "#767676",
+          "#A3A3A3",
+          "#D4D4D4",
+          "#F5F5F5"
+        ]
+      },
+      "gris-ardoise": {
+        "role": "neutral",
+        "displayName": "Gris Ardoise",
+        "canonical": "#767676",
+        "tonalRamp": [
+          "#141414",
+          "#2B2B2B",
+          "#4D4D4D",
+          "#767676",
+          "#949494",
+          "#B5B5B5",
+          "#D9D9D9",
+          "#F5F5F5"
+        ]
+      },
+      "gris-cendre": {
+        "role": "neutral",
+        "displayName": "Gris Cendre",
+        "canonical": "#A3A3A3",
+        "tonalRamp": [
+          "#141414",
+          "#2B2B2B",
+          "#525252",
+          "#767676",
+          "#A3A3A3",
+          "#C2C2C2",
+          "#E0E0E0",
+          "#F5F5F5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display (Montant Solde)",
+        "purpose": "Solde principal dans SoldeWidget avec chiffres tabulaires."
+      },
+      "headline": {
+        "displayName": "Headline (En-tête)",
+        "purpose": "Titres de sections et écrans principaux (17px dans AppBar)."
+      },
+      "amount-compact": {
+        "displayName": "Montant Compact",
+        "purpose": "Montants des lignes de transaction, flux mensuels et disponible budgétaire."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Catégories, libellés de boutons primaires et onglets actifs."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texte courant, champs de saisie, chips de montants rapides et snackbars."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Dates formatées, périodes budgétaires et métadonnées secondaires."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Transitions d'état Material 3 sobres (focus, sélection de chip, changement d'onglet)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile-max", "value": "600px" },
+      { "name": "dialog-min", "value": "900px" },
+      { "name": "desktop-min", "value": "1000px" },
+      { "name": "content-max", "value": "600px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Bouton d'action principal pleine largeur (52px de hauteur, rayon 12px, plat).",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Enregistrer la transaction</button>",
+      "css": ".ds-btn-primary { font-family: Poppins, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: -0.2px; background: #00796B; color: #FFFFFF; border: none; border-radius: 12px; min-height: 52px; padding: 0 24px; cursor: pointer; transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms; } .ds-btn-primary:hover { background: #00695C; } .ds-btn-primary:active { opacity: 0.9; } .ds-btn-primary:focus-visible { outline: 2px solid #00796B; outline-offset: 2px; }"
+    },
+    {
+      "name": "Floating Action Button",
+      "kind": "button",
+      "refersTo": "fab",
+      "description": "Bouton circulaire plat (56px, elevation 0) dédié à l'ajout rapide d'une transaction.",
+      "html": "<button class=\"ds-fab\" type=\"button\" aria-label=\"Ajouter une transaction\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button>",
+      "css": ".ds-fab { width: 56px; height: 56px; border-radius: 9999px; border: none; background: #00796B; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1); } .ds-fab:hover { background: #00695C; } .ds-fab:focus-visible { outline: 2px solid #00796B; outline-offset: 3px; }"
+    },
+    {
+      "name": "Filled Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Champ plein sur surface secondaire (12px de rayon), sans bordure au repos et filet 1px teal au focus.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Montant en F CFA\" aria-label=\"Montant en F CFA\" />",
+      "css": ".ds-input { font-family: Poppins, sans-serif; font-size: 14px; font-weight: 400; background: #F5F5F5; color: #0A0A0A; border: 1px solid transparent; border-radius: 12px; padding: 14px 16px; width: 100%; max-width: 320px; transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1); } .ds-input::placeholder { color: #767676; } .ds-input:focus-visible { outline: none; border-color: #00796B; }"
+    },
+    {
+      "name": "Quick-Amount Choice Chips",
+      "kind": "chip",
+      "refersTo": "chip-amount",
+      "description": "Chips compacts (10px de rayon) pour pré-remplir les montants courants en F CFA sans coche.",
+      "html": "<div class=\"ds-chip-group\"><button class=\"ds-chip\" type=\"button\">1 000</button><button class=\"ds-chip ds-chip-selected\" type=\"button\" aria-pressed=\"true\">5 000</button><button class=\"ds-chip\" type=\"button\">10 000</button><button class=\"ds-chip\" type=\"button\">25 000</button></div>",
+      "css": ".ds-chip-group { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { font-family: Poppins, sans-serif; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; background: #F5F5F5; color: #0A0A0A; border: 1px solid #E6E6E6; border-radius: 10px; padding: 6px 12px; cursor: pointer; transition: background-color 150ms, border-color 150ms; } .ds-chip:hover { border-color: #00796B; } .ds-chip-selected { background: #E6F4F1; color: #0A0A0A; border-color: #E6E6E6; } .ds-chip:focus-visible { outline: 2px solid #00796B; outline-offset: 2px; }"
+    },
+    {
+      "name": "Solde Hero Card",
+      "kind": "card",
+      "refersTo": "card-solde",
+      "description": "Carte d'accueil primaryContainer (rayon 24px) avec solde tabulaire, masquage et flux du mois.",
+      "html": "<div class=\"ds-solde\"><div class=\"ds-solde-top\"><span class=\"ds-solde-label\">Solde actuel</span><button class=\"ds-solde-eye\" type=\"button\" aria-label=\"Masquer le solde\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></div><div class=\"ds-solde-amount\">145 000 F CFA</div><hr class=\"ds-solde-divider\" /><div class=\"ds-solde-flows\"><div><div class=\"ds-solde-flow-label\">Revenus du mois</div><div class=\"ds-solde-income\">+210 000 F CFA</div></div><div><div class=\"ds-solde-flow-label\">Dépenses du mois</div><div class=\"ds-solde-expense\">-65 000 F CFA</div></div></div></div>",
+      "css": ".ds-solde { font-family: Poppins, sans-serif; background: #E6F4F1; color: #0A0A0A; border-radius: 24px; padding: 12px 20px 20px; max-width: 380px; } .ds-solde-top { display: flex; align-items: center; justify-content: space-between; } .ds-solde-label { font-size: 14px; } .ds-solde-eye { background: transparent; border: none; color: #0A0A0A; padding: 6px; border-radius: 9999px; cursor: pointer; display: inline-flex; } .ds-solde-eye:hover { background: rgba(10, 10, 10, 0.06); } .ds-solde-amount { font-size: 36px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.15; font-variant-numeric: tabular-nums; margin-top: 4px; } .ds-solde-divider { border: none; border-top: 1px solid rgba(10, 10, 10, 0.18); margin: 12px 0 8px; } .ds-solde-flows { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ds-solde-flow-label { font-size: 13px; margin-bottom: 4px; } .ds-solde-income { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #00796B; } .ds-solde-expense { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0A0A0A; }"
+    },
+    {
+      "name": "Transaction Row",
+      "kind": "custom",
+      "refersTo": "transaction-row",
+      "description": "Ligne de transaction plate avec filet bas 1px, pastille circulaire 40px et flèche directionnelle.",
+      "html": "<div class=\"ds-tx-row\" tabindex=\"0\"><span class=\"ds-tx-badge\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M19 12l-7 7-7-7\"/></svg></span><div class=\"ds-tx-meta\"><div class=\"ds-tx-title\">Alimentation</div><div class=\"ds-tx-date\">01/12/2026</div></div><div class=\"ds-tx-amount\">-15 000</div></div>",
+      "css": ".ds-tx-row { font-family: Poppins, sans-serif; display: flex; align-items: center; gap: 14px; padding: 14px 20px; background: #FFFFFF; border-bottom: 1px solid #E6E6E6; cursor: pointer; transition: background-color 120ms; max-width: 420px; } .ds-tx-row:hover { background: #F5F5F5; } .ds-tx-row:focus-visible { outline: 2px solid #00796B; outline-offset: -2px; } .ds-tx-badge { width: 40px; height: 40px; border-radius: 9999px; background: #F5F5F5; color: #0A0A0A; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; } .ds-tx-meta { flex: 1; min-width: 0; } .ds-tx-title { font-size: 16px; font-weight: 600; letter-spacing: -0.2px; color: #0A0A0A; } .ds-tx-date { font-size: 12px; color: #767676; margin-top: 2px; } .ds-tx-amount { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0A0A0A; }"
+    },
+    {
+      "name": "Budget Envelope Card & Pattern Gauge",
+      "kind": "card",
+      "refersTo": "card-budget",
+      "description": "Carte d'enveloppe (200px, rayon 16px) intégrant JaugeBudget à motifs géométriques sans couleur de statut.",
+      "html": "<div class=\"ds-budget-card ds-budget-selected\" tabindex=\"0\"><div class=\"ds-budget-head\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#00796B\" stroke-width=\"1.9\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M16 13h2\"/></svg><span class=\"ds-budget-name\">Courses du mois</span></div><div class=\"ds-budget-period\">Mensuel</div><div class=\"ds-budget-sub\">42 000 F CFA dépensés sur 50 000 F CFA</div><div class=\"ds-gauge\" role=\"progressbar\" aria-valuenow=\"84\" aria-valuemin=\"0\" aria-valuemax=\"100\"><div class=\"ds-gauge-fill-proche\"></div></div><div class=\"ds-budget-rem\">8 000 F CFA</div><div class=\"ds-budget-caption\">Reste à dépenser</div></div>",
+      "css": ".ds-budget-card { font-family: Poppins, sans-serif; width: 200px; padding: 14px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E6E6E6; color: #0A0A0A; cursor: pointer; transition: border-color 150ms; } .ds-budget-selected { border: 1.6px solid #00796B; } .ds-budget-card:hover { border-color: #00796B; } .ds-budget-head { display: flex; align-items: center; gap: 6px; } .ds-budget-name { font-size: 13px; font-weight: 600; } .ds-budget-period { font-size: 11px; color: #767676; margin-top: 2px; } .ds-budget-sub { font-size: 12px; color: #0A0A0A; margin: 12px 0 8px; } .ds-gauge { height: 10px; border-radius: 8px; background: #F5F5F5; overflow: hidden; margin-bottom: 8px; } .ds-gauge-fill-proche { width: 84%; height: 100%; background: repeating-linear-gradient(-45deg, #00796B 0 4px, #E6F4F1 4px 8px); } .ds-budget-rem { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-budget-caption { font-size: 10px; color: #767676; }"
+    },
+    {
+      "name": "Adaptive Navigation Rail",
+      "kind": "nav",
+      "refersTo": "nav-adaptive",
+      "description": "Rail de navigation tablette/desktop sur surface secondaire séparé par un filet vertical 1px.",
+      "html": "<nav class=\"ds-nav-rail\" aria-label=\"Navigation principale\"><a class=\"ds-nav-item ds-nav-active\" href=\"#\">Accueil</a><a class=\"ds-nav-item\" href=\"#\">Budgets</a><a class=\"ds-nav-item\" href=\"#\">Ajouter</a><a class=\"ds-nav-item\" href=\"#\">Profil</a></nav>",
+      "css": ".ds-nav-rail { font-family: Poppins, sans-serif; display: flex; flex-direction: column; gap: 4px; width: 200px; padding: 12px; background: #F5F5F5; border-right: 1px solid #E6E6E6; } .ds-nav-item { font-size: 14px; font-weight: 400; color: #767676; text-decoration: none; padding: 10px 14px; border-radius: 12px; transition: background-color 150ms, color 150ms; } .ds-nav-item:hover { background: #E6E6E6; color: #0A0A0A; } .ds-nav-active { background: #E6F4F1; color: #00796B; font-weight: 600; } .ds-nav-item:focus-visible { outline: 2px solid #00796B; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le Carnet d'Encre & Teal",
+    "overview": "MyBudget traite la gestion budgétaire quotidienne avec la clarté tranquille d'un grand livre personnel : une encre noire franche sur papier net, ponctuée d'un unique accent minéral teal. L'interface reste sobre et accueillante — rigoureuse dans ses alignements chiffrés, jamais froide comme un tableur et jamais bruyante comme un tableau de bord gamifié.\n\nLe système repose sur la retenue chromatique et la générosité tactile. Aucune couleur de statut (ni rouge d'alerte, ni orange, ni vert feu tricolore) ne vient parasiter la lecture : le sens financier est toujours porté par la typographie, les signes (+ / -), les icônes directionnelles et les motifs géométriques. Chaque surface est strictement plate, structurée par des aplats tonals et des filets fins, afin que le regard se pose immédiatement sur le solde, les enveloppes et la saisie rapide en F CFA.",
+    "keyCharacteristics": [
+      "Palette stricte noir, blanc et teal (zéro couleur de statut), calibrée au contraste WCAG AA en modes clair et sombre.",
+      "Typographie unique Poppins embarquée localement, avec chiffres tabulaires (tnum) sur tous les montants.",
+      "Architecture entièrement plate (elevation: 0) structurée par des aplats tonals et des filets 1px.",
+      "Composants tactiles et rassurants : coins arrondis progressifs (10px à 24px), boutons de 52px de hauteur, champs pleins sans surcharge visuelle.",
+      "Encodage visuel par la forme et le motif : flèches directionnelles pour les flux, hachures géométriques pour l'état des jauges budgétaires."
+    ],
+    "rules": [
+      {
+        "name": "The No-Status-Color Rule",
+        "body": "Aucune couleur rouge, verte ou orange de statut n'est autorisée dans l'application. Les dépenses et les actions destructives (« Supprimer ») utilisent onSurface, les revenus utilisent primary, et les graphiques de répartition dérivent exclusivement leurs nuances de primary, onSurface et onSurfaceVariant (AppCouleurs.paletteRepartition).",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Tout montant chiffré (display et amount-compact) active obligatoirement FontFeature.tabularFigures() (tnum) afin que les milliers séparés à la française et les colonnes de montants restent parfaitement alignés.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Les surfaces restent strictement plates (elevation: 0, sans teinte Material de surface). Toute séparation de zone doit passer par un changement de fond tonal ou un filet 1px, jamais par une ombre portée.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Pattern-Over-Color Rule",
+        "body": "Un état d'alerte ou de dépassement s'exprime par la géométrie (hachures, épaisseur de bordure, icône ou signe), jamais par l'introduction d'une teinte d'erreur rouge ou orange.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do toujours utiliser AppCouleurs et Theme.of(context).colorScheme (lib/constants.dart) plutôt que des couleurs codées en dur dans les widgets.",
+      "Do distinguer revenus et dépenses par la combinaison couleur (primary vs onSurface) + signe (+ vs -) + flèche directionnelle (arrow_upward vs arrow_downward).",
+      "Do activer les chiffres tabulaires (FontFeature.tabularFigures()) sur chaque montant et utiliser FormatMontant pour le formatage en F CFA.",
+      "Do maintenir elevation: 0 et structurer les sections avec des aplats tonals (surfaceContainerHighest, primaryContainer) et des filets 1px (outlineVariant).",
+      "Do encoder les paliers de progression ou de dépassement par des motifs géométriques (comme JaugeBudget) et un texte explicite."
+    ],
+    "donts": [
+      "Don't introduire de couleurs de statut (rouge, orange, jaune, vert) pour les dépenses, les dépassements de budget ou les boutons de suppression.",
+      "Don't ajouter d'ombres portées, de dégradés décoratifs ou de surfaceTintColor Material 3 sur les cartes, boutons ou barres de navigation.",
+      "Don't charger de police distante au runtime : toute la typographie repose sur la police Poppins embarquée dans assets/fonts/.",
+      "Don't descendre sous 52px de hauteur sur les boutons primaires d'action ou négliger le basculement adaptatif (600px / 900px / 1000px)."
+    ]
+  }
+}

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:gap/gap.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/etats/type_categorie.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/icone_type_transaction.dart';
 import 'package:suivi_budget/models/helpers/responsive.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/views/widgets/transaction_details_view.dart';
@@ -44,15 +46,27 @@ class TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool estRevenu = transaction.type == "Revenu";
-    final Color couleurMontant = estRevenu
+    final TypeCategorie typeCategorie = transaction.typeCategorie;
+    final bool estPositif = switch (typeCategorie) {
+      TypeCategorie.revenu || TypeCategorie.epargneAjout => true,
+      TypeCategorie.depense || TypeCategorie.epargneRetrait => false,
+    };
+    final Color couleurIcone = estPositif
         ? Styles.couleurRevenu(context)
         : Styles.couleurDepense(context);
+    final Color couleurMontant = estPositif
+        ? couleurIcone
+        : Styles.couleurMontantDepense(context);
+    final IconData icone = iconeTypeTransaction(typeCategorie);
+    final String description = transaction.description.trim();
+    final bool aDescription =
+        description.isNotEmpty &&
+        description.toLowerCase() != transaction.category.trim().toLowerCase();
 
     return InkWell(
       onTap: () => ouvrirDetails(context),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(color: Styles.bordure(context), width: 1),
@@ -68,13 +82,14 @@ class TransactionCard extends StatelessWidget {
                 color: Styles.surfaceSecondaire(context),
               ),
               child: Icon(
-                estRevenu ? Icons.arrow_upward : Icons.arrow_downward,
+                icone,
                 size: 19,
-                color: couleurMontant,
+                color: couleurIcone,
               ),
             ),
-            const Gap(14),
+            const Gap(12),
             Expanded(
+              flex: 2,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -84,34 +99,55 @@ class TransactionCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const Gap(2),
-                  Text(
-                    formaterDate(transaction.date),
-                    style: Styles.texteCorps.copyWith(
-                      fontSize: 12,
-                      color: Styles.texteSecondaire(context),
+                  if (aDescription) ...[
+                    const Gap(2),
+                    Text(
+                      description,
+                      style: Styles.texteCorps.copyWith(
+                        fontSize: 12,
+                        color: Styles.texteSecondaire(context),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  ],
                 ],
               ),
             ),
             const Gap(8),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Text(
-                  FormatMontant.afficherAvecSigne(
-                    transaction.montant,
-                    estRevenu: estRevenu,
-                    devise: false,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      FormatMontant.afficherAvecSigne(
+                        transaction.montant,
+                        estRevenu: estPositif,
+                        devise: false,
+                      ),
+                      style: Styles.texteMontantCompact.copyWith(
+                        color: couleurMontant,
+                      ),
+                    ),
                   ),
-                  style: Styles.texteMontantCompact.copyWith(
-                    color: couleurMontant,
+                  const Gap(2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      formaterDate(transaction.date),
+                      style: Styles.texteCorps.copyWith(
+                        fontSize: 11,
+                        color: Styles.texteSecondaire(context),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ],

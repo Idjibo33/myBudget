@@ -1,11 +1,17 @@
+import 'package:suivi_budget/views/transactions/confirmer_depense.dart';
+import 'package:suivi_budget/views/budgets/widgets/creer_budget_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/budget.dart';
+import 'package:suivi_budget/models/categorie.dart';
+import 'package:suivi_budget/models/etats/selection_budget_formulaire.dart';
 import 'package:suivi_budget/models/etats/validation_transaction.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
+import 'package:suivi_budget/views/transactions/budget_section.dart';
 import 'package:suivi_budget/views/transactions/custom_montant_textfield.dart';
 import 'package:suivi_budget/views/transactions/date_transaction_card.dart';
 import 'package:suivi_budget/views/transactions/depenses/categorie_section.dart';
@@ -15,8 +21,8 @@ import 'package:suivi_budget/views/widgets/custom_textfield_widget.dart';
 
 /// Formulaire partagé par la création d'un revenu et d'une dépense.
 ///
-/// L'état du formulaire appartient à ce widget ; les écrans `Revenu` et
-/// `Depense` ne sont que des adaptateurs qui fixent le type de transaction.
+/// La catégorie et l'enveloppe viennent de la base : le type de la transaction
+/// est déduit de la catégorie, jamais saisi séparément.
 class FormulaireTransactionWidget extends StatefulWidget {
   /// Valeur exacte attendue par la base : `"Revenu"` ou `"Depense"`.
   final String type;
@@ -32,40 +38,67 @@ class _FormulaireTransactionWidgetState
     extends State<FormulaireTransactionWidget> {
   final TextEditingController montantText = TextEditingController();
   final TextEditingController descriptionText = TextEditingController();
-  String categorie = "";
+  Categorie? _categorie;
+  SelectionBudgetFormulaire _selectionBudget =
+      const SelectionBudgetAutomatique();
   DateTime date = DateTime.now();
+  String? _erreurMontant;
 
   bool get estRevenu => widget.type == 'Revenu';
 
   @override
+  void initState() {
+    super.initState();
+    montantText.addListener(_effacerErreurMontant);
+  }
+
+  void _effacerErreurMontant() {
+    if (_erreurMontant != null) {
+      setState(() => _erreurMontant = null);
+    }
+  }
+
+  @override
   void dispose() {
+    montantText.removeListener(_effacerErreurMontant);
     montantText.dispose();
     descriptionText.dispose();
     super.dispose();
   }
 
-  Future<void> enregistrer(DatabaseProvider database) async {
-    final ResultatValidationMontant resultat = validerMontant(
-      montantText.text,
-      soldeDisponible: estRevenu ? null : database.soldeTotal(),
-    );
+  Future<void> enregistrer(
+    DatabaseProvider database, {
+    required Categorie categorie,
+    required Budget? budget,
+  }) async {
+    final resultat = validerMontant(montantText.text);
     if (resultat is! MontantValide) {
-      showErrorSnackbar(context, (resultat as MontantInvalide).message);
+      final String message = (resultat as MontantInvalide).message;
+      setState(() => _erreurMontant = message);
       return;
     }
 
-    await database.addTransaction(
+    if (!estRevenu && !await confirmerDepense(
+      context, database, budget: budget, montant: resultat.montant, date: date,
+    )) return;
+    if (!mounted) return;
+
+    final bool reussi = await database.addTransaction(
       context,
       transaction: Transaction(
         montant: resultat.montant,
-        category: categorie,
+        category: categorie.nom,
+        categorieId: categorie.id ?? 0,
+        budgetId: budget?.id,
         description: descriptionText.text.trim(),
-        type: widget.type,
+        type: categorie.type,
         date: date.toString(),
       ),
     );
-    montantText.clear();
-    descriptionText.clear();
+    if (reussi && mounted) {
+      montantText.clear();
+      descriptionText.clear();
+    }
   }
 
   Widget libelle(String texte) {
@@ -92,25 +125,65 @@ class _FormulaireTransactionWidgetState
             width: largeur,
             child: Consumer<DatabaseProvider>(
               builder: (context, database, child) {
+                final List<Categorie> categories = estRevenu
+                    ? database.categoriesRevenu
+                    : database.categoriesDepense;
+                final Categorie? categorie =
+                    _categorie != null &&
+                        categories.any((item) => item.id == _categorie!.id)
+                    ? _categorie
+                    : categories.firstOrNull;
+                final Budget? budget = _selectionBudget.resoudre(
+                  database.budgets,
+                );
+
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   children: [
                     libelle('MONTANT'),
                     const Gap(8),
-                    CustomMontantTextfield(montantController: montantText),
+                    CustomMontantTextfield(
+                      montantController: montantText,
+                      erreur: _erreurMontant,
+                      grandFormat: true,
+                    ),
                     const Gap(12),
                     libelle('MONTANTS FRÉQUENTS'),
                     const Gap(8),
-                    MontantsSuggeresWidget(controleur: montantText),
+                    Center(
+                      child: MontantsSuggeresWidget(controleur: montantText),
+                    ),
                     const Gap(24),
                     libelle('CATÉGORIE'),
                     const Gap(8),
                     CategorieSection(
-                      categorieChoisie: categorie,
-                      typeCategorie: widget.type,
-                      choixVal: (val) => setState(() => categorie = val),
+                      categories: categories,
+                      categorieChoisieId: categorie?.id,
+                      choixVal: (choix) => setState(() => _categorie = choix),
                     ),
                     const Gap(24),
+                    if (!estRevenu) ...[
+                      libelle('BUDGET'),
+                      const Gap(8),
+                      BudgetSection(
+                        budgets: database.budgets,
+                        budgetChoisiId: budget?.id,
+                        autoriserSansBudget: true,
+                        onSansBudget: () => setState(
+                          () =>
+                              _selectionBudget = const SelectionBudgetAucun(),
+                        ),
+                        choixVal: (choix) => setState(
+                          () => _selectionBudget = SelectionBudgetChoisi(choix),
+                        ),
+                      ),
+                      const Gap(24),
+                      if (database.budgets.isEmpty)
+                        TextButton(
+                          onPressed: () => CreerBudgetDialog.afficher(context),
+                          child: const Text('Créer un budget'),
+                        ),
+                    ],
                     libelle('DESCRIPTION'),
                     const Gap(8),
                     CustomTextfieldWidget(
@@ -130,7 +203,20 @@ class _FormulaireTransactionWidgetState
                     const Gap(28),
                     CustomFilledButtonWidget(
                       texte: "Enregistrer transaction",
-                      action: () => enregistrer(database),
+                      action: () async {
+                        if (categorie == null) {
+                          showErrorSnackbar(
+                            context,
+                            'Une catégorie est nécessaire',
+                          );
+                          return;
+                        }
+                        await enregistrer(
+                          database,
+                          categorie: categorie,
+                          budget: estRevenu ? null : budget,
+                        );
+                      },
                       chargement: database.chargement,
                     ),
                   ],

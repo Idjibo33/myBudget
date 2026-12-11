@@ -1,20 +1,20 @@
 # Politique de Confidentialité — MyBudget
 
-**Dernière mise à jour : 17 septembre 2026**  
+**Dernière mise à jour : 4 décembre 2026**  
 **Application : MyBudget** (`com.mybudget.app`) — version 1.0.0  
 **Éditeur : MyBudget (Ismaël)**  
 **Contact : djiboismaelzeno@gmail.com**
 
-> **Résumé en une phrase :** MyBudget fonctionne **100% hors-ligne**. Aucune donnée n'est collectée, transmise ou stockée sur un serveur. Tout reste sur votre appareil.
+> **Résumé en une phrase :** MyBudget stocke **100 % de vos données localement** sur votre appareil. Aucune donnée personnelle ni financière n'est collectée, transmise ou stockée sur un serveur. La seule requête réseau possible est une vérification **manuelle** de mise à jour sur GitHub Releases lorsque vous appuyez sur le bouton dédié dans Profil.
 
 ---
 
 ## 1. Principe — Offline-first
 
-MyBudget est une application de gestion budgétaire locale (`lib/Services/database/transaction_database.dart:9`, `floor` + `sqflite`).  
+MyBudget est une application de gestion budgétaire locale (`lib/services/database/transaction_database.dart`, `floor` + `sqflite`).  
 - Pas de création de compte, pas de serveur, pas de SDK analytics/publicitaire.  
-- Pas de permission `INTERNET` déclarée (`android/app/src/main/AndroidManifest.xml`).  
-- Aucun transfert réseau n'est effectué dans cette version 100 % locale.
+- **100 % silencieux hors ligne par défaut** : aucune requête réseau n'est lancée au démarrage ni en arrière-plan.  
+- La permission `INTERNET` est utilisée **uniquement** lorsque vous appuyez manuellement sur « Vérifier les mises à jour » dans l'écran Profil : l'application effectue alors une requête HTTPS en lecture seule vers l'API publique GitHub Releases (`https://api.github.com/repos/Idjibo33/myBudget/releases/latest`) pour comparer le numéro de version. Aucune donnée personnelle, aucun identifiant et aucune donnée financière n'est envoyé.
 
 ## 2. Données que vous saisissez
 
@@ -37,7 +37,10 @@ Elles ne quittent jamais l'appareil sauf si **vous** les exportez (fonctionnalit
 
 | Permission | Pourquoi | Optionnel ? |
 |---|---|---|
-| `USE_BIOMETRIC` (`AndroidManifest.xml:2`) | Déverrouiller l'app via empreinte/visage/code appareil (`lib/Services/Local Auth/local_auth.dart:7`, `lib/views/Accueil/accueil_screen.dart:28`). Implémentation `local_auth` avec fallback gracieux : si biométrie indisponible, l'app s'ouvre sans bloquer | Oui — refus = accès direct (pas de `exit(0)`) |
+| `USE_BIOMETRIC` (`AndroidManifest.xml`) | Déverrouiller l'app via empreinte/visage/code appareil (`local_auth`). Fallback gracieux si la biométrie est indisponible | Oui — refus = accès direct |
+| `POST_NOTIFICATIONS` (`AndroidManifest.xml`) | Afficher des rappels locaux personnalisables (rappel de saisie récurrent et alertes J-7 / J-1 avant l'échéance d'un objectif d'épargne). **Désactivé par défaut**, demandé uniquement lors de l'activation par vous dans Profil | Oui — désactivé par défaut |
+| `RECEIVE_BOOT_COMPLETED` (`AndroidManifest.xml`) | Replanifier automatiquement vos rappels locaux après un redémarrage du téléphone (uniquement si vous avez activé des rappels) | Oui — inactif si aucun rappel activé |
+| `INTERNET` (`AndroidManifest.xml`) | Uniquement sur action manuelle (« Vérifier les mises à jour » dans Profil) pour interroger l'API publique GitHub Releases (`releases/latest`) et ouvrir la page de téléchargement. Aucune requête automatique ni en arrière-plan | Oui — l'app fonctionne intégralement hors ligne |
 
 Aucune autre permission (localisation, contacts, stockage, caméra, micro).
 
@@ -94,14 +97,14 @@ Toute mise à jour de cette politique sera publiée dans ce fichier avec nouvell
 
 ### English Summary (for Play Console reviewers)
 
-**MyBudget is fully offline.** All budget data (amount, category, description, type, date) is stored locally with `Floor/sqflite` and never sent to any server. No account, no internet permission, no analytics, no ads, no backend. Only optional `USE_BIOMETRIC` for local authentication. Data stays on device until user deletes it or uninstalls the app.
+**MyBudget is offline-first and 100% local.** All budget data (amounts, categories, budgets, savings goals, dates) is stored locally with `Floor/sqflite` and never sent to any server. No account, no analytics, no ads, no backend. Optional permissions: `USE_BIOMETRIC` (local unlock), `POST_NOTIFICATIONS` & `RECEIVE_BOOT_COMPLETED` (opt-in local reminders, disabled by default), and `INTERNET` (used strictly on explicit user tap on "Check for updates" in Profile to perform a read-only GET request to public GitHub Releases API with zero user data transmitted). Data stays on device until the user deletes it or uninstalls the app.
 
 ---
 
 ### Hébergement requis Play Store
 
 Play Console exige une **URL publique** pour cette politique. Hébergez ce fichier tel quel sur :
-- GitHub Pages : `https://idjibo33.github.io/suivi_budget/PRIVACY.md`
+- GitHub Pages : `https://idjibo33.github.io/myBudget/PRIVACY.md`
 
 Puis coller l'URL dans **Play Console > Fiche Play Store > Politique de confidentialité**.
 

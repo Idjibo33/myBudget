@@ -25,7 +25,8 @@ jobs:
       # sqflite_common_ffi_web télécharge un wasm figé (2.4.6) incompatible avec
       # la version de sqlite3 résolue : on régénère des binaires cohérents.
       - run: python3 scripts/setup_web_sqlite.py
-      - run: flutter build web --release
+      - run: flutter build web --release --wasm
+      - run: python3 scripts/versionner_build_web.py build/web
 
   # La saveur est déduite de la branche poussée : main → prod, develop → dev.
   # Les jobs de release ne tournent que sur push (jamais sur PR).
@@ -59,27 +60,41 @@ jobs:
           echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
-      - name: Build Android (AAB prod / APK dev)
+      - name: Build Android (AAB + APK par ABI)
         shell: bash
         run: |
-          # Les symboles sont retirés du binaire et archivés à part pour
-          # pouvoir symboliser les stack traces avec `flutter symbolize`.
+          # --split-per-abi divise la taille de l'APK par ~3 (~18 Mo en arm64-v8a
+          # au lieu de ~58 Mo en universel). Les symboles sont archivés à part
+          # pour symboliser les stack traces avec `flutter symbolize`.
           if [ "$FLAVOR" = "prod" ]; then
             flutter build appbundle --release --flavor prod \
               --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=prod \
               --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
+            flutter build apk --release --flavor prod --split-per-abi \
+              --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=prod \
+              --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
+            cp build/app/outputs/bundle/prodRelease/app-prod-release.aab \
+              "$GITHUB_WORKSPACE/mybudget-android.aab"
+            cp build/app/outputs/flutter-apk/app-arm64-v8a-prod-release.apk \
+              "$GITHUB_WORKSPACE/mybudget-android-arm64.apk"
+            cp build/app/outputs/flutter-apk/app-armeabi-v7a-prod-release.apk \
+              "$GITHUB_WORKSPACE/mybudget-android-armeabi.apk"
           else
-            flutter build apk --release --flavor dev \
+            flutter build apk --release --flavor dev --split-per-abi \
               --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=dev \
               --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
+            cp build/app/outputs/flutter-apk/app-arm64-v8a-dev-release.apk \
+              "$GITHUB_WORKSPACE/mybudget-dev-android-arm64.apk"
+            cp build/app/outputs/flutter-apk/app-armeabi-v7a-dev-release.apk \
+              "$GITHUB_WORKSPACE/mybudget-dev-android-armeabi.apk"
           fi
       - name: Upload Android
         uses: actions/upload-artifact@v7
         with:
           name: mybudget-${{ env.FLAVOR }}-android-${{ env.SHORT_SHA }}
           path: |
-            build/app/outputs/bundle/prodRelease/*.aab
-            build/app/outputs/flutter-apk/app-dev-release.apk
+            mybudget-*.aab
+            mybudget-*.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload symboles Android
@@ -119,12 +134,13 @@ jobs:
       - name: Archive le .app
         run: |
           cd build/ios/iphonesimulator
-          zip -q -r "$GITHUB_WORKSPACE/mybudget-${FLAVOR}-ios-simulator-${SHORT_SHA}.zip" Runner.app
+          PREFIX=$([ "$FLAVOR" = "prod" ] && echo "mybudget" || echo "mybudget-dev")
+          zip -q -r "$GITHUB_WORKSPACE/${PREFIX}-ios-simulator.zip" Runner.app
       - name: Upload iOS
         uses: actions/upload-artifact@v7
         with:
           name: mybudget-${{ env.FLAVOR }}-ios-simulator-${{ env.SHORT_SHA }}
-          path: mybudget-*-ios-simulator-*.zip
+          path: mybudget*-ios-simulator.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -150,19 +166,25 @@ jobs:
       - name: Build Web
         shell: bash
         run: |
+          VERSION_WEB=$(awk '/^version:/ {print $2; exit}' pubspec.yaml | cut -d'+' -f1)
+          VERSION_WEB="$VERSION_WEB+$GITHUB_RUN_NUMBER"
           if [ "$FLAVOR" = "prod" ]; then
-            flutter build web --release --base-href=/suivi_budget/ \
-              --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=prod
+            flutter build web --release --wasm --base-href=/myBudget/ \
+              --build-number "$GITHUB_RUN_NUMBER" --dart-define=APP_FLAVOR=prod \
+              --dart-define="APP_VERSION=$VERSION_WEB"
           else
-            flutter build web --release --base-href=/suivi_budget/dev/ \
-              --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=dev
+            flutter build web --release --wasm --base-href=/myBudget/dev/ \
+              --build-number "$GITHUB_RUN_NUMBER" --dart-define=APP_FLAVOR=dev \
+              --dart-define="APP_VERSION=$VERSION_WEB"
             python3 scripts/patch_web_dev.py build/web
           fi
+          python3 scripts/versionner_build_web.py build/web
           cp PRIVACY.md build/web/PRIVACY.md
-          # Flutter copie toujours canvaskit/ dans build/web, mais avec le CDN
-          # actif (défaut) l'app charge ces fichiers depuis gstatic.com. On les
-          # retire pour ne pas publier ~37 Mo inutilisés. Le service worker ne
-          # les pré-cache pas ; on garde le dossier si le CDN n'est pas utilisé.
+          # Flutter copie toujours canvaskit/ (CanvasKit + Skwasm) dans build/web,
+          # mais avec le CDN actif (défaut) l'app charge ces fichiers depuis
+          # gstatic.com. On les retire pour ne pas publier ~37 Mo inutilisés. Le
+          # service worker ne les pré-cache pas ; on garde le dossier si le CDN
+          # n'est pas utilisé.
           if grep -q "gstatic.com" build/web/flutter_bootstrap.js; then
             rm -rf build/web/canvaskit
           else
@@ -210,12 +232,13 @@ jobs:
       - name: Archive Linux
         run: |
           cd build/linux/x64/release
-          tar -czf "$GITHUB_WORKSPACE/mybudget-${FLAVOR}-linux-${SHORT_SHA}.tar.gz" bundle
+          PREFIX=$([ "$FLAVOR" = "prod" ] && echo "mybudget" || echo "mybudget-dev")
+          tar -czf "$GITHUB_WORKSPACE/${PREFIX}-linux-x64.tar.gz" bundle
       - name: Upload Linux
         uses: actions/upload-artifact@v7
         with:
           name: mybudget-${{ env.FLAVOR }}-linux-${{ env.SHORT_SHA }}
-          path: mybudget-*-linux-*.tar.gz
+          path: mybudget*-linux-x64.tar.gz
           if-no-files-found: error
           retention-days: 14
       - name: Upload symboles Linux
@@ -252,12 +275,13 @@ jobs:
       - name: Archive Windows
         shell: pwsh
         run: |
-          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "mybudget-$env:FLAVOR-windows-$env:SHORT_SHA.zip"
+          $prefix = if ($env:FLAVOR -eq "prod") { "mybudget" } else { "mybudget-dev" }
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "$prefix-windows-x64.zip"
       - name: Upload Windows
         uses: actions/upload-artifact@v7
         with:
           name: mybudget-${{ env.FLAVOR }}-windows-${{ env.SHORT_SHA }}
-          path: mybudget-*-windows-*.zip
+          path: mybudget*-windows-x64.zip
           if-no-files-found: error
           retention-days: 14
       - name: Upload symboles Windows
@@ -267,3 +291,87 @@ jobs:
           path: symbols/windows-${{ env.FLAVOR }}/
           if-no-files-found: error
           retention-days: 14
+
+  # Publie les binaires téléchargeables dans l'onglet Releases de GitHub :
+  # - develop → pré-version glissante (tag `dev`, marquée Pre-release)
+  # - main    → version officielle (tag `v<version>+<run_number>`, marquée Latest)
+  publish-release:
+    if: github.event_name == 'push'
+    needs: [release-android, release-ios, release-linux, release-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      FLAVOR: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Métadonnées de release
+        run: |
+          SHORT_SHA=$(echo '${{ github.sha }}' | cut -c1-7)
+          APP_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)
+          echo "SHORT_SHA=$SHORT_SHA" >> "$GITHUB_ENV"
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+      - name: Télécharge l'artifact Android
+        uses: actions/download-artifact@v8
+        with:
+          name: mybudget-${{ env.FLAVOR }}-android-${{ env.SHORT_SHA }}
+          path: release-assets
+      - name: Télécharge l'artifact Linux
+        uses: actions/download-artifact@v8
+        with:
+          name: mybudget-${{ env.FLAVOR }}-linux-${{ env.SHORT_SHA }}
+          path: release-assets
+      - name: Télécharge l'artifact Windows
+        uses: actions/download-artifact@v8
+        with:
+          name: mybudget-${{ env.FLAVOR }}-windows-${{ env.SHORT_SHA }}
+          path: release-assets
+      - name: Télécharge l'artifact iOS simulateur
+        uses: actions/download-artifact@v8
+        with:
+          name: mybudget-${{ env.FLAVOR }}-ios-simulator-${{ env.SHORT_SHA }}
+          path: release-assets
+      - name: Publie la GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -lh release-assets/
+          if [ "$FLAVOR" = "prod" ]; then
+            TAG="v${APP_VERSION}+${GITHUB_RUN_NUMBER}"
+            NOTES=$(cat <<'EOF'
+          Version officielle de **MyBudget** (100 % locale, hors ligne, en F CFA).
+
+          - **Web :** https://idjibo33.github.io/myBudget/
+          - **Android (téléphones récents 64 bits — recommandé) :** `mybudget-android-arm64.apk`
+          - **Android (anciens appareils 32 bits) :** `mybudget-android-armeabi.apk`
+          - **Android (Play Console) :** `mybudget-android.aab`
+          - **Linux (x64) :** `mybudget-linux-x64.tar.gz` (décompressez et lancez `suivi_budget`)
+          - **Windows (x64) :** `mybudget-windows-x64.zip` (décompressez et lancez `suivi_budget.exe`)
+          - **iOS :** `mybudget-ios-simulator.zip` (simulateur uniquement, non signé)
+          EOF
+            )
+            gh release create "$TAG" release-assets/* \
+              --target "$GITHUB_SHA" \
+              --latest \
+              --title "MyBudget v${APP_VERSION} (build ${GITHUB_RUN_NUMBER})" \
+              --notes "$NOTES" \
+              --generate-notes
+          else
+            NOTES=$(cat <<'EOF'
+          Pré-version de développement (**MyBudget Dev**), mise à jour automatiquement à chaque merge sur `develop`.
+
+          - **Web Dev :** https://idjibo33.github.io/myBudget/dev/
+          - **Android (téléphones récents 64 bits — recommandé) :** `mybudget-dev-android-arm64.apk` (`com.mybudget.app.dev`, installable en parallèle de la version stable)
+          - **Android (anciens appareils 32 bits) :** `mybudget-dev-android-armeabi.apk`
+          - **Linux (x64) :** `mybudget-dev-linux-x64.tar.gz` (décompressez et lancez `suivi_budget`)
+          - **Windows (x64) :** `mybudget-dev-windows-x64.zip` (décompressez et lancez `suivi_budget.exe`)
+          - **iOS :** `mybudget-dev-ios-simulator.zip` (simulateur uniquement, non signé)
+          EOF
+            )
+            gh release delete dev --cleanup-tag --yes || true
+            gh release create dev release-assets/* \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "MyBudget Dev (${APP_VERSION}+${GITHUB_RUN_NUMBER})" \
+              --notes "$NOTES"
+          fi

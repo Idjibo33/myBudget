@@ -5,6 +5,7 @@ import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/providers/modifier_transaction_view_provider.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_detail_transaction.dart';
+import 'package:suivi_budget/models/etats/type_categorie.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/views/widgets/custom_text_button_widget.dart';
@@ -55,10 +56,23 @@ class _DetailsBody extends StatelessWidget {
     final bool enEdition =
         context.watch<ModifierTransactionViewProvider>().etat ==
         EtatDetailTransaction.edition;
-    final bool estRevenu = transaction.type == "Revenu";
-    final Color couleurMontant = estRevenu
+    final TypeCategorie typeCategorie = transaction.typeCategorie;
+    final bool estPositif = switch (typeCategorie) {
+      TypeCategorie.revenu || TypeCategorie.epargneAjout => true,
+      TypeCategorie.depense || TypeCategorie.epargneRetrait => false,
+    };
+    final String libelleType = switch (typeCategorie) {
+      TypeCategorie.revenu => 'Revenu',
+      TypeCategorie.depense => 'Dépense',
+      TypeCategorie.epargneAjout => 'Versement épargne',
+      TypeCategorie.epargneRetrait => 'Retrait épargne',
+    };
+    final Color couleurType = estPositif
         ? Styles.couleurRevenu(context)
         : Styles.couleurDepense(context);
+    final Color couleurMontant = estPositif
+        ? couleurType
+        : Styles.couleurMontantDepense(context);
 
     return SafeArea(
       child: Padding(
@@ -90,21 +104,32 @@ class _DetailsBody extends StatelessWidget {
               Text(
                 FormatMontant.afficherAvecSigne(
                   transaction.montant,
-                  estRevenu: estRevenu,
+                  estRevenu: estPositif,
                 ),
+                textAlign: TextAlign.center,
                 style: Styles.texteMontant.copyWith(color: couleurMontant),
               ),
               const Gap(4),
               Text(
                 transaction.category,
+                textAlign: TextAlign.center,
                 style: Styles.texteTitre.copyWith(
                   color: Styles.texteSecondaire(context),
                 ),
               ),
               const Gap(20),
               const Divider(),
-              _ligne(context, 'Type', transaction.type, couleurMontant),
-              _ligne(context, 'Catégorie', transaction.category, couleurMontant),
+              // En édition, le formulaire affiche le type issu de la
+              // catégorie choisie : ne pas afficher ici l'ancien type.
+              if (!enEdition) ...[
+                _ligne(context, 'Type', libelleType, couleurType),
+                _ligne(
+                  context,
+                  typeCategorie.estEpargne ? 'Objectif' : 'Catégorie',
+                  transaction.category,
+                  couleurType,
+                ),
+              ],
               if (transaction.description.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -138,28 +163,30 @@ class _DetailsBody extends StatelessWidget {
                       child: Consumer<DatabaseProvider>(
                         builder: (context, database, child) =>
                             CustomTextButtonWidget(
-                          couleurTexte: Styles.couleurDepense(context),
+                          couleurTexte: Styles.couleurNeutreAction(context),
                           texte: "Supprimer",
                           action: () async {
-                            await database.delteTransaction(
-                              context,
-                              id: transaction.id!,
-                            );
-                            if (context.mounted) Navigator.pop(context);
+                            final bool supprimee = await database
+                                .delteTransaction(context, id: transaction.id!);
+                            if (supprimee && context.mounted) {
+                              Navigator.pop(context);
+                            }
                           },
                           chargement: database.chargement,
                         ),
                       ),
                     ),
-                    const Gap(8),
-                    Expanded(
-                      child: Consumer<ModifierTransactionViewProvider>(
-                        builder: (context, value, child) => FilledButton(
-                          onPressed: () => value.afficherEdition(),
-                          child: const Text("Modifier"),
+                    if (!typeCategorie.estEpargne) ...[
+                      const Gap(8),
+                      Expanded(
+                        child: Consumer<ModifierTransactionViewProvider>(
+                          builder: (context, value, child) => FilledButton(
+                            onPressed: () => value.afficherEdition(),
+                            child: const Text("Modifier"),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               if (enEdition) ...[
