@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/budget.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/budgets/budgets_screen.dart';
 import 'package:suivi_budget/views/budgets/widgets/budget_card.dart';
@@ -19,12 +20,14 @@ class SectionEnveloppes extends StatelessWidget {
   const SectionEnveloppes({super.key});
 
   /// Le détail est porté par l'écran Budgets : une seule navigation à entretenir.
-  void ouvrirBudgets(BuildContext context, {int? id}) =>
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => BudgetsScreen(budgetInitialId: id),
-        ),
-      );
+  void ouvrirBudgets(BuildContext context, {int? id}) {
+    Haptiques.leger();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BudgetsScreen(budgetInitialId: id),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +65,10 @@ class SectionEnveloppes extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: () => CreerBudgetDialog.afficher(context),
+                  onPressed: () {
+                    Haptiques.leger();
+                    CreerBudgetDialog.afficher(context);
+                  },
                   icon: const Icon(Icons.add),
                   label: const Text('Créer un budget'),
                 ),

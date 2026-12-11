@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_liste_transactions.dart';
 import 'package:suivi_budget/models/etats/filtre_transactions.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/widgets/list_transactions_widgets.dart';
@@ -85,9 +86,12 @@ class _ListeTransactionsSheetState extends State<ListeTransactionsSheet> {
                       label: Text(filtre.libelle),
                       selected: _filtre == filtre,
                       showCheckmark: false,
-                      onSelected: (_) => setState(
-                        () => _filtre = _filtre.selectionner(filtre),
-                      ),
+                      onSelected: (_) {
+                        if (_filtre != filtre) Haptiques.selection();
+                        setState(
+                          () => _filtre = _filtre.selectionner(filtre),
+                        );
+                      },
                     ),
                 ],
               ),

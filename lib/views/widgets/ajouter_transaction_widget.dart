@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:suivi_budget/models/etats/etat_onglet_transaction.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/views/transactions/depenses/ajouter_depense_view.dart';
 import 'package:suivi_budget/views/transactions/epargne/ajouter_epargne_view.dart';
 import 'package:suivi_budget/views/transactions/revenus/ajouter_revenu_view.dart';
@@ -30,6 +31,7 @@ class _AjouterTransactionState extends State<AjouterTransaction> {
     if (nouvelOnglet == _onglet) {
       return;
     }
+    Haptiques.selection();
     setState(() => _onglet = nouvelOnglet);
   }
 

@@ -7,6 +7,7 @@ import 'package:suivi_budget/models/categories_par_defaut.dart';
 import 'package:suivi_budget/models/etats/type_categorie.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
 import 'package:suivi_budget/models/helpers/feuille_modale.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/helpers/icone_type_transaction.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 
@@ -245,8 +246,10 @@ class _PanelCategoriesState extends State<PanelCategories> {
                 ),
               ],
               selected: {_type},
-              onSelectionChanged: (selection) =>
-                  setState(() => _type = selection.first),
+              onSelectionChanged: (selection) {
+                if (selection.first != _type) Haptiques.selection();
+                setState(() => _type = selection.first);
+              },
             ),
             const Gap(10),
             FilledButton.icon(

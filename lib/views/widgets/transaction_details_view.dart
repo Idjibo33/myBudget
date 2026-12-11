@@ -7,6 +7,7 @@ import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_detail_transaction.dart';
 import 'package:suivi_budget/models/etats/type_categorie.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/views/widgets/custom_text_button_widget.dart';
 import 'package:suivi_budget/views/widgets/modifier_transaction.dart';
@@ -181,7 +182,10 @@ class _DetailsBody extends StatelessWidget {
                       Expanded(
                         child: Consumer<ModifierTransactionViewProvider>(
                           builder: (context, value, child) => FilledButton(
-                            onPressed: () => value.afficherEdition(),
+                            onPressed: () {
+                              Haptiques.selection();
+                              value.afficherEdition();
+                            },
                             child: const Text("Modifier"),
                           ),
                         ),

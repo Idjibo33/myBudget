@@ -7,6 +7,7 @@ import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_authentification.dart';
 import 'package:suivi_budget/models/etats/saveur_application.dart';
 import 'package:suivi_budget/models/helpers/animations_budget.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/navigation/naviguer_ajouter_transaction_page.dart';
 import 'package:suivi_budget/views/accueil/widgets/section_enveloppes.dart';
 import 'package:suivi_budget/views/accueil/widgets/section_objectifs.dart';
@@ -230,8 +231,10 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                   context,
                                 ).colorScheme.onSurface,
                                 avecBordure: true,
-                                onTap: () =>
-                                    CreerBudgetDialog.afficher(context),
+                                onTap: () {
+                                  Haptiques.leger();
+                                  CreerBudgetDialog.afficher(context);
+                                },
                               ),
                             ),
                             Expanded(
@@ -243,8 +246,10 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                   context,
                                 ).colorScheme.onSurface,
                                 avecBordure: true,
-                                onTap: () =>
-                                    ListeTransactionsSheet.afficher(context),
+                                onTap: () {
+                                  Haptiques.leger();
+                                  ListeTransactionsSheet.afficher(context);
+                                },
                               ),
                             ),
                           ],
@@ -276,8 +281,10 @@ class _AccueilScreenState extends State<AccueilScreen> {
                               ),
                             ),
                             TextButton(
-                              onPressed: () =>
-                                  ListeTransactionsSheet.afficher(context),
+                              onPressed: () {
+                                Haptiques.leger();
+                                ListeTransactionsSheet.afficher(context);
+                              },
                               child: const Text("Voir tout"),
                             ),
                           ],

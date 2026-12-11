@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 
 /// Montants fréquents proposés sous forme de `ChoiceChip`.
 ///
@@ -31,6 +32,7 @@ class MontantsSuggeresWidget extends StatelessWidget {
                 selected: montantSaisi == montant,
                 showCheckmark: false,
                 onSelected: (_) {
+                  Haptiques.selection();
                   controleur.text = FormatMontant.pourSaisie(montant);
                   controleur.selection = TextSelection.collapsed(
                     offset: controleur.text.length,
