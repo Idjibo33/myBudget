@@ -14,7 +14,7 @@
 MyBudget est une application de gestion budgétaire locale (`lib/services/database/transaction_database.dart`, `floor` + `sqflite`).  
 - Pas de création de compte, pas de serveur, pas de SDK analytics/publicitaire.  
 - **100 % silencieux hors ligne par défaut** : aucune requête réseau n'est lancée au démarrage ni en arrière-plan.  
-- La permission `INTERNET` est utilisée **uniquement** lorsque vous appuyez manuellement sur « Vérifier les mises à jour » dans l'écran Profil : l'application effectue alors une requête HTTPS en lecture seule vers l'API publique GitHub Releases (`https://api.github.com/repos/Idjibo33/suivi_budget/releases/latest`) pour comparer le numéro de version. Aucune donnée personnelle, aucun identifiant et aucune donnée financière n'est envoyé.
+- La permission `INTERNET` est utilisée **uniquement** lorsque vous appuyez manuellement sur « Vérifier les mises à jour » dans l'écran Profil : l'application effectue alors une requête HTTPS en lecture seule vers l'API publique GitHub Releases (`https://api.github.com/repos/Idjibo33/myBudget/releases/latest`) pour comparer le numéro de version. Aucune donnée personnelle, aucun identifiant et aucune donnée financière n'est envoyé.
 
 ## 2. Données que vous saisissez
 
@@ -104,7 +104,7 @@ Toute mise à jour de cette politique sera publiée dans ce fichier avec nouvell
 ### Hébergement requis Play Store
 
 Play Console exige une **URL publique** pour cette politique. Hébergez ce fichier tel quel sur :
-- GitHub Pages : `https://idjibo33.github.io/suivi_budget/PRIVACY.md`
+- GitHub Pages : `https://idjibo33.github.io/myBudget/PRIVACY.md`
 
 Puis coller l'URL dans **Play Console > Fiche Play Store > Politique de confidentialité**.
 
