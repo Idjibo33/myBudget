@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Versionne les deux scripts de démarrage du build Web JavaScript."""
+"""Versionne les scripts de démarrage du build Web (Wasm et repli JS)."""
 
 import hashlib
 import sys
@@ -19,12 +19,26 @@ def remplacer(contenu: bytes, repere: bytes, remplacement: bytes) -> bytes:
 def versionner(dossier: Path) -> None:
     index = dossier / "index.html"
     bootstrap = dossier / "flutter_bootstrap.js"
-    version_application = empreinte((dossier / "main.dart.js").read_bytes())
-    contenu_bootstrap = remplacer(
-        bootstrap.read_bytes(),
-        b'"mainJsPath":"main.dart.js"',
-        f'"mainJsPath":"main.dart.js?v={version_application}"'.encode(),
-    )
+    contenu_bootstrap = bootstrap.read_bytes()
+
+    entrees = [
+        (b'"mainJsPath":"main.dart.js"', "main.dart.js", True),
+        (b'"mainWasmPath":"main.dart.wasm"', "main.dart.wasm", False),
+        (b'"jsSupportRuntimePath":"main.dart.mjs"', "main.dart.mjs", False),
+    ]
+    for repere, fichier, obligatoire in entrees:
+        if obligatoire or repere in contenu_bootstrap:
+            chemin = dossier / fichier
+            if not chemin.is_file():
+                raise SystemExit(f"Fichier Web Flutter manquant : {chemin}")
+            cle = repere.split(b":", 1)[0]
+            version = empreinte(chemin.read_bytes())
+            contenu_bootstrap = remplacer(
+                contenu_bootstrap,
+                repere,
+                cle + f':"{fichier}?v={version}"'.encode(),
+            )
+
     version_bootstrap = empreinte(contenu_bootstrap)
     contenu_index = remplacer(
         index.read_bytes(),

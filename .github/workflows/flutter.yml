@@ -25,7 +25,7 @@ jobs:
       # sqflite_common_ffi_web télécharge un wasm figé (2.4.6) incompatible avec
       # la version de sqlite3 résolue : on régénère des binaires cohérents.
       - run: python3 scripts/setup_web_sqlite.py
-      - run: flutter build web --release
+      - run: flutter build web --release --wasm
       - run: python3 scripts/versionner_build_web.py build/web
 
   # La saveur est déduite de la branche poussée : main → prod, develop → dev.
@@ -169,21 +169,22 @@ jobs:
           VERSION_WEB=$(awk '/^version:/ {print $2; exit}' pubspec.yaml | cut -d'+' -f1)
           VERSION_WEB="$VERSION_WEB+$GITHUB_RUN_NUMBER"
           if [ "$FLAVOR" = "prod" ]; then
-            flutter build web --release --base-href=/myBudget/ \
+            flutter build web --release --wasm --base-href=/myBudget/ \
               --build-number "$GITHUB_RUN_NUMBER" --dart-define=APP_FLAVOR=prod \
               --dart-define="APP_VERSION=$VERSION_WEB"
           else
-            flutter build web --release --base-href=/myBudget/dev/ \
+            flutter build web --release --wasm --base-href=/myBudget/dev/ \
               --build-number "$GITHUB_RUN_NUMBER" --dart-define=APP_FLAVOR=dev \
               --dart-define="APP_VERSION=$VERSION_WEB"
             python3 scripts/patch_web_dev.py build/web
           fi
           python3 scripts/versionner_build_web.py build/web
           cp PRIVACY.md build/web/PRIVACY.md
-          # Flutter copie toujours canvaskit/ dans build/web, mais avec le CDN
-          # actif (défaut) l'app charge ces fichiers depuis gstatic.com. On les
-          # retire pour ne pas publier ~37 Mo inutilisés. Le service worker ne
-          # les pré-cache pas ; on garde le dossier si le CDN n'est pas utilisé.
+          # Flutter copie toujours canvaskit/ (CanvasKit + Skwasm) dans build/web,
+          # mais avec le CDN actif (défaut) l'app charge ces fichiers depuis
+          # gstatic.com. On les retire pour ne pas publier ~37 Mo inutilisés. Le
+          # service worker ne les pré-cache pas ; on garde le dossier si le CDN
+          # n'est pas utilisé.
           if grep -q "gstatic.com" build/web/flutter_bootstrap.js; then
             rm -rf build/web/canvaskit
           else

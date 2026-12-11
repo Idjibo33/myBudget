@@ -18,8 +18,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   configureDatabaseFactory();
   Intl.defaultLocale = 'fr_FR';
-  await initializeDateFormatting('fr_FR');
-  final db = await TransactionDatabase.initialize();
+  final (_, db) = await (
+    initializeDateFormatting('fr_FR'),
+    TransactionDatabase.initialize(),
+  ).wait;
   final database = db.transactionDao;
 
   runApp(
