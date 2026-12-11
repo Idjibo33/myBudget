@@ -5,6 +5,7 @@ import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_onglet_transaction.dart';
 import 'package:suivi_budget/models/etats/validation_transaction.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/helpers/icones_budget.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
@@ -110,8 +111,10 @@ class _AjouterEpargneViewState extends State<AjouterEpargneView> {
                       ),
                   ],
                   selected: {_sens},
-                  onSelectionChanged: (sel) =>
-                      setState(() => _sens = sel.first),
+                  onSelectionChanged: (sel) {
+                    if (sel.first != _sens) Haptiques.selection();
+                    setState(() => _sens = sel.first);
+                  },
                 ),
                 const Gap(16),
                 Text(
@@ -178,7 +181,10 @@ class _AjouterEpargneViewState extends State<AjouterEpargneView> {
                           label: Text(o.nom),
                           selected: selectionne?.id == o.id,
                           showCheckmark: false,
-                          onSelected: (_) => setState(() => _objectifId = o.id),
+                          onSelected: (_) {
+                            if (o.id != selectionne?.id) Haptiques.selection();
+                            setState(() => _objectifId = o.id);
+                          },
                         ),
                     ],
                   ),

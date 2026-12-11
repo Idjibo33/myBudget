@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_authentification.dart';
 import 'package:suivi_budget/models/etats/etat_navigation.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/helpers/responsive.dart';
 import 'package:suivi_budget/models/navigation/naviguer_ajouter_transaction_page.dart';
 import 'package:suivi_budget/services/local_auth.dart';
@@ -47,8 +48,12 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
       return;
     }
     if (destination == EtatNavigation.profil) {
+      Haptiques.leger();
       _scaffoldKey.currentState?.openDrawer();
       return;
+    }
+    if (destination != _destination) {
+      Haptiques.selection();
     }
     setState(() => _destination = destination);
     if (destination == EtatNavigation.accueil) {
@@ -60,7 +65,11 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
   /// visible et l'accueil conserve son état dans l'`IndexedStack`.
   void selectionnerMobile(int index) {
     if (!_authentification.value.accueilAccessible) return;
-    setState(() => _destination = EtatNavigation.depuisIndexMobile(index));
+    final EtatNavigation destination = EtatNavigation.depuisIndexMobile(index);
+    if (destination != _destination) {
+      Haptiques.selection();
+    }
+    setState(() => _destination = destination);
   }
 
   Widget _coqueMobile(

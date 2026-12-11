@@ -51,15 +51,19 @@ class FlutterRappelsService implements RappelsService {
   static const _canalReglagesAndroid = MethodChannel(
     'mybudget/reglages_notifications',
   );
-  static const String _canalSaisieId = 'mybudget_rappel_saisie';
+  static const String _canalSaisieId = 'mybudget_rappel_saisie_v2';
   static const String _canalSaisieNom = 'Rappels de saisie';
   static const String _canalSaisieDesc =
       'Rappel périodique pour enregistrer vos dépenses et revenus.';
 
-  static const String _canalEpargneId = 'mybudget_rappel_epargne';
+  static const String _canalEpargneId = 'mybudget_rappel_epargne_v2';
   static const String _canalEpargneNom = 'Échéances d’épargne';
   static const String _canalEpargneDesc =
       'Rappels avant l’échéance de vos objectifs d’épargne (J-7 et J-1).';
+  static const List<String> _anciensCanauxAndroid = <String>[
+    'mybudget_rappel_saisie',
+    'mybudget_rappel_epargne',
+  ];
 
   static const String _windowsAppGuid = 'a8e5d8f2-6c1b-4e9a-9f3c-1b2c3d4e5f6a';
 
@@ -107,12 +111,33 @@ class FlutterRappelsService implements RappelsService {
         ),
       );
       await _plugin.initialize(settings: settings);
+      await _nettoyerAnciensCanauxAndroid();
       _initialise = true;
       return true;
     } catch (error) {
       log('Initialisation notifications impossible : $error');
       return false;
     }
+  }
+
+  Future<void> _nettoyerAnciensCanauxAndroid() async {
+    final AndroidFlutterLocalNotificationsPlugin? android = _pluginAndroid();
+    if (android == null) return;
+    for (final String canalId in _anciensCanauxAndroid) {
+      try {
+        await android.deleteNotificationChannel(channelId: canalId);
+      } catch (error) {
+        log('Suppression de l’ancien canal $canalId impossible : $error');
+      }
+    }
+  }
+
+  AndroidFlutterLocalNotificationsPlugin? _pluginAndroid() {
+    if (defaultTargetPlatform != TargetPlatform.android) return null;
+    return _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
   }
 
   @override
@@ -230,7 +255,7 @@ class FlutterRappelsService implements RappelsService {
   }) async {
     if (!estSupporte || !await initialiser()) return false;
 
-    final DateTimeComponents? composants = switch (frequence) {
+    final DateTimeComponents composants = switch (frequence) {
       FrequenceRappel.quotidien => DateTimeComponents.time,
       FrequenceRappel.hebdomadaire => DateTimeComponents.dayOfWeekAndTime,
       FrequenceRappel.mensuel => DateTimeComponents.dayOfMonthAndTime,
@@ -238,6 +263,8 @@ class FlutterRappelsService implements RappelsService {
 
     try {
       final fuseau = await _lireFuseauSysteme();
+      final AndroidScheduleMode modePlanification =
+          await _modePlanificationAndroid();
       await annulerRappelSaisie();
       await _plugin.zonedSchedule(
         id: idNotificationRappelSaisie,
@@ -249,7 +276,7 @@ class FlutterRappelsService implements RappelsService {
           canalNom: _canalSaisieNom,
           canalDescription: _canalSaisieDesc,
         ),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: modePlanification,
         matchDateTimeComponents: composants,
       );
       return true;
@@ -286,6 +313,8 @@ class FlutterRappelsService implements RappelsService {
     }
     await annulerRappelsEcheances();
 
+    final AndroidScheduleMode modePlanification =
+        await _modePlanificationAndroid();
     final NotificationDetails details = _detailsNotification(
       canalId: _canalEpargneId,
       canalNom: _canalEpargneNom,
@@ -300,7 +329,7 @@ class FlutterRappelsService implements RappelsService {
           body: rappel.corps,
           scheduledDate: _versTzDateTime(rappel.dateEnvoi, fuseau),
           notificationDetails: details,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: modePlanification,
         );
         _idsEpargnePlanifies.add(rappel.id);
       } catch (error) {
@@ -335,6 +364,27 @@ class FlutterRappelsService implements RappelsService {
     _idsEpargnePlanifies.clear();
   }
 
+  Future<AndroidScheduleMode> _modePlanificationAndroid() async {
+    final AndroidFlutterLocalNotificationsPlugin? android = _pluginAndroid();
+    if (android == null) return AndroidScheduleMode.inexactAllowWhileIdle;
+    try {
+      final bool? autorise = await android.canScheduleExactNotifications();
+      if (autorise == true) {
+        return AndroidScheduleMode.exactAllowWhileIdle;
+      }
+    } catch (error) {
+      log('Vérification des alarmes exactes impossible : $error');
+    }
+    return AndroidScheduleMode.inexactAllowWhileIdle;
+  }
+
+  static const DarwinNotificationDetails _detailsDarwin =
+      DarwinNotificationDetails(
+        presentAlert: true,
+        presentBanner: true,
+        presentSound: true,
+      );
+
   NotificationDetails _detailsNotification({
     required String canalId,
     required String canalNom,
@@ -345,11 +395,11 @@ class FlutterRappelsService implements RappelsService {
         canalId,
         canalNom,
         channelDescription: canalDescription,
-        importance: Importance.defaultImportance,
-        priority: Priority.defaultPriority,
+        importance: Importance.high,
+        priority: Priority.high,
       ),
-      iOS: const DarwinNotificationDetails(),
-      macOS: const DarwinNotificationDetails(),
+      iOS: _detailsDarwin,
+      macOS: _detailsDarwin,
       linux: const LinuxNotificationDetails(),
       windows: const WindowsNotificationDetails(),
     );
@@ -377,13 +427,13 @@ class FlutterRappelsService implements RappelsService {
 
   tz.Location _deduireFuseauDepuisDart() {
     final DateTime maintenant = DateTime.now();
-    final int decalageMs = maintenant.timeZoneOffset.inMilliseconds;
+    final Duration decalage = maintenant.timeZoneOffset;
     final String nomFuseau = maintenant.timeZoneName;
     tz.Location? correspondanceDecalage;
     tz.Location? correspondanceExacte;
     for (final tz.Location location in _baseFuseaux.locations.values) {
       final tz.TimeZone courant = location.currentTimeZone;
-      if (courant.offset == decalageMs) {
+      if (courant.offset == decalage) {
         correspondanceDecalage ??= location;
         if (courant.abbreviation == nomFuseau) {
           correspondanceExacte = location;

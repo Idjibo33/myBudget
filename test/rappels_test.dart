@@ -464,6 +464,8 @@ void main() {
             case 'requestNotificationsPermission':
             case 'areNotificationsEnabled':
               return autorise;
+            case 'canScheduleExactNotifications':
+              return true;
             case 'zonedSchedule':
               alarme = appel.arguments as Map<Object?, Object?>;
           }
@@ -489,6 +491,141 @@ void main() {
         expect(
           DateTime.parse(alarme!['scheduledDateTimeISO8601'] as String).toUtc(),
           DateTime.utc(2030, 12, 10, 17, 31),
+        );
+        final details = alarme!['platformSpecifics'] as Map<Object?, Object?>;
+        expect(details['scheduleMode'], 'exactAllowWhileIdle');
+        expect(details['importance'], Importance.high.value);
+        expect(details['priority'], Priority.high.value);
+      },
+    );
+
+    Map<Object?, Object?>? Function() configurerCanauxAndroid({
+      required TestDefaultBinaryMessenger messenger,
+      required bool alarmesExactesAutorisees,
+    }) {
+      const android = MethodChannel('mybudget/reglages_notifications');
+      const notifications = MethodChannel(
+        'dexterous.com/flutter/local_notifications',
+      );
+      Map<Object?, Object?>? alarme;
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      AndroidFlutterLocalNotificationsPlugin.registerWith();
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(android, null);
+        messenger.setMockMethodCallHandler(notifications, null);
+        debugDefaultTargetPlatformOverride = null;
+      });
+      messenger.setMockMethodCallHandler(android, (appel) async {
+        if (appel.method == 'fuseauHoraire') return 'Africa/Niamey';
+        return true;
+      });
+      messenger.setMockMethodCallHandler(notifications, (appel) async {
+        switch (appel.method) {
+          case 'initialize':
+            return true;
+          case 'pendingNotificationRequests':
+            return <Map<String, Object?>>[];
+          case 'canScheduleExactNotifications':
+            return alarmesExactesAutorisees;
+          case 'zonedSchedule':
+            alarme = appel.arguments as Map<Object?, Object?>;
+        }
+        return null;
+      });
+      return () => alarme;
+    }
+
+    testWidgets(
+      'bascule sur inexactAllowWhileIdle si les alarmes exactes sont refusées',
+      (tester) async {
+        final lireAlarme = configurerCanauxAndroid(
+          messenger: tester.binding.defaultBinaryMessenger,
+          alarmesExactesAutorisees: false,
+        );
+
+        final service = FlutterRappelsService();
+        final ok = await service.planifierRappelSaisie(
+          prochaineDate: DateTime(2030, 12, 10, 18, 31),
+          frequence: FrequenceRappel.quotidien,
+          titre: 'Test',
+          corps: 'Corps',
+        );
+
+        expect(ok, isTrue);
+        final alarme = lireAlarme();
+        expect(alarme, isNotNull);
+        final details = alarme!['platformSpecifics'] as Map<Object?, Object?>;
+        expect(details['scheduleMode'], 'inexactAllowWhileIdle');
+        expect(details['importance'], Importance.high.value);
+        expect(details['priority'], Priority.high.value);
+      },
+    );
+
+    testWidgets(
+      'planifie les rappels d’échéance d’épargne en mode exact et haute priorité',
+      (tester) async {
+        final lireAlarme = configurerCanauxAndroid(
+          messenger: tester.binding.defaultBinaryMessenger,
+          alarmesExactesAutorisees: true,
+        );
+
+        final service = FlutterRappelsService();
+        await service.synchroniserRappelsEcheances(<RappelEcheancePlanifie>[
+          RappelEcheancePlanifie(
+            id: idBaseNotificationEpargne + 2,
+            objectifId: 1,
+            nomObjectif: 'Vacances',
+            joursAvant: 7,
+            dateEnvoi: DateTime(2030, 12, 10, 9),
+            titre: 'Échéance d’épargne proche',
+            corps: 'Votre objectif « Vacances » arrive à échéance dans 7 jours.',
+          ),
+        ]);
+
+        final alarme = lireAlarme();
+        expect(alarme, isNotNull);
+        final details = alarme!['platformSpecifics'] as Map<Object?, Object?>;
+        expect(details['channelId'], 'mybudget_rappel_epargne_v2');
+        expect(details['scheduleMode'], 'exactAllowWhileIdle');
+        expect(details['importance'], Importance.high.value);
+        expect(details['priority'], Priority.high.value);
+      },
+    );
+
+    test(
+      'initialiser supprime les anciens canaux Android v1 pour éviter les doublons',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        const canalNotifications = MethodChannel(
+          'dexterous.com/flutter/local_notifications',
+        );
+        final List<Object?> canauxSupprimes = <Object?>[];
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(canalNotifications, null),
+        );
+        messenger.setMockMethodCallHandler(canalNotifications, (appel) async {
+          switch (appel.method) {
+            case 'initialize':
+              return true;
+            case 'deleteNotificationChannel':
+              canauxSupprimes.add(appel.arguments);
+              return null;
+          }
+          return null;
+        });
+
+        final service = FlutterRappelsService();
+        expect(await service.initialiser(), isTrue);
+        expect(
+          canauxSupprimes,
+          containsAll(<String>[
+            'mybudget_rappel_saisie',
+            'mybudget_rappel_epargne',
+          ]),
         );
       },
     );

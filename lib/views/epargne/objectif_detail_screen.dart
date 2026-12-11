@@ -8,6 +8,7 @@ import 'package:suivi_budget/models/etats/validation_transaction.dart';
 import 'package:suivi_budget/models/helpers/error_snackbar.dart';
 import 'package:suivi_budget/models/helpers/feuille_modale.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/helpers/icones_budget.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/models/transaction.dart';
@@ -30,14 +31,17 @@ class ObjectifDetailScreen extends StatelessWidget {
     required ObjectifEpargne objectif,
     required SensEpargne sens,
     required int epargneActuelle,
-  }) => afficherFeuilleModale<bool>(
-    context,
-    builder: (_) => _MouvementEpargneSheet(
-      objectif: objectif,
-      sens: sens,
-      epargneActuelle: epargneActuelle,
-    ),
-  );
+  }) {
+    Haptiques.leger();
+    return afficherFeuilleModale<bool>(
+      context,
+      builder: (_) => _MouvementEpargneSheet(
+        objectif: objectif,
+        sens: sens,
+        epargneActuelle: epargneActuelle,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,8 +77,10 @@ class ObjectifDetailScreen extends StatelessWidget {
               IconButton(
                 tooltip: 'Modifier',
                 icon: const Icon(Icons.edit_outlined),
-                onPressed: () =>
-                    CreerObjectifSheet.afficher(context, initial: objectif),
+                onPressed: () {
+                  Haptiques.leger();
+                  CreerObjectifSheet.afficher(context, initial: objectif);
+                },
               ),
               IconButton(
                 tooltip: objectif.archive ? 'Réactiver' : 'Archiver',

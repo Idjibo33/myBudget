@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/categorie.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/helpers/icone_type_transaction.dart';
 
 /// Sélection d'une vraie catégorie de la base. Le sens de la transaction est
@@ -40,7 +41,10 @@ class CategorieSection extends StatelessWidget {
               size: 16,
             ),
             selected: categorie.id == categorieChoisieId,
-            onSelected: (_) => choixVal(categorie),
+            onSelected: (_) {
+              if (categorie.id != categorieChoisieId) Haptiques.selection();
+              choixVal(categorie);
+            },
           ),
       ],
     );

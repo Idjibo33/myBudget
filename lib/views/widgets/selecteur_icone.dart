@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/helpers/icones_budget.dart';
 
 /// Sélecteur d'icônes partagé entre Budgets et Objectifs d'épargne.
@@ -29,7 +30,10 @@ class SelecteurIcone extends StatelessWidget {
             item: item,
             selectionnee: item.code == selection,
             couleurs: couleurs,
-            onTap: () => onSelected(item.code),
+            onTap: () {
+              if (item.code != selection) Haptiques.selection();
+              onSelected(item.code);
+            },
           ),
       ],
     );

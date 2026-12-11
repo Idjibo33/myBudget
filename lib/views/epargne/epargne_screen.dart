@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/etat_filtre_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/epargne/objectif_detail_screen.dart';
@@ -63,7 +64,10 @@ class _EpargneScreenState extends State<EpargneScreen> {
           floatingActionButton: FloatingActionButton(
             heroTag: 'fab_epargne',
             tooltip: 'Nouvel objectif',
-            onPressed: () => CreerObjectifSheet.afficher(context),
+            onPressed: () {
+              Haptiques.leger();
+              CreerObjectifSheet.afficher(context);
+            },
             child: const Icon(Icons.add_rounded),
           ),
           body: SafeArea(
@@ -167,8 +171,10 @@ class _EpargneScreenState extends State<EpargneScreen> {
                           ),
                       ],
                       selected: {_filtre},
-                      onSelectionChanged: (selection) =>
-                          setState(() => _filtre = selection.first),
+                      onSelectionChanged: (selection) {
+                        if (selection.first != _filtre) Haptiques.selection();
+                        setState(() => _filtre = selection.first);
+                      },
                     ),
                     const Gap(14),
                     if (objectifs.isEmpty)
