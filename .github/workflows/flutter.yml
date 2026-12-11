@@ -345,8 +345,8 @@ jobs:
           - **Android (téléphones récents 64 bits — recommandé) :** `mybudget-android-arm64.apk`
           - **Android (anciens appareils 32 bits) :** `mybudget-android-armeabi.apk`
           - **Android (Play Console) :** `mybudget-android.aab`
-          - **Linux (x64) :** `mybudget-linux-x64.tar.gz` (décompressez et lancez `suivi_budget`)
-          - **Windows (x64) :** `mybudget-windows-x64.zip` (décompressez et lancez `suivi_budget.exe`)
+          - **Linux (x64) :** `mybudget-linux-x64.tar.gz` (décompressez et lancez `my_budget`)
+          - **Windows (x64) :** `mybudget-windows-x64.zip` (décompressez et lancez `my_budget.exe`)
           - **iOS :** `mybudget-ios-simulator.zip` (simulateur uniquement, non signé)
           EOF
             )
@@ -363,8 +363,8 @@ jobs:
           - **Web Dev :** https://idjibo33.github.io/myBudget/dev/
           - **Android (téléphones récents 64 bits — recommandé) :** `mybudget-dev-android-arm64.apk` (`com.mybudget.app.dev`, installable en parallèle de la version stable)
           - **Android (anciens appareils 32 bits) :** `mybudget-dev-android-armeabi.apk`
-          - **Linux (x64) :** `mybudget-dev-linux-x64.tar.gz` (décompressez et lancez `suivi_budget`)
-          - **Windows (x64) :** `mybudget-dev-windows-x64.zip` (décompressez et lancez `suivi_budget.exe`)
+          - **Linux (x64) :** `mybudget-dev-linux-x64.tar.gz` (décompressez et lancez `my_budget`)
+          - **Windows (x64) :** `mybudget-dev-windows-x64.zip` (décompressez et lancez `my_budget.exe`)
           - **iOS :** `mybudget-dev-ios-simulator.zip` (simulateur uniquement, non signé)
           EOF
             )

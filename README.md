@@ -28,8 +28,8 @@ MyBudget est une application open-source Flutter conçue pour la confidentialit�
 <summary><strong>Notes d'installation (Android, Linux, Windows, iOS)</strong></summary>
 
 - **Android :** `MyBudget Dev` (`com.mybudget.app.dev`) peut être installé **en parallèle** de `MyBudget` (`com.mybudget.app`). Si Android affiche *« Application non installée »* lors d'une mise à jour manuelle, désinstallez d'abord une éventuelle version debug installée via `flutter run` (signature différente) puis réinstallez l'APK.
-- **Linux :** décompressez l'archive `.tar.gz` puis exécutez `./bundle/suivi_budget`.
-- **Windows :** décompressez l'archive `.zip` puis lancez `suivi_budget.exe`.
+- **Linux :** décompressez l'archive `.tar.gz` puis exécutez `./bundle/my_budget`.
+- **Windows :** décompressez l'archive `.zip` puis lancez `my_budget.exe`.
 - **iOS :** les builds CI ciblent le simulateur sans signature Apple ; aucun IPA installable sur iPhone physique n'est publié.
 
 </details>
