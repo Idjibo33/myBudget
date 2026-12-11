@@ -48,9 +48,9 @@ void main() {
 
   group('MiseAJourService', () {
     for (final (chemin, build, disponible) in [
-      ('/suivi_budget/dev/', '42', true),
-      ('/suivi_budget/dev/', '41', false),
-      ('/suivi_budget/', '40', false),
+      ('/myBudget/dev/', '42', true),
+      ('/myBudget/dev/', '41', false),
+      ('/myBudget/', '40', false),
     ]) {
       test(
         'compare le build Web chargé au manifeste $chemin ($build)',
@@ -98,14 +98,14 @@ void main() {
             client: MockClient((requete) async {
               expect(
                 requete.url.path,
-                '/repos/Idjibo33/suivi_budget/releases/tags/dev',
+                '/repos/Idjibo33/myBudget/releases/tags/dev',
               );
               return http.Response(
                 jsonEncode({
                   'tag_name': 'dev',
                   'name': 'MyBudget Dev (1.0.0+40)',
                   'html_url':
-                      'https://github.com/Idjibo33/suivi_budget/releases/tag/dev',
+                      'https://github.com/Idjibo33/myBudget/releases/tag/dev',
                   'prerelease': true,
                 }),
                 200,
@@ -133,13 +133,13 @@ void main() {
           expect(request.headers['Accept'], 'application/vnd.github+json');
           expect(
             request.url.path,
-            '/repos/Idjibo33/suivi_budget/releases/latest',
+            '/repos/Idjibo33/myBudget/releases/latest',
           );
           return http.Response(
             jsonEncode({
               'tag_name': 'v1.2.0+15',
               'html_url':
-                  'https://github.com/Idjibo33/suivi_budget/releases/tag/v1.2.0+15',
+                  'https://github.com/Idjibo33/myBudget/releases/tag/v1.2.0+15',
               'body': 'Nouveaux rappels locaux.',
             }),
             200,
@@ -159,7 +159,7 @@ void main() {
         expect(dispo.versionDistante, '1.2.0+15');
         expect(
           dispo.urlTelechargement,
-          'https://github.com/Idjibo33/suivi_budget/releases/tag/v1.2.0+15',
+          'https://github.com/Idjibo33/myBudget/releases/tag/v1.2.0+15',
         );
         expect(dispo.notes, 'Nouveaux rappels locaux.');
       },
@@ -171,7 +171,7 @@ void main() {
           jsonEncode({
             'tag_name': 'v1.0.0+1',
             'html_url':
-                'https://github.com/Idjibo33/suivi_budget/releases/tag/v1.0.0+1',
+                'https://github.com/Idjibo33/myBudget/releases/tag/v1.0.0+1',
           }),
           200,
         );
@@ -260,7 +260,7 @@ void main() {
             jsonEncode({
               'tag_name': 'v1.0.0+1',
               'html_url':
-                  'https://github.com/Idjibo33/suivi_budget/releases/tag/v1.0.0+1',
+                  'https://github.com/Idjibo33/myBudget/releases/tag/v1.0.0+1',
             }),
             200,
           ),
@@ -282,7 +282,7 @@ void main() {
                 jsonEncode({
                   'tag_name': 'v1.1.0+10',
                   'html_url':
-                      'https://github.com/Idjibo33/suivi_budget/releases/tag/v1.1.0+10',
+                      'https://github.com/Idjibo33/myBudget/releases/tag/v1.1.0+10',
                   'body': 'Améliorations et correctifs.',
                 }),
                 200,
@@ -327,7 +327,7 @@ void main() {
         expect(
           lienOuvert,
           Uri.parse(
-            'https://github.com/Idjibo33/suivi_budget/releases/tag/v1.1.0+10',
+            'https://github.com/Idjibo33/myBudget/releases/tag/v1.1.0+10',
           ),
         );
       },
