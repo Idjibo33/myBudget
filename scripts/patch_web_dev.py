@@ -31,6 +31,12 @@ def patcher_index(index: Path) -> None:
         f'name="description" content="{NOM_PROD}': (
             f'name="description" content="{NOM_DEV}'
         ),
+        f'<span class="splash__titre">{NOM_PROD}</span>': (
+            f'<span class="splash__titre">{NOM_DEV}</span>'
+        ),
+        f'aria-label="Chargement de {NOM_PROD}"': (
+            f'aria-label="Chargement de {NOM_DEV}"'
+        ),
     }
     for ancien, nouveau in remplacements.items():
         if ancien not in contenu:
