@@ -28,8 +28,8 @@ MyBudget est une application open-source Flutter conçue pour la confidentialit�
 <summary><strong>Notes d'installation (Android, Linux, Windows, iOS)</strong></summary>
 
 - **Android :** `MyBudget Dev` (`com.mybudget.app.dev`) peut être installé **en parallèle** de `MyBudget` (`com.mybudget.app`). Si Android affiche *« Application non installée »* lors d'une mise à jour manuelle, désinstallez d'abord une éventuelle version debug installée via `flutter run` (signature différente) puis réinstallez l'APK.
-- **Linux :** décompressez l'archive `.tar.gz` puis exécutez `./bundle/suivi_budget`.
-- **Windows :** décompressez l'archive `.zip` puis lancez `suivi_budget.exe`.
+- **Linux :** décompressez l'archive `.tar.gz` puis exécutez `./bundle/my_budget`.
+- **Windows :** décompressez l'archive `.zip` puis lancez `my_budget.exe`.
 - **iOS :** les builds CI ciblent le simulateur sans signature Apple ; aucun IPA installable sur iPhone physique n'est publié.
 
 </details>
@@ -98,38 +98,6 @@ Dans **Réglages → Mises à jour**, les applications installées consultent le
 - **Biométrie optionnelle :** déverrouillage par empreinte (`local_auth`) activé uniquement si l'appareil le prend en charge.
 - **Thèmes clair & sombre :** palette sobre noir, blanc et teal (contrastes WCAG AA), réglable sur `Système`, `Clair` ou `Sombre`.
 - **Interface adaptative :** navigation tactile sur téléphone (`< 600 px`), rail compact sur tablette (`600–999 px`) et rail étendu sur desktop (`≥ 1000 px`).
-
----
-
-## Développement local
-
-### Prérequis
-
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (canal `stable`, Dart `^3.10.0`)
-- Sur Linux : `libsqlite3-dev` est requis pour les tests DAO (`sqflite_common_ffi`)
-
-### Lancer le projet
-
-```sh
-git clone https://github.com/Idjibo33/myBudget.git
-cd suivi_budget
-flutter pub get
-flutter run
-```
-
-### Vérifier le projet (même ordre que la CI)
-
-```sh
-flutter analyze --no-fatal-infos
-flutter test
-flutter build web --release
-```
-
-Après une modification du schéma Floor (`@Entity`, `@dao`, `@Database`), régénérez le code :
-
-```sh
-dart run build_runner build --delete-conflicting-outputs
-```
 
 ---
 
