@@ -12,6 +12,7 @@ import 'package:suivi_budget/models/etats/onglet_analyse.dart';
 import 'package:suivi_budget/models/etats/periode_budget.dart';
 import 'package:suivi_budget/models/helpers/calcul_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/helpers/icone_type_transaction.dart';
 import 'package:suivi_budget/models/helpers/repartition.dart';
 import 'package:suivi_budget/models/helpers/responsive.dart';
@@ -42,10 +43,15 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
   OngletAnalyse _onglet = OngletAnalyse.enveloppes;
   late int? _selectionId = widget.budgetInitialId;
 
-  void changerFiltre(EtatFiltreBudget filtre) =>
-      setState(() => _filtre = filtre);
+  void changerFiltre(EtatFiltreBudget filtre) {
+    if (filtre != _filtre) Haptiques.selection();
+    setState(() => _filtre = filtre);
+  }
 
-  void changerOnglet(OngletAnalyse onglet) => setState(() => _onglet = onglet);
+  void changerOnglet(OngletAnalyse onglet) {
+    if (onglet != _onglet) Haptiques.selection();
+    setState(() => _onglet = onglet);
+  }
 
   Future<void> archiverBudget(Budget budget) =>
       context.read<DatabaseProvider>().archiverBudget(context, budget: budget);
@@ -55,6 +61,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       .desarchiverBudget(context, budget: budget);
 
   void ouvrirCreationBudget() {
+    Haptiques.leger();
     CreerBudgetDialog.afficher(context);
   }
 
@@ -96,8 +103,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   ),
                 ],
                 selected: {_section},
-                onSelectionChanged: (choix) =>
-                    setState(() => _section = choix.single),
+                onSelectionChanged: (choix) {
+                  if (choix.single != _section) Haptiques.selection();
+                  setState(() => _section = choix.single);
+                },
               ),
             ),
           ),
@@ -122,8 +131,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   database: database,
                   filtre: _filtre,
                   changerFiltre: changerFiltre,
-                  selectionner: (choix) =>
-                      setState(() => _selectionId = choix.id),
+                  selectionner: (choix) {
+                    if (choix.id != _selectionId) Haptiques.selection();
+                    setState(() => _selectionId = choix.id);
+                  },
                   creer: ouvrirCreationBudget,
                   archiver: archiverBudget,
                   desarchiver: desarchiverBudget,

@@ -53,6 +53,8 @@ void main() {
 
     expect(manifeste, contains('android.permission.POST_NOTIFICATIONS'));
     expect(manifeste, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
+    expect(manifeste, contains('android.permission.SCHEDULE_EXACT_ALARM'));
+    expect(manifeste, contains('android.permission.USE_EXACT_ALARM'));
     expect(manifeste, contains('android.permission.INTERNET'));
     expect(manifeste, contains('android:scheme="https"'));
     expect(

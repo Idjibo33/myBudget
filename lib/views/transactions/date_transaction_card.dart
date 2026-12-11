@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/helpers/responsive.dart';
 
 /// La date choisie appartient au formulaire parent : ce widget l'affiche
@@ -17,6 +18,7 @@ class DateTransactionCard extends StatelessWidget {
   });
 
   Future<void> choisirDate(BuildContext context) async {
+    Haptiques.leger();
     if (Responsive.estGrandEcran(context)) {
       final DateTime? choisie = await showDatePicker(
         context: context,

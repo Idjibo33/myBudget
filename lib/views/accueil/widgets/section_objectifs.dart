@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/epargne/epargne_screen.dart';
@@ -40,11 +41,14 @@ class SectionObjectifs extends StatelessWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const EpargneScreen(),
-                    ),
-                  ),
+                  onPressed: () {
+                    Haptiques.leger();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const EpargneScreen(),
+                      ),
+                    );
+                  },
                   child: const Text('Gérer'),
                 ),
               ],

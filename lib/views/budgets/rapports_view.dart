@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/vue_budgets.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/transaction.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/widgets/transaction_card.dart';
@@ -32,10 +33,14 @@ class _RapportsViewState extends State<RapportsView> {
       if (!mounted || plage == null) return;
       setState(() => dates = plage);
     }
+    if (choix != periode || choix == PeriodeRapport.personnalisee) {
+      Haptiques.selection();
+    }
     setState(() => periode = choix);
   }
 
   void ouvrirDepenses(String titre, List<Transaction> depenses) {
+    Haptiques.leger();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => Scaffold(
@@ -135,7 +140,10 @@ class _RapportsViewState extends State<RapportsView> {
                 const Text('Budget'),
                 DropdownButton<int>(
                   value: selection,
-                  onChanged: (id) => setState(() => budgetId = id),
+                  onChanged: (id) {
+                    if (id != selection) Haptiques.selection();
+                    setState(() => budgetId = id);
+                  },
                   items: [
                     const DropdownMenuItem(child: Text('Tous les budgets')),
                     for (final budget in budgets)

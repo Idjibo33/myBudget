@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/helpers/animations_budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/helpers/icones_budget.dart';
 import 'package:suivi_budget/models/objectif_epargne.dart';
 
@@ -35,7 +36,10 @@ class ObjectifCard extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          Haptiques.leger();
+          onTap();
+        },
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.all(14),

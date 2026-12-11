@@ -5,6 +5,7 @@ import 'package:suivi_budget/models/etats/etat_animation_solde.dart';
 import 'package:suivi_budget/models/etats/etat_liste_transactions.dart';
 import 'package:suivi_budget/models/etats/etat_visibilite_solde.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/providers/database_provider.dart';
 import 'package:suivi_budget/views/widgets/montant_anime.dart';
 import 'package:suivi_budget/views/widgets/transition_douce.dart';
@@ -108,7 +109,10 @@ class _SoldeWidgetState extends State<SoldeWidget> {
               tooltip: _etat.estMasque
                   ? 'Afficher le solde'
                   : 'Masquer le solde',
-              onPressed: () => setState(() => _etat = _etat.basculer()),
+              onPressed: () {
+                Haptiques.leger();
+                setState(() => _etat = _etat.basculer());
+              },
               style: IconButton.styleFrom(
                 backgroundColor: Styles.surfaceSecondaire(context),
                 foregroundColor: couleurs.onSurface,

@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/etats/type_categorie.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/helpers/icone_type_transaction.dart';
 import 'package:suivi_budget/models/helpers/responsive.dart';
 import 'package:suivi_budget/models/transaction.dart';
@@ -22,6 +23,7 @@ class TransactionCard extends StatelessWidget {
   }
 
   void ouvrirDetails(BuildContext context) {
+    Haptiques.leger();
     final Widget details = TransactionDetailsView(transaction: transaction);
 
     if (Responsive.estGrandEcran(context)) {

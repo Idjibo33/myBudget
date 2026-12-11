@@ -11,6 +11,7 @@ import 'package:suivi_budget/models/etats/etat_rappels.dart';
 import 'package:suivi_budget/models/etats/etat_theme.dart';
 import 'package:suivi_budget/models/etats/frequence_rappel.dart';
 import 'package:suivi_budget/models/etats/saveur_application.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 import 'package:suivi_budget/models/version_application.dart';
 import 'package:suivi_budget/providers/mise_a_jour_provider.dart';
 import 'package:suivi_budget/providers/rappels_provider.dart';
@@ -226,7 +227,10 @@ class _SectionRappelsState extends State<_SectionRappels> {
             ),
             value: prefs.saisieActive,
             onChanged: supporte
-                ? (bool valeur) => rappels.basculerRappelSaisie(valeur)
+                ? (bool valeur) {
+                    Haptiques.selection();
+                    rappels.basculerRappelSaisie(valeur);
+                  }
                 : null,
           ),
           if (rappels.rappelBloque(TypeRappel.saisie))
@@ -251,7 +255,12 @@ class _SectionRappelsState extends State<_SectionRappels> {
                       ChoiceChip(
                         label: Text(libelle),
                         selected: prefs.jourSemaine == jour,
-                        onSelected: (_) => rappels.modifierJourSemaine(jour),
+                        onSelected: (_) {
+                          if (prefs.jourSemaine != jour) {
+                            Haptiques.selection();
+                          }
+                          rappels.modifierJourSemaine(jour);
+                        },
                       ),
                   ],
                 ),
@@ -272,6 +281,7 @@ class _SectionRappelsState extends State<_SectionRappels> {
                   ],
                   onChanged: (int? jour) {
                     if (jour != null) {
+                      if (jour != prefs.jourMois) Haptiques.selection();
                       rappels.modifierJourMois(jour);
                     }
                   },
@@ -296,6 +306,7 @@ class _SectionRappelsState extends State<_SectionRappels> {
                 ),
                 OutlinedButton.icon(
                   onPressed: () async {
+                    Haptiques.leger();
                     final TimeOfDay? choisie = await showTimePicker(
                       context: context,
                       initialTime: TimeOfDay(
@@ -304,6 +315,7 @@ class _SectionRappelsState extends State<_SectionRappels> {
                       ),
                     );
                     if (choisie != null) {
+                      Haptiques.selection();
                       await rappels.modifierHeure(choisie);
                     }
                   },
@@ -331,7 +343,10 @@ class _SectionRappelsState extends State<_SectionRappels> {
             ),
             value: prefs.echeancesEpargneActives,
             onChanged: supporte
-                ? (bool valeur) => rappels.basculerRappelsEpargne(valeur)
+                ? (bool valeur) {
+                    Haptiques.selection();
+                    rappels.basculerRappelsEpargne(valeur);
+                  }
                 : null,
           ),
           if (rappels.rappelBloque(TypeRappel.epargne) &&
@@ -357,6 +372,7 @@ class _SectionRappelsState extends State<_SectionRappels> {
         if (rappels.peutOuvrirReglages)
           TextButton(
             onPressed: () async {
+              Haptiques.leger();
               final ouvert = await rappels.ouvrirReglages();
               if (!ouvert && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -415,7 +431,12 @@ class _SectionMiseAJour extends StatelessWidget {
           _VersionApplication(version: version),
           const Gap(8),
           OutlinedButton.icon(
-            onPressed: etat.enCours ? null : () => miseAJour.verifier(),
+            onPressed: etat.enCours
+                ? null
+                : () {
+                    Haptiques.leger();
+                    miseAJour.verifier();
+                  },
             icon: etat.enCours
                 ? const SizedBox(
                     width: 16,
@@ -621,7 +642,10 @@ class _ChoixReglage<T> extends StatelessWidget {
           materialTapTargetSize: MaterialTapTargetSize.padded,
           selected: option == valeur,
           onSelected: (selectionne) {
-            if (selectionne) choisir(option);
+            if (selectionne) {
+              Haptiques.selection();
+              choisir(option);
+            }
           },
         ),
     ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:suivi_budget/constants.dart';
 import 'package:suivi_budget/models/budget.dart';
 import 'package:suivi_budget/models/helpers/format_montant.dart';
+import 'package:suivi_budget/models/helpers/haptiques.dart';
 
 /// Sélection de l'enveloppe sur laquelle la transaction sera imputée.
 class BudgetSection extends StatelessWidget {
@@ -40,14 +41,20 @@ class BudgetSection extends StatelessWidget {
           ChoiceChip(
             label: const Text('Sans budget'),
             selected: budgetChoisiId == null,
-            onSelected: (_) => onSansBudget?.call(),
+            onSelected: (_) {
+              if (budgetChoisiId != null) Haptiques.selection();
+              onSansBudget?.call();
+            },
           ),
         for (final Budget budget in budgets)
           ChoiceChip(
             label: Text(budget.nom),
             avatar: const Icon(Icons.account_balance_wallet_outlined, size: 16),
             selected: budget.id == budgetChoisiId,
-            onSelected: (_) => choixVal(budget),
+            onSelected: (_) {
+              if (budget.id != budgetChoisiId) Haptiques.selection();
+              choixVal(budget);
+            },
             tooltip: FormatMontant.afficherAvecDevise(budget.alloue),
           ),
       ],
