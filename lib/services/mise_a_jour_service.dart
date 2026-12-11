@@ -14,10 +14,10 @@ import 'package:suivi_budget/services/navigation_mise_a_jour.dart';
 /// l'utilisateur dans l'écran Réglages déclenche [verifier].
 class MiseAJourService {
   static final Uri endpointParDefaut = Uri.parse(
-    'https://api.github.com/repos/Idjibo33/suivi_budget/releases/latest',
+    'https://api.github.com/repos/Idjibo33/myBudget/releases/latest',
   );
   static final Uri _endpointDev = Uri.parse(
-    'https://api.github.com/repos/Idjibo33/suivi_budget/releases/tags/dev',
+    'https://api.github.com/repos/Idjibo33/myBudget/releases/tags/dev',
   );
   static final RegExp _titreDev = RegExp(
     r'^MyBudget Dev \((\d+\.\d+\.\d+\+\d+)\)$',

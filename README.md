@@ -1,7 +1,7 @@
 # MyBudget
 
-[![Flutter CI](https://github.com/Idjibo33/suivi_budget/actions/workflows/flutter.yml/badge.svg?branch=main)](https://github.com/Idjibo33/suivi_budget/actions/workflows/flutter.yml)
-[![GitHub Release](https://img.shields.io/github/v/release/Idjibo33/suivi_budget?include_prereleases&label=version)](https://github.com/Idjibo33/suivi_budget/releases)
+[![Flutter CI](https://github.com/Idjibo33/myBudget/actions/workflows/flutter.yml/badge.svg?branch=main)](https://github.com/Idjibo33/myBudget/actions/workflows/flutter.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/Idjibo33/myBudget?include_prereleases&label=version)](https://github.com/Idjibo33/myBudget/releases)
 [![Plateformes](https://img.shields.io/badge/plateformes-Android%20%7C%20Web%20%7C%20Linux%20%7C%20Windows-00897B)](#télécharger-et-essayer)
 [![100 % Hors ligne](https://img.shields.io/badge/données-100%25%20locales%20%26%20hors%20ligne-111111)](PRIVACY.md)
 
@@ -13,16 +13,16 @@ MyBudget est une application open-source Flutter conçue pour la confidentialit�
 
 ## Télécharger et essayer
 
-> **En 1 clic :** choisissez directement votre plateforme ci-dessous, ou parcourez toutes les versions dans [GitHub Releases](https://github.com/Idjibo33/suivi_budget/releases).
+> **En 1 clic :** choisissez directement votre plateforme ci-dessous, ou parcourez toutes les versions dans [GitHub Releases](https://github.com/Idjibo33/myBudget/releases).
 
 | Plateforme | Version stable (`main`) | Pré-version test (`develop` · `MyBudget Dev`) |
 | :--- | :--- | :--- |
-| **Web (sans installation)** | [Ouvrir MyBudget Web](https://idjibo33.github.io/suivi_budget/) | [Ouvrir MyBudget Dev Web](https://idjibo33.github.io/suivi_budget/dev/) |
-| **Android (64 bits — recommandé)** | [Télécharger l'APK arm64](https://github.com/Idjibo33/suivi_budget/releases/latest/download/mybudget-android-arm64.apk) | [Télécharger l'APK Dev arm64](https://github.com/Idjibo33/suivi_budget/releases/download/dev/mybudget-dev-android-arm64.apk) |
-| **Android (anciens appareils 32 bits)** | [Télécharger l'APK armeabi](https://github.com/Idjibo33/suivi_budget/releases/latest/download/mybudget-android-armeabi.apk) | [Télécharger l'APK Dev armeabi](https://github.com/Idjibo33/suivi_budget/releases/download/dev/mybudget-dev-android-armeabi.apk) |
-| **Linux (x64)** | [Télécharger `.tar.gz`](https://github.com/Idjibo33/suivi_budget/releases/latest/download/mybudget-linux-x64.tar.gz) | [Télécharger Dev `.tar.gz`](https://github.com/Idjibo33/suivi_budget/releases/download/dev/mybudget-dev-linux-x64.tar.gz) |
-| **Windows (x64)** | [Télécharger `.zip`](https://github.com/Idjibo33/suivi_budget/releases/latest/download/mybudget-windows-x64.zip) | [Télécharger Dev `.zip`](https://github.com/Idjibo33/suivi_budget/releases/download/dev/mybudget-dev-windows-x64.zip) |
-| **iOS (simulateur uniquement)** | [Archive `.zip` non signée](https://github.com/Idjibo33/suivi_budget/releases/latest/download/mybudget-ios-simulator.zip) | [Archive Dev `.zip`](https://github.com/Idjibo33/suivi_budget/releases/download/dev/mybudget-dev-ios-simulator.zip) |
+| **Web (sans installation)** | [Ouvrir MyBudget Web](https://idjibo33.github.io/myBudget/) | [Ouvrir MyBudget Dev Web](https://idjibo33.github.io/myBudget/dev/) |
+| **Android (64 bits — recommandé)** | [Télécharger l'APK arm64](https://github.com/Idjibo33/myBudget/releases/latest/download/mybudget-android-arm64.apk) | [Télécharger l'APK Dev arm64](https://github.com/Idjibo33/myBudget/releases/download/dev/mybudget-dev-android-arm64.apk) |
+| **Android (anciens appareils 32 bits)** | [Télécharger l'APK armeabi](https://github.com/Idjibo33/myBudget/releases/latest/download/mybudget-android-armeabi.apk) | [Télécharger l'APK Dev armeabi](https://github.com/Idjibo33/myBudget/releases/download/dev/mybudget-dev-android-armeabi.apk) |
+| **Linux (x64)** | [Télécharger `.tar.gz`](https://github.com/Idjibo33/myBudget/releases/latest/download/mybudget-linux-x64.tar.gz) | [Télécharger Dev `.tar.gz`](https://github.com/Idjibo33/myBudget/releases/download/dev/mybudget-dev-linux-x64.tar.gz) |
+| **Windows (x64)** | [Télécharger `.zip`](https://github.com/Idjibo33/myBudget/releases/latest/download/mybudget-windows-x64.zip) | [Télécharger Dev `.zip`](https://github.com/Idjibo33/myBudget/releases/download/dev/mybudget-dev-windows-x64.zip) |
+| **iOS (simulateur uniquement)** | [Archive `.zip` non signée](https://github.com/Idjibo33/myBudget/releases/latest/download/mybudget-ios-simulator.zip) | [Archive Dev `.zip`](https://github.com/Idjibo33/myBudget/releases/download/dev/mybudget-dev-ios-simulator.zip) |
 
 <details>
 <summary><strong>Notes d'installation (Android, Linux, Windows, iOS)</strong></summary>
@@ -111,7 +111,7 @@ Dans **Réglages → Mises à jour**, les applications installées consultent le
 ### Lancer le projet
 
 ```sh
-git clone https://github.com/Idjibo33/suivi_budget.git
+git clone https://github.com/Idjibo33/myBudget.git
 cd suivi_budget
 flutter pub get
 flutter run
@@ -138,8 +138,8 @@ dart run build_runner build --delete-conflicting-outputs
 - **Stack :** Flutter · Floor / Sqflite (`sqflite_common_ffi` desktop, `sqflite_common_ffi_web` WebAssembly) · Provider · `local_auth` · `package_info_plus`.
 - **Branches :** `main` (production) · `develop` (développement).
 - **Releases automatiques (`.github/workflows/flutter.yml`) :**
-  - Chaque push sur **`develop`** met à jour la pré-version `dev` (**Pre-release**) et déploie le Web sur `/suivi_budget/dev/`.
-  - Chaque push sur **`main`** publie une version officielle `v<version>+<run_number>` (**Latest**, visible dans la sidebar Releases) et déploie le Web sur `/suivi_budget/`.
+  - Chaque push sur **`develop`** met à jour la pré-version `dev` (**Pre-release**) et déploie le Web sur `/myBudget/dev/`.
+  - Chaque push sur **`main`** publie une version officielle `v<version>+<run_number>` (**Latest**, visible dans la sidebar Releases) et déploie le Web sur `/myBudget/`.
 - **Marque & SQLite Web :** `scripts/generate_brand_assets.py` génère le logo et les icônes ; `scripts/setup_web_sqlite.py` aligne `sqlite3.wasm` et `sqflite_sw.js` sur `pubspec.lock`.
 
 ---

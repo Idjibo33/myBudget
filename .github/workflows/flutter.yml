@@ -169,11 +169,11 @@ jobs:
           VERSION_WEB=$(awk '/^version:/ {print $2; exit}' pubspec.yaml | cut -d'+' -f1)
           VERSION_WEB="$VERSION_WEB+$GITHUB_RUN_NUMBER"
           if [ "$FLAVOR" = "prod" ]; then
-            flutter build web --release --base-href=/suivi_budget/ \
+            flutter build web --release --base-href=/myBudget/ \
               --build-number "$GITHUB_RUN_NUMBER" --dart-define=APP_FLAVOR=prod \
               --dart-define="APP_VERSION=$VERSION_WEB"
           else
-            flutter build web --release --base-href=/suivi_budget/dev/ \
+            flutter build web --release --base-href=/myBudget/dev/ \
               --build-number "$GITHUB_RUN_NUMBER" --dart-define=APP_FLAVOR=dev \
               --dart-define="APP_VERSION=$VERSION_WEB"
             python3 scripts/patch_web_dev.py build/web
@@ -340,7 +340,7 @@ jobs:
             NOTES=$(cat <<'EOF'
           Version officielle de **MyBudget** (100 % locale, hors ligne, en F CFA).
 
-          - **Web :** https://idjibo33.github.io/suivi_budget/
+          - **Web :** https://idjibo33.github.io/myBudget/
           - **Android (téléphones récents 64 bits — recommandé) :** `mybudget-android-arm64.apk`
           - **Android (anciens appareils 32 bits) :** `mybudget-android-armeabi.apk`
           - **Android (Play Console) :** `mybudget-android.aab`
@@ -359,7 +359,7 @@ jobs:
             NOTES=$(cat <<'EOF'
           Pré-version de développement (**MyBudget Dev**), mise à jour automatiquement à chaque merge sur `develop`.
 
-          - **Web Dev :** https://idjibo33.github.io/suivi_budget/dev/
+          - **Web Dev :** https://idjibo33.github.io/myBudget/dev/
           - **Android (téléphones récents 64 bits — recommandé) :** `mybudget-dev-android-arm64.apk` (`com.mybudget.app.dev`, installable en parallèle de la version stable)
           - **Android (anciens appareils 32 bits) :** `mybudget-dev-android-armeabi.apk`
           - **Linux (x64) :** `mybudget-dev-linux-x64.tar.gz` (décompressez et lancez `suivi_budget`)
