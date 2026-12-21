@@ -68,8 +68,8 @@ Dans **Réglages → Mises à jour**, les applications installées consultent le
 
 - **Solde centré grand format :** lecture immédiate en `F CFA` avec chiffres tabulaires, montant épargné et mois courant.
 - **Synthèse mensuelle :** total des revenus et des dépenses du mois en un coup d'œil.
-- **Mode discret :** masquez ou révélez simultanément le solde, les revenus et les dépenses en un geste.
-- **Actions rapides :** accès direct (`Dépense`, `Revenu`, `Budget`, `Historique`) et barre de navigation flottante (`Accueil · Budgets · Épargne · Réglages`).
+- **Mode discret configurable :** choix dès le premier lancement d'afficher ou de masquer le solde à l'ouverture (modifiable dans **Réglages**), avec basculement temporaire en un geste depuis l'accueil.
+- **Navigation sécurisée :** accès direct (`Dépense`, `Revenu`, `Budget`, `Historique`), barre flottante (`Accueil · Budgets · Épargne · Réglages`) et confirmation avant fermeture sur retour depuis l'accueil.
 
 ### Saisie rapide de transactions
 
@@ -80,11 +80,11 @@ Dans **Réglages → Mises à jour**, les applications installées consultent le
 ### Enveloppes budgétaires & icônes personnalisées
 
 - **Suivi dès l'accueil :** visualisez vos budgets actifs, le pourcentage consommé et les jours restants.
-- **Souplesse au quotidien :** période mensuelle ou libre, icône au choix (16 icônes), autorisation ou blocage de dépassement, hausse de plafond et archivage sans perte d'historique.
+- **Souplesse au quotidien :** période mensuelle ou libre, icône au choix (20 icônes Phosphor dédiées), puces de plafonds rapides (`25 000`, `50 000`, `100 000`, `200 000`), autorisation ou blocage de dépassement, hausse de plafond et archivage sans perte d'historique.
 
 ### Objectifs d'épargne indépendants
 
-- **Cagnottes dédiées :** créez des objectifs d'épargne (cible, icône, note, échéance facultative) totalement séparés des dépenses mensuelles.
+- **Cagnottes dédiées :** créez des objectifs d'épargne (cible avec puces rapides `50 000`, `100 000`, `250 000`, `500 000`, icône, note, échéance facultative) totalement séparés des dépenses mensuelles.
 - **Alimenter ou retirer :** mouvements rapides avec chips de montants, sans fausser vos totaux de revenus ou dépenses du mois.
 
 ### Analyses, rapports & historique
@@ -96,14 +96,34 @@ Dans **Réglages → Mises à jour**, les applications installées consultent le
 
 - **100 % local :** stockage SQLite sur mobile/desktop et IndexedDB sur le Web ([politique de confidentialité](PRIVACY.md)).
 - **Biométrie optionnelle :** déverrouillage par empreinte (`local_auth`) activé uniquement si l'appareil le prend en charge.
-- **Thèmes clair & sombre :** palette sobre noir, blanc et teal (contrastes WCAG AA), réglable sur `Système`, `Clair` ou `Sombre`.
+- **Thèmes clair & sombre & icônes Phosphor :** palette sobre noir, blanc et teal complétée d'un rouge/corail contrasté (WCAG AA) pour distinguer immédiatement dépenses et revenus, réglable sur `Système`, `Clair` ou `Sombre`, avec icônes Phosphor embarquées et écran de démarrage animé.
 - **Interface adaptative :** navigation tactile sur téléphone (`< 600 px`), rail compact sur tablette (`600–999 px`) et rail étendu sur desktop (`≥ 1000 px`).
 
 ---
 
 ## Architecture & CI/CD
 
-- **Stack :** Flutter · Floor / Sqflite (`sqflite_common_ffi` desktop, `sqflite_common_ffi_web` WebAssembly) · Provider · `local_auth` · `package_info_plus`.
+- **Stack :** Flutter · Floor / Sqflite (`sqflite_common_ffi` desktop, `sqflite_common_ffi_web` WebAssembly) · Provider · `local_auth` · `package_info_plus` · `flutter_local_notifications`.
+- **Organisation de `lib/` (Clean Architecture légère, feature-first) :**
+
+```text
+lib/
+├── main.dart
+├── core/
+│   ├── config/        # Saveur (prod/dev) et version de l'application
+│   ├── database/      # Floor/SQLite (TransactionDatabase, DAO, factory web/natif, DatabaseProvider)
+│   ├── helpers/       # Formatage F CFA, haptiques, animations, icônes Phosphor, utilitaires UI
+│   ├── navigation/    # Coque responsive (NavigationBar / NavigationRail), confirmation de sortie
+│   ├── theme/         # Palette, AppTheme (clair/sombre), Styles et ThemeProvider
+│   └── widgets/       # Composants réutilisables (logo, splash animé, boutons, champs, sélecteur d'icônes)
+└── features/
+    ├── home/          # Accueil, solde, visibilité au démarrage, biométrie locale
+    ├── transactions/  # Modèles transaction/catégorie, ajout/édition, liste groupée, détail
+    ├── budgets/       # Enveloppes, jauges, rapports, répartition et gestion des catégories
+    ├── savings/       # Objectifs d'épargne, fiche détaillée et mouvements
+    └── settings/      # Réglages, rappels locaux et vérification de mises à jour
+```
+
 - **Branches :** `main` (production) · `develop` (développement).
 - **Releases automatiques (`.github/workflows/flutter.yml`) :**
   - Chaque push sur **`develop`** met à jour la pré-version `dev` (**Pre-release**) et déploie le Web sur `/myBudget/dev/`.

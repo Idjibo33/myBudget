@@ -14,11 +14,13 @@
 
 ## Architecture
 
-- `lib/providers/` : providers Provider (authentification, base de données, vue de détail).
-- `lib/services/` : authentification locale et accès aux données (`lib/services/database/`).
-- `lib/models/etats/` : machines à états explicites (voir règle plus bas).
-- `lib/views/` : écrans (`accueil/`, `authentification/`, `profil/`, `transactions/`) et composants partagés (`widgets/`).
-- `lib/constants.dart` : source unique de la palette et des thèmes (`AppTheme.clair`, `AppTheme.sombre`, `Styles`). Design limité au noir, blanc et teal. Les dépenses reprennent la couleur du texte et se distinguent par le signe `-` et la flèche descendante. Les revenus utilisent le teal.
+Organisation Clean Architecture légère, orientée fonctionnalités :
+
+- `lib/core/` : socle transversal partagé (`config/`, `database/`, `helpers/`, `navigation/`, `theme/`, `widgets/`).
+  - `lib/core/theme/constants.dart` : source unique de la palette et des thèmes (`AppTheme.clair`, `AppTheme.sombre`, `Styles`). Palette noir, blanc et teal complétée d'un rouge/corail accessible WCAG AA (`montantDepenseSurClair` / `montantDepenseSurSombre`) pour distinguer dépenses (`-`, flèche descendante) et revenus (teal, `+`, flèche montante).
+  - `lib/core/helpers/icones_app.dart` : icônes Phosphor (`Regular` / `Fill`) embarquées localement (`assets/fonts/Phosphor*.ttf`) avec `@staticIconProvider` et `const IconData` natifs (compatibilité Flutter 3.50+ et tree-shaking).
+  - `lib/core/database/` : base Floor (`TransactionDatabase`, `transaction_database.g.dart`, `TransactionDao`, `Parametre`), factories web/natif et `DatabaseProvider`.
+- `lib/features/` : 5 features autonomes (`home/`, `transactions/`, `budgets/`, `savings/`, `settings/`), découpées selon leurs besoins en `models/`, `providers/`, `services/`, `helpers/` et `views/` (`widgets/`).
 - Tous les dossiers sont en `snake_case` minuscule, sans espace : importer avec `package:suivi_budget/...`.
 
 ## Vérification (ordre de la CI, `.github/workflows/flutter.yml`)
@@ -36,15 +38,15 @@ flutter build web --release
 
 ## Câblage à connaître
 
-- `lib/main.dart` appelle `configureDatabaseFactory()` avant `TransactionDatabase.initialize()`, fixe la locale `fr_FR`, puis monte `ModifierTransactionViewProvider`, `AuthProvider`, `ThemeProvider` et `DatabaseProvider`, qui écoute les transactions, catégories et budgets.
-- `AccueilScreen` porte l'authentification locale elle-même (`LocalAuth.authenticated`) et la court-circuite sur le web (`kIsWeb`). `lib/auth_gate.dart` et les pages connexion/inscription existent mais ne sont pas sur le chemin de démarrage.
-- Données Floor : schéma V3. Le DAO expose les transactions triées par `date DESC` via la vue `transactions_affichees`. Le montant est un entier, le type vient de la catégorie et le budget est facultatif pour les revenus et les transactions migrées. Les migrations préservent les transactions et les catégories existantes.
-- Web : `database_factory.dart` exporte conditionnellement `database_factory_web.dart` (`dart.library.js_interop`), qui installe `databaseFactoryFfiWeb`. `web/sqlite3.wasm` et `web/sqflite_sw.js` sont versionnés et nécessaires au stockage IndexedDB.
-- Codegen : après une modification de `@Entity`, `@dao` ou `@Database`, lancer `dart run build_runner build --delete-conflicting-outputs` ; `lib/services/database/transaction_database.g.dart` est commité. Un changement de schéma exige de bump la version du `@Database` et une migration.
+- `lib/main.dart` appelle `configureDatabaseFactory()` avant `TransactionDatabase.initialize()`, fixe la locale `fr_FR`, puis monte `ModifierTransactionViewProvider`, `ThemeProvider`, `SoldeVisibiliteProvider`, `MiseAJourProvider`, `DatabaseProvider` et `RappelsProvider`.
+- `AccueilScreen` (`lib/features/home/views/accueil_screen.dart`) porte l'authentification locale elle-même (`LocalAuth.authenticated`) et la court-circuite sur le web (`kIsWeb`).
+- Données Floor : schéma V4. Le DAO expose les transactions triées par `date DESC` via la vue `transactions_affichees`. Le montant est un entier, le type vient de la catégorie et le budget est facultatif pour les revenus et les transactions migrées. Les migrations préservent les transactions et les catégories existantes.
+- Web : `lib/core/database/database_factory.dart` exporte conditionnellement `database_factory_web.dart` (`dart.library.js_interop`), qui installe `databaseFactoryFfiWeb`. `web/sqlite3.wasm` et `web/sqflite_sw.js` sont versionnés et nécessaires au stockage IndexedDB.
+- Codegen : après une modification de `@Entity`, `@dao` ou `@Database`, lancer `dart run build_runner build --delete-conflicting-outputs` ; `lib/core/database/transaction_database.g.dart` est commité. Un changement de schéma exige de bump la version du `@Database` et une migration.
 
 ## Règle de conception (à appliquer toujours)
 
-- Modéliser toute machine à états implicite (booléens ou chaînes combinés, flag global, état dupliqué enfant/parent) dans `lib/models/etats/` avec un type explicite (`enum` ou `sealed class`), une transition nommée et un `switch` exhaustif côté UI. Les getters publics existants restent des alias du nouvel état pour préserver les appels.
+- Modéliser toute machine à états implicite (booléens ou chaînes combinés, flag global, état dupliqué enfant/parent) dans le dossier `models/` de la feature concernée (ou `lib/core/` si transversal) avec un type explicite (`enum` ou `sealed class`), une transition nommée et un `switch` exhaustif côté UI. Les getters publics existants restent des alias du nouvel état pour préserver les appels.
 
 ## Dette confirmée
 
