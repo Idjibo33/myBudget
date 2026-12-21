@@ -3,14 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/budget.dart';
-import 'package:suivi_budget/models/categories_par_defaut.dart';
-import 'package:suivi_budget/models/transaction.dart';
-import 'package:suivi_budget/providers/database_provider.dart';
-import 'package:suivi_budget/providers/modifier_transaction_view_provider.dart';
-import 'package:suivi_budget/services/database/transaction_database.dart';
-import 'package:suivi_budget/views/budgets/budgets_screen.dart';
-import 'package:suivi_budget/views/transactions/depenses/ajouter_depense_view.dart';
+import 'package:suivi_budget/features/budgets/models/budget.dart';
+import 'package:suivi_budget/features/transactions/models/categories_par_defaut.dart';
+import 'package:suivi_budget/features/transactions/models/transaction.dart';
+import 'package:suivi_budget/core/database/database_provider.dart';
+import 'package:suivi_budget/features/transactions/providers/modifier_transaction_view_provider.dart';
+import 'package:suivi_budget/core/database/transaction_database.dart';
+import 'package:suivi_budget/features/budgets/views/budgets_screen.dart';
+import 'package:suivi_budget/features/transactions/views/depenses/ajouter_depense_view.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

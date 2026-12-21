@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:suivi_budget/core/helpers/icones_app.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/constants.dart';
-import 'package:suivi_budget/models/helpers/format_montant.dart';
-import 'package:suivi_budget/models/helpers/icones_budget.dart';
-import 'package:suivi_budget/models/objectif_epargne.dart';
-import 'package:suivi_budget/models/transaction.dart';
-import 'package:suivi_budget/providers/database_provider.dart';
-import 'package:suivi_budget/views/epargne/epargne_screen.dart';
-import 'package:suivi_budget/views/epargne/objectif_detail_screen.dart';
-import 'package:suivi_budget/views/transactions/montants_suggeres_widget.dart';
-import 'package:suivi_budget/views/widgets/selecteur_icone.dart';
-import 'package:suivi_budget/views/widgets/solde_widget.dart';
+import 'package:suivi_budget/core/theme/constants.dart';
+import 'package:suivi_budget/core/helpers/format_montant.dart';
+import 'package:suivi_budget/core/helpers/icones_budget.dart';
+import 'package:suivi_budget/features/savings/models/objectif_epargne.dart';
+import 'package:suivi_budget/features/transactions/models/transaction.dart';
+import 'package:suivi_budget/core/database/database_provider.dart';
+import 'package:suivi_budget/features/savings/views/epargne_screen.dart';
+import 'package:suivi_budget/features/savings/views/objectif_detail_screen.dart';
+import 'package:suivi_budget/features/transactions/views/montants_suggeres_widget.dart';
+import 'package:suivi_budget/core/widgets/selecteur_icone.dart';
+import 'package:suivi_budget/features/home/views/widgets/solde_widget.dart';
 
 import 'fixtures/fakes.dart';
 
@@ -22,11 +23,11 @@ void main() {
   });
 
   test('IconesBudget résout les codes connus et applique un repli sûr', () {
-    expect(IconesBudget.depuisCode('i-flight'), Icons.flight_rounded);
-    expect(IconesBudget.depuisCode('i-car'), Icons.directions_car_rounded);
+    expect(IconesBudget.depuisCode('i-flight'), PhosphorIconsRegular.airplaneTilt);
+    expect(IconesBudget.depuisCode('i-car'), PhosphorIconsRegular.car);
     expect(
       IconesBudget.depuisCode('inconnu'),
-      Icons.account_balance_wallet_rounded,
+      PhosphorIconsRegular.wallet,
     );
   });
 
@@ -124,7 +125,7 @@ void main() {
 
     expect(find.text('Vacances'), findsOneWidget);
     expect(find.text('40 %'), findsWidgets);
-    expect(find.byIcon(Icons.flight_rounded), findsOneWidget);
+    expect(find.byIcon(PhosphorIconsRegular.airplaneTilt), findsOneWidget);
     expect(
       tester.getCenter(find.text(FormatMontant.afficherAvecDevise(40000))).dx,
       closeTo(tester.getCenter(find.byType(Scaffold)).dx, 0.5),
@@ -182,7 +183,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byIcon(Icons.flight_rounded));
+    await tester.tap(find.byIcon(PhosphorIconsRegular.airplaneTilt));
     await tester.pump();
 
     expect(selection, 'i-flight');

@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/budget.dart';
-import 'package:suivi_budget/models/categorie.dart';
-import 'package:suivi_budget/models/etats/modele_etat_vide.dart';
-import 'package:suivi_budget/models/etats/onglet_analyse.dart';
-import 'package:suivi_budget/providers/database_provider.dart';
-import 'package:suivi_budget/views/budgets/budgets_screen.dart';
-import 'package:suivi_budget/views/budgets/widgets/budget_card.dart';
-import 'package:suivi_budget/views/budgets/widgets/carte_budget_vide.dart';
-import 'package:suivi_budget/views/budgets/widgets/empty_state_card.dart';
+import 'package:suivi_budget/features/budgets/models/budget.dart';
+import 'package:suivi_budget/features/transactions/models/categorie.dart';
+import 'package:suivi_budget/features/budgets/models/modele_etat_vide.dart';
+import 'package:suivi_budget/features/budgets/models/onglet_analyse.dart';
+import 'package:suivi_budget/core/database/database_provider.dart';
+import 'package:suivi_budget/features/budgets/views/budgets_screen.dart';
+import 'package:suivi_budget/features/budgets/views/widgets/budget_card.dart';
+import 'package:suivi_budget/features/budgets/views/widgets/carte_budget_vide.dart';
+import 'package:suivi_budget/features/budgets/views/widgets/empty_state_card.dart';
 
 import 'fixtures/fakes.dart';
 

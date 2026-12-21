@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:suivi_budget/services/database/transaction_database.dart';
+import 'package:suivi_budget/core/database/transaction_database.dart';
 
 void main() {
   setUpAll(() {

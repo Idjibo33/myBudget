@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:suivi_budget/constants.dart';
-import 'package:suivi_budget/models/helpers/format_montant.dart';
-import 'package:suivi_budget/views/widgets/transaction_card.dart';
+import 'package:suivi_budget/core/theme/constants.dart';
+import 'package:suivi_budget/core/helpers/format_montant.dart';
+import 'package:suivi_budget/features/transactions/views/transaction_card.dart';
 
 import 'fixtures/fakes.dart';
 
