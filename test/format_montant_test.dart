@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suivi_budget/models/helpers/format_montant.dart';
-import 'package:suivi_budget/models/helpers/montant_input_formatter.dart';
-import 'package:suivi_budget/views/transactions/custom_montant_textfield.dart';
+import 'package:suivi_budget/core/helpers/format_montant.dart';
+import 'package:suivi_budget/core/helpers/montant_input_formatter.dart';
+import 'package:suivi_budget/features/transactions/views/custom_montant_textfield.dart';
 
 void main() {
   test('regroupe les milliers selon la locale française', () {

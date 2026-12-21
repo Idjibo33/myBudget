@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/providers/auth_provider.dart';
-import 'package:suivi_budget/providers/database_provider.dart';
-import 'package:suivi_budget/providers/modifier_transaction_view_provider.dart';
-import 'package:suivi_budget/models/navigation/naviguer_ajouter_transaction_page.dart';
+import 'package:suivi_budget/core/database/database_provider.dart';
+import 'package:suivi_budget/features/transactions/providers/modifier_transaction_view_provider.dart';
+import 'package:suivi_budget/core/navigation/naviguer_ajouter_transaction_page.dart';
 
 import 'fixtures/fakes.dart';
 
@@ -32,7 +31,6 @@ Future<void> pumpNavigation(
         ChangeNotifierProvider(
           create: (_) => DatabaseProvider(database: dao)..listenTransactions(),
         ),
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => ModifierTransactionViewProvider()),
       ],
       child: MaterialApp(

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suivi_budget/models/categorie.dart';
-import 'package:suivi_budget/models/helpers/repartition.dart';
+import 'package:suivi_budget/features/transactions/models/categorie.dart';
+import 'package:suivi_budget/features/budgets/helpers/repartition.dart';
 
 import 'fixtures/fakes.dart';
 

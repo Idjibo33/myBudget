@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:suivi_budget/core/helpers/icones_app.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/budget.dart';
-import 'package:suivi_budget/providers/database_provider.dart';
-import 'package:suivi_budget/providers/modifier_transaction_view_provider.dart';
-import 'package:suivi_budget/views/accueil/accueil_screen.dart';
-import 'package:suivi_budget/views/budgets/budgets_screen.dart';
-import 'package:suivi_budget/views/budgets/widgets/budget_card.dart';
-import 'package:suivi_budget/views/widgets/liste_transactions_sheet.dart';
-import 'package:suivi_budget/views/widgets/transaction_card.dart';
+import 'package:suivi_budget/features/budgets/models/budget.dart';
+import 'package:suivi_budget/core/database/database_provider.dart';
+import 'package:suivi_budget/features/transactions/providers/modifier_transaction_view_provider.dart';
+import 'package:suivi_budget/features/home/views/accueil_screen.dart';
+import 'package:suivi_budget/features/budgets/views/budgets_screen.dart';
+import 'package:suivi_budget/features/budgets/views/widgets/budget_card.dart';
+import 'package:suivi_budget/features/transactions/views/liste_transactions_sheet.dart';
+import 'package:suivi_budget/features/transactions/views/transaction_card.dart';
 
 import 'fixtures/fakes.dart';
 
@@ -213,12 +214,12 @@ void main() {
       auth: FakeLocalAuth(estDisponible: false),
     );
 
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.visibility_off));
+    expect(find.byIcon(PhosphorIconsRegular.eyeSlash), findsOneWidget);
+    await tester.tap(find.byIcon(PhosphorIconsRegular.eyeSlash));
     await tester.pump();
 
     expect(find.text('******'), findsNWidgets(3));
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(find.byIcon(PhosphorIconsRegular.eye), findsOneWidget);
   });
 
   testWidgets('affiche les enveloppes actives avant les transactions', (

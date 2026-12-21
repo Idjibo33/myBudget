@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suivi_budget/models/helpers/groupement_transactions.dart';
+import 'package:suivi_budget/features/transactions/helpers/groupement_transactions.dart';
 
 import 'fixtures/fakes.dart';
 

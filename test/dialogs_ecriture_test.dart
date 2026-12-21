@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/budget.dart';
-import 'package:suivi_budget/models/helpers/feuille_modale.dart';
-import 'package:suivi_budget/models/helpers/format_montant.dart';
-import 'package:suivi_budget/providers/database_provider.dart';
-import 'package:suivi_budget/views/budgets/widgets/creer_budget_dialog.dart';
+import 'package:suivi_budget/features/budgets/models/budget.dart';
+import 'package:suivi_budget/core/helpers/feuille_modale.dart';
+import 'package:suivi_budget/core/helpers/format_montant.dart';
+import 'package:suivi_budget/core/database/database_provider.dart';
+import 'package:suivi_budget/features/budgets/views/widgets/creer_budget_dialog.dart';
 
 import 'fixtures/fakes.dart';
 

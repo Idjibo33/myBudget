@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suivi_budget/models/etats/choix_periode_budget.dart';
-import 'package:suivi_budget/models/etats/periode_budget.dart';
+import 'package:suivi_budget/features/budgets/models/choix_periode_budget.dart';
+import 'package:suivi_budget/features/budgets/models/periode_budget.dart';
 
 void main() {
   group('PeriodeBudget', () {

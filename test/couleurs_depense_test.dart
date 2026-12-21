@@ -2,10 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:suivi_budget/core/helpers/icones_app.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:suivi_budget/constants.dart';
-import 'package:suivi_budget/models/helpers/format_montant.dart';
-import 'package:suivi_budget/views/widgets/transaction_card.dart';
+import 'package:suivi_budget/core/theme/constants.dart';
+import 'package:suivi_budget/core/helpers/format_montant.dart';
+import 'package:suivi_budget/features/transactions/views/transaction_card.dart';
 
 import 'fixtures/fakes.dart';
 
@@ -88,9 +89,14 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
         final Icon icone = tester.widget<Icon>(
-          find.byIcon(Icons.arrow_downward_rounded),
+          find.byIcon(PhosphorIconsRegular.arrowDown),
         );
-        expect(icone.color, _theme(brightness).colorScheme.onSurface);
+        expect(
+          icone.color,
+          brightness == Brightness.dark
+              ? AppCouleurs.montantDepenseSurSombre
+              : AppCouleurs.montantDepenseSurClair,
+        );
         expect(
           _contraste(icone.color!, _theme(brightness).colorScheme.surface),
           greaterThanOrEqualTo(4.5),

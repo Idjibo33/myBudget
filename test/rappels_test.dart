@@ -4,14 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/etats/etat_rappels.dart';
-import 'package:suivi_budget/models/etats/frequence_rappel.dart';
-import 'package:suivi_budget/models/helpers/planification_rappels.dart';
-import 'package:suivi_budget/models/objectif_epargne.dart';
-import 'package:suivi_budget/providers/rappels_provider.dart';
-import 'package:suivi_budget/providers/theme_provider.dart';
-import 'package:suivi_budget/services/rappels_service.dart';
-import 'package:suivi_budget/views/profil/profil_screen.dart';
+import 'package:suivi_budget/features/settings/models/etat_rappels.dart';
+import 'package:suivi_budget/features/settings/models/frequence_rappel.dart';
+import 'package:suivi_budget/features/settings/helpers/planification_rappels.dart';
+import 'package:suivi_budget/features/savings/models/objectif_epargne.dart';
+import 'package:suivi_budget/features/settings/providers/rappels_provider.dart';
+import 'package:suivi_budget/core/theme/theme_provider.dart';
+import 'package:suivi_budget/features/settings/services/rappels_service.dart';
+import 'package:suivi_budget/features/settings/views/profil_screen.dart';
 
 import 'fixtures/fakes.dart';
 

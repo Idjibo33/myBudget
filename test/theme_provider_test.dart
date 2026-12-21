@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suivi_budget/models/etats/etat_theme.dart';
-import 'package:suivi_budget/providers/theme_provider.dart';
+import 'package:suivi_budget/core/theme/etat_theme.dart';
+import 'package:suivi_budget/core/theme/theme_provider.dart';
 
 void main() {
   test('le mode par défaut suit le système', () {

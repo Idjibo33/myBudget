@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/etats/etat_theme.dart';
-import 'package:suivi_budget/models/version_application.dart';
-import 'package:suivi_budget/providers/theme_provider.dart';
-import 'package:suivi_budget/views/profil/profil_screen.dart';
+import 'package:suivi_budget/core/theme/etat_theme.dart';
+import 'package:suivi_budget/core/config/version_application.dart';
+import 'package:suivi_budget/core/theme/theme_provider.dart';
+import 'package:suivi_budget/features/settings/views/profil_screen.dart';
 
 void main() {
   testWidgets('la page Réglages propose les trois modes de thème', (tester) async {

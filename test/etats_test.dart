@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suivi_budget/providers/modifier_transaction_view_provider.dart';
-import 'package:suivi_budget/models/etats/etat_authentification.dart';
-import 'package:suivi_budget/models/etats/etat_detail_transaction.dart';
-import 'package:suivi_budget/models/etats/etat_liste_transactions.dart';
-import 'package:suivi_budget/models/etats/etat_operation.dart';
-import 'package:suivi_budget/models/etats/etat_visibilite_solde.dart';
-import 'package:suivi_budget/models/etats/validation_transaction.dart';
-import 'package:suivi_budget/models/transaction.dart';
+import 'package:suivi_budget/features/transactions/providers/modifier_transaction_view_provider.dart';
+import 'package:suivi_budget/features/home/models/etat_authentification.dart';
+import 'package:suivi_budget/features/transactions/models/etat_detail_transaction.dart';
+import 'package:suivi_budget/features/transactions/models/etat_liste_transactions.dart';
+import 'package:suivi_budget/features/transactions/models/etat_operation.dart';
+import 'package:suivi_budget/features/home/models/etat_visibilite_solde.dart';
+import 'package:suivi_budget/features/transactions/models/validation_transaction.dart';
+import 'package:suivi_budget/features/transactions/models/transaction.dart';
 
 void main() {
   group('EtatAuthentification', () {

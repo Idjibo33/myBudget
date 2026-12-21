@@ -6,13 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/etats/etat_mise_a_jour.dart';
-import 'package:suivi_budget/models/etats/saveur_application.dart';
-import 'package:suivi_budget/models/version_application.dart';
-import 'package:suivi_budget/providers/mise_a_jour_provider.dart';
-import 'package:suivi_budget/providers/theme_provider.dart';
-import 'package:suivi_budget/services/mise_a_jour_service.dart';
-import 'package:suivi_budget/views/profil/profil_screen.dart';
+import 'package:suivi_budget/features/settings/models/etat_mise_a_jour.dart';
+import 'package:suivi_budget/core/config/saveur_application.dart';
+import 'package:suivi_budget/core/config/version_application.dart';
+import 'package:suivi_budget/features/settings/providers/mise_a_jour_provider.dart';
+import 'package:suivi_budget/core/theme/theme_provider.dart';
+import 'package:suivi_budget/features/settings/services/mise_a_jour_service.dart';
+import 'package:suivi_budget/features/settings/views/profil_screen.dart';
 
 void main() {
   group('VersionSemantique', () {

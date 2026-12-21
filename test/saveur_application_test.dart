@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suivi_budget/models/etats/saveur_application.dart';
+import 'package:suivi_budget/core/config/saveur_application.dart';
 
 void main() {
   test('la saveur dev porte son nom et son identifiant', () {
