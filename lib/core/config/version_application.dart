@@ -7,7 +7,7 @@
 class VersionApplication {
   const VersionApplication._();
 
-  static const String versionParDefaut = '1.0.0';
+  static const String versionParDefaut = '1.1.0';
   static const String buildParDefaut = '1';
 
   /// Format attendu : `1.0.0+1` (version + numéro de build), ou `1.0.0` si
@@ -21,11 +21,20 @@ class VersionApplication {
   static String get libelleParDefaut =>
       formater(versionParDefaut, buildParDefaut);
 
+  /// Version injectée à la compilation via `--dart-define=APP_VERSION=...`.
+  ///
+  /// Utilisée en priorité sur toutes les plateformes pour éviter le décalage
+  /// du `versionCode` Android introduit par `--split-per-abi` (+1000/+2000).
+  static String? get versionCompilee {
+    if (!const bool.hasEnvironment('APP_VERSION')) {
+      return null;
+    }
+    final String brute = const String.fromEnvironment('APP_VERSION').trim();
+    return brute.isEmpty ? null : brute;
+  }
+
   /// Version embarquée dans le code Web déjà chargé dans l'onglet.
-  static String get versionWebChargee =>
-      const bool.hasEnvironment('APP_VERSION')
-      ? const String.fromEnvironment('APP_VERSION')
-      : libelleParDefaut;
+  static String get versionWebChargee => versionCompilee ?? libelleParDefaut;
 }
 
 /// Représentation sémantique d'une version (`v1.2.3+45` ou `1.2.3`).

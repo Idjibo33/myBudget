@@ -599,14 +599,15 @@ class _VersionApplication extends StatefulWidget {
 class _VersionApplicationState extends State<_VersionApplication> {
   late String _libelle =
       widget.version ??
-      (kIsWeb
-          ? VersionApplication.versionWebChargee
-          : VersionApplication.libelleParDefaut);
+      VersionApplication.versionCompilee ??
+      VersionApplication.libelleParDefaut;
 
   @override
   void initState() {
     super.initState();
-    if (!kIsWeb && widget.version == null) {
+    if (!kIsWeb &&
+        widget.version == null &&
+        VersionApplication.versionCompilee == null) {
       _chargerVersionPlateforme();
     }
   }
