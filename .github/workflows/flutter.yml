@@ -66,12 +66,18 @@ jobs:
           # --split-per-abi divise la taille de l'APK par ~3 (~18 Mo en arm64-v8a
           # au lieu de ~58 Mo en universel). Les symboles sont archivés à part
           # pour symboliser les stack traces avec `flutter symbolize`.
+          # APP_VERSION évite que le décalage ABI (+1000/+2000) du versionCode
+          # Android ne fausse la comparaison des mises à jour avec GitHub Releases.
+          APP_VERSION=$(awk '/^version:/ {print $2; exit}' pubspec.yaml | cut -d'+' -f1)
+          APP_VERSION="$APP_VERSION+${{ github.run_number }}"
           if [ "$FLAVOR" = "prod" ]; then
             flutter build appbundle --release --flavor prod \
               --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=prod \
+              --dart-define="APP_VERSION=$APP_VERSION" \
               --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
             flutter build apk --release --flavor prod --split-per-abi \
               --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=prod \
+              --dart-define="APP_VERSION=$APP_VERSION" \
               --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
             cp build/app/outputs/bundle/prodRelease/app-prod-release.aab \
               "$GITHUB_WORKSPACE/mybudget-android.aab"
@@ -82,6 +88,7 @@ jobs:
           else
             flutter build apk --release --flavor dev --split-per-abi \
               --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=dev \
+              --dart-define="APP_VERSION=$APP_VERSION" \
               --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/android-$FLAVOR"
             cp build/app/outputs/flutter-apk/app-arm64-v8a-dev-release.apk \
               "$GITHUB_WORKSPACE/mybudget-dev-android-arm64.apk"
@@ -122,8 +129,11 @@ jobs:
       - name: Build iOS simulateur (non signé)
         run: |
           # Le mode release n'est pas supporté pour les simulateurs iOS.
+          APP_VERSION=$(awk '/^version:/ {print $2; exit}' pubspec.yaml | cut -d'+' -f1)
+          APP_VERSION="$APP_VERSION+${{ github.run_number }}"
           flutter build ios --simulator --no-codesign \
-            --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR="$FLAVOR"
+            --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR="$FLAVOR" \
+            --dart-define="APP_VERSION=$APP_VERSION"
       - name: Ajuste l'identité du .app pour le flavor dev
         if: env.FLAVOR == 'dev'
         run: |
@@ -226,8 +236,11 @@ jobs:
         run: echo "SHORT_SHA=$(echo '${{ github.sha }}' | cut -c1-7)" >> "$GITHUB_ENV"
       - name: Build Linux
         run: |
+          APP_VERSION=$(awk '/^version:/ {print $2; exit}' pubspec.yaml | cut -d'+' -f1)
+          APP_VERSION="$APP_VERSION+${{ github.run_number }}"
           flutter build linux --release \
             --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR="$FLAVOR" \
+            --dart-define="APP_VERSION=$APP_VERSION" \
             --obfuscate --split-debug-info="$GITHUB_WORKSPACE/symbols/linux-$FLAVOR"
       - name: Archive Linux
         run: |
@@ -270,7 +283,10 @@ jobs:
         shell: pwsh
         run: |
           $symbols = Join-Path $env:GITHUB_WORKSPACE "symbols\windows-$env:FLAVOR"
+          $versionLine = (Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value
+          $appVersion = ($versionLine.Split('+')[0]) + '+' + '${{ github.run_number }}'
           flutter build windows --release --build-number ${{ github.run_number }} --dart-define=APP_FLAVOR=$env:FLAVOR `
+            --dart-define="APP_VERSION=$appVersion" `
             --obfuscate --split-debug-info="$symbols"
       - name: Archive Windows
         shell: pwsh
