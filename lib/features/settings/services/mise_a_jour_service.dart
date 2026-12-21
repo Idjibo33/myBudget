@@ -53,6 +53,10 @@ class MiseAJourService {
                : () async => VersionApplication.versionWebChargee);
 
   static Future<String> _versionDepuisPlateforme() async {
+    final String? compilee = VersionApplication.versionCompilee;
+    if (compilee != null) {
+      return compilee;
+    }
     try {
       final PackageInfo info = await PackageInfo.fromPlatform();
       return VersionApplication.formater(info.version, info.buildNumber);

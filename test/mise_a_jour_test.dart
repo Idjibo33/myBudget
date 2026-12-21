@@ -29,6 +29,13 @@ void main() {
       expect(v110.estPlusRecenteQue(v101), isTrue);
       expect(v200.estPlusRecenteQue(v110), isTrue);
       expect(v101.estPlusRecenteQue(v101), isFalse);
+      // Une installation Android split-per-abi (ex. 1.0.0+2060) détecte bien 1.1.0+65
+      expect(
+        VersionSemantique.parser('v1.1.0+65')!.estPlusRecenteQue(
+          VersionSemantique.parser('1.0.0+2060')!,
+        ),
+        isTrue,
+      );
       expect(VersionSemantique.parser('dev'), isNull);
       expect(VersionSemantique.parser(''), isNull);
     });
