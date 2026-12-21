@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:suivi_budget/core/helpers/icones_app.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/helpers/format_montant.dart';
-import 'package:suivi_budget/providers/database_provider.dart';
-import 'package:suivi_budget/views/widgets/solde_widget.dart';
+import 'package:suivi_budget/core/helpers/format_montant.dart';
+import 'package:suivi_budget/core/database/database_provider.dart';
+import 'package:suivi_budget/features/home/views/widgets/solde_widget.dart';
 
 import 'fixtures/fakes.dart';
 
@@ -79,7 +80,7 @@ void main() {
     expect(find.text(FormatMontant.afficherAvecDevise(116566)), findsNothing);
     expect(find.text('+1\u202f000 F CFA'), findsNothing);
     expect(find.text('-7\u202f890 F CFA'), findsNothing);
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(find.byIcon(PhosphorIconsRegular.eye), findsOneWidget);
 
     await tester.tap(find.byTooltip('Afficher le solde'));
     await tester.pump();
@@ -88,6 +89,6 @@ void main() {
     expect(find.text(FormatMontant.afficherAvecDevise(116566)), findsOneWidget);
     expect(find.text('+1\u202f000 F CFA'), findsOneWidget);
     expect(find.text('-7\u202f890 F CFA'), findsOneWidget);
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    expect(find.byIcon(PhosphorIconsRegular.eyeSlash), findsOneWidget);
   });
 }

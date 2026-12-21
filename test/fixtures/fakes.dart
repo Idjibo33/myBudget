@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:suivi_budget/models/budget.dart';
-import 'package:suivi_budget/models/categorie.dart';
-import 'package:suivi_budget/models/objectif_epargne.dart';
-import 'package:suivi_budget/models/transaction.dart';
-import 'package:suivi_budget/models/transaction_entity.dart';
-import 'package:suivi_budget/services/database/transaction_dao.dart';
-import 'package:suivi_budget/services/local_auth.dart';
+import 'package:suivi_budget/features/budgets/models/budget.dart';
+import 'package:suivi_budget/features/transactions/models/categorie.dart';
+import 'package:suivi_budget/features/savings/models/objectif_epargne.dart';
+import 'package:suivi_budget/features/transactions/models/transaction.dart';
+import 'package:suivi_budget/features/transactions/models/transaction_entity.dart';
+import 'package:suivi_budget/core/database/transaction_dao.dart';
+import 'package:suivi_budget/features/home/services/local_auth.dart';
 
 class FakeTransactionDao implements TransactionDao {
   final StreamController<List<Transaction>> _controller =

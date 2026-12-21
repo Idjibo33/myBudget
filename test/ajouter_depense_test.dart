@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/budget.dart';
-import 'package:suivi_budget/models/helpers/format_montant.dart';
-import 'package:suivi_budget/models/transaction.dart';
-import 'package:suivi_budget/providers/database_provider.dart';
-import 'package:suivi_budget/views/transactions/depenses/ajouter_depense_view.dart';
+import 'package:suivi_budget/features/budgets/models/budget.dart';
+import 'package:suivi_budget/core/helpers/format_montant.dart';
+import 'package:suivi_budget/features/transactions/models/transaction.dart';
+import 'package:suivi_budget/core/database/database_provider.dart';
+import 'package:suivi_budget/features/transactions/views/depenses/ajouter_depense_view.dart';
 
 import 'fixtures/fakes.dart';
 

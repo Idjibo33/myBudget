@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/budget.dart';
-import 'package:suivi_budget/models/categorie.dart';
-import 'package:suivi_budget/models/etats/etat_operation.dart';
-import 'package:suivi_budget/models/transaction.dart';
-import 'package:suivi_budget/providers/database_provider.dart';
+import 'package:suivi_budget/features/budgets/models/budget.dart';
+import 'package:suivi_budget/features/transactions/models/categorie.dart';
+import 'package:suivi_budget/features/transactions/models/etat_operation.dart';
+import 'package:suivi_budget/features/transactions/models/transaction.dart';
+import 'package:suivi_budget/core/database/database_provider.dart';
 
 import 'fixtures/fakes.dart';
 

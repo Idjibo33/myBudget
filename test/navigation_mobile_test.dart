@@ -1,16 +1,16 @@
-import 'package:suivi_budget/models/etats/etat_onglet_transaction.dart';
-import 'package:suivi_budget/views/widgets/ajouter_transaction_widget.dart';
+import 'package:suivi_budget/features/transactions/models/etat_onglet_transaction.dart';
+import 'package:suivi_budget/features/transactions/views/ajouter_transaction_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
-import 'package:suivi_budget/models/etats/etat_navigation.dart';
-import 'package:suivi_budget/providers/database_provider.dart';
-import 'package:suivi_budget/providers/modifier_transaction_view_provider.dart';
-import 'package:suivi_budget/providers/theme_provider.dart';
-import 'package:suivi_budget/views/budgets/budgets_screen.dart';
-import 'package:suivi_budget/views/profil/profil_screen.dart';
-import 'package:suivi_budget/views/widgets/responsive_shell.dart';
+import 'package:suivi_budget/core/navigation/etat_navigation.dart';
+import 'package:suivi_budget/core/database/database_provider.dart';
+import 'package:suivi_budget/features/transactions/providers/modifier_transaction_view_provider.dart';
+import 'package:suivi_budget/core/theme/theme_provider.dart';
+import 'package:suivi_budget/features/budgets/views/budgets_screen.dart';
+import 'package:suivi_budget/features/settings/views/profil_screen.dart';
+import 'package:suivi_budget/core/navigation/responsive_shell.dart';
 
 import 'fixtures/fakes.dart';
 

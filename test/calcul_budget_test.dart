@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suivi_budget/models/etats/periode_budget.dart';
-import 'package:suivi_budget/models/etats/type_categorie.dart';
-import 'package:suivi_budget/models/helpers/calcul_budget.dart';
+import 'package:suivi_budget/features/budgets/models/periode_budget.dart';
+import 'package:suivi_budget/features/transactions/models/type_categorie.dart';
+import 'package:suivi_budget/features/budgets/helpers/calcul_budget.dart';
 
 LigneBudget ligne(int montant, TypeCategorie type, String date) =>
     (montant: montant, type: type, date: date);

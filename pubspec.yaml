@@ -60,3 +60,9 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexMono-Bold.ttf
           weight: 700
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/Phosphor.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf
